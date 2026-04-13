@@ -1,92 +1,26 @@
+"use client";
+import Checkbox from "@/components/form/input/Checkbox";
+import Input from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
+import Button from "@/components/ui/button/Button";
+import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+import Link from "next/link";
 import { useState } from "react";
-import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "../../icons";
-import Label from "../form/Label";
-import Input from "../form/input/InputField";
-import Checkbox from "../form/input/Checkbox";
-import Button from "../ui/button/Button";
-import { httpGet, httpPost } from "../../lib/http";
-import { Link, useNavigate } from "react-router"; // ← use react-router-dom
-
-type Tokens = { accessToken: string; refreshToken: string; expiresIn: number };
-type LoginResp = { message: string; userId: string; tokens: Tokens };
-type MeRolesResp = { roles: string[] };
 
 export default function SignInForm() {
-  const navigate = useNavigate();
-
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [keepLoggedIn, setKeepLoggedIn] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null); // ← to show "ONLY ADMIN CAN ACCESS"
-
-  const clearSession = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("roles");
-    localStorage.removeItem("adminUserId");
-  };
-
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErr(null);
-    setNotice(null);
-    setLoading(true);
-    clearSession();
-
-    try {
-      // 1) Anyone can log in
-      const r = await httpPost<LoginResp>("/auth/login/password", {
-        identifier: identifier.trim(),
-        password,
-      });
-
-      // 2) Save tokens so /roles/me works
-      localStorage.setItem("accessToken", r.tokens.accessToken);
-      localStorage.setItem("refreshToken", r.tokens.refreshToken);
-      localStorage.setItem("adminUserId", r.userId);
-
-      // 3) Fetch roles
-      const me = await httpGet<MeRolesResp>("/auth-users/roles/me");
-      const roles = me.roles || [];
-      localStorage.setItem("roles", JSON.stringify(roles));
-
-      // (optional) handle "Keep me logged in" here if you want sessionStorage
-      if (!keepLoggedIn) {
-        // no-op by default
-      }
-
-      // 4) Gate: admins go to dashboard; others stay here with a banner
-      if (roles.includes("admin")) {
-        navigate("/"); // or your admin dashboard route
-      } else {
-        clearSession(); // prevent non-admin from holding tokens
-        setNotice("ONLY ADMIN CAN ACCESS");
-      }
-    } catch (e: any) {
-      let msg = e?.message || "Login failed";
-      if (/invalid/i.test(msg)) msg = "Invalid email/phone or password";
-      setErr(msg);
-      clearSession();
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const [isChecked, setIsChecked] = useState(false);
   return (
-    <div className="flex flex-col flex-1">
-      <div className="w-full max-w-md pt-10 mx-auto">
+    <div className="flex flex-col flex-1 lg:w-1/2 w-full">
+      <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
         <Link
-          to="/"
+          href="/"
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
-          <ChevronLeftIcon className="size-5" />
+          <ChevronLeftIcon />
           Back to dashboard
         </Link>
       </div>
-
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         <div>
           <div className="mb-5 sm:mb-8">
@@ -94,20 +28,12 @@ export default function SignInForm() {
               Sign In
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              Enter your email/phone and password to continue.
+              Enter your email and password to sign in!
             </p>
           </div>
-
           <div>
-            {/* Social buttons kept for layout parity (disabled) */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
-                disabled
-                title="Coming soon"
-              >
-                {/* Google icon */}
+              <button className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
                 <svg
                   width="20"
                   height="20"
@@ -134,14 +60,7 @@ export default function SignInForm() {
                 </svg>
                 Sign in with Google
               </button>
-
-              <button
-                type="button"
-                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
-                disabled
-                title="Coming soon"
-              >
-                {/* X icon */}
+              <button className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
                 <svg
                   width="21"
                   className="fill-current"
@@ -155,7 +74,6 @@ export default function SignInForm() {
                 Sign in with X
               </button>
             </div>
-
             <div className="relative py-3 sm:py-5">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
@@ -166,83 +84,52 @@ export default function SignInForm() {
                 </span>
               </div>
             </div>
-
-            <form onSubmit={onSubmit}>
+            <form>
               <div className="space-y-6">
                 <div>
                   <Label>
-                    Email or Phone <span className="text-error-500">*</span>
+                    Email <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <Input
-                    placeholder="you@email.com or +62..."
-                    value={identifier}
-                    onChange={(e: any) => setIdentifier(e.target.value)}
-                    autoComplete="username"
-                    required
-                  />
+                  <Input placeholder="info@gmail.com" />
                 </div>
-
                 <div>
                   <Label>
-                    Password <span className="text-error-500">*</span>
+                    Password <span className="text-error-500">*</span>{" "}
                   </Label>
                   <div className="relative">
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="Enter your password"
-                      value={password}
-                      onChange={(e: any) => setPassword(e.target.value)}
-                      autoComplete="current-password"
-                      required
                     />
                     <span
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
                     >
                       {showPassword ? (
-                        <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                        <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
                       ) : (
-                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
                       )}
                     </span>
                   </div>
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Checkbox
-                      checked={keepLoggedIn}
-                      onChange={setKeepLoggedIn}
-                    />
+                    <Checkbox checked={isChecked} onChange={setIsChecked} />
                     <span className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400">
                       Keep me logged in
                     </span>
                   </div>
                   <Link
-                    to="/reset-password"
+                    href="/reset-password"
                     className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
                   >
                     Forgot password?
                   </Link>
                 </div>
-
-                {/* Non-admin notice */}
-                {notice && (
-                  <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                    {notice}
-                  </div>
-                )}
-
-                {/* Error (auth/other) */}
-                {err && (
-                  <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {err}
-                  </div>
-                )}
-
                 <div>
-                  <Button className="w-full" size="sm" disabled={loading}>
-                    {loading ? "Signing in…" : "Sign in"}
+                  <Button className="w-full" size="sm">
+                    Sign in
                   </Button>
                 </div>
               </div>
@@ -250,16 +137,13 @@ export default function SignInForm() {
 
             <div className="mt-5">
               <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-                Don&apos;t have an account?{" "}
+                Don&apos;t have an account? {""}
                 <Link
-                  to="/signup"
+                  href="/signup"
                   className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                 >
                   Sign Up
                 </Link>
-              </p>
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                Admins get access to extra menus automatically after login.
               </p>
             </div>
           </div>

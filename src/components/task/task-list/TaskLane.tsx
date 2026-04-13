@@ -1,10 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import { useState } from "react";
 import TaskItem from "./TaskItem";
 import { Task } from "./types/Task";
 import { Dropdown } from "../../ui/dropdown/Dropdown";
 import { DropdownItem } from "../../ui/dropdown/DropdownItem";
-import { HorizontaLDots } from "../../../icons";
+import { HorizontaLDots } from "@/icons";
 
 interface TaskLaneProps {
   lane: string;
@@ -55,7 +55,7 @@ const TaskLane: React.FC<TaskLaneProps> = ({
 
         <div className="relative">
           <button onClick={toggleDropdown} className="dropdown-toggle">
-            <HorizontaLDots className="text-gray-400 hover:text-gray-700 size-6 dark:hover:text-gray-300" />
+            <HorizontaLDots className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}

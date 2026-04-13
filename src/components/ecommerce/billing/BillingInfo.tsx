@@ -1,6 +1,7 @@
-import { useModal } from "../../../hooks/useModal";
-import Button from "../../ui/button/Button";
-import { Modal } from "../../ui/modal";
+"use client";
+import Button from "@/components/ui/button/Button";
+import { Modal } from "@/components/ui/modal";
+import { useModal } from "@/hooks/useModal";
 
 export default function BillingInfo() {
   const { isOpen, openModal, closeModal } = useModal();
@@ -103,19 +104,18 @@ export default function BillingInfo() {
           </div>
         </div>
       </div>
-
       <Modal
         isOpen={isOpen}
         onClose={closeModal}
-        className="relative w-full m-5 sm:m-0 max-w-[558px] rounded-3xl bg-white p-6 lg:p-10 dark:bg-gray-900"
+        className="relative w-full max-w-[558px] m-5 sm:m-0 rounded-3xl bg-white p-6 lg:p-10 dark:bg-gray-900"
       >
         <div>
           <div className="px-1">
             <h4 className="text-title-xs mb-1 font-semibold text-gray-800 dark:text-white/90">
-              New integration
+              Billing Settings
             </h4>
             <p className="mb-7 text-sm leading-6 text-gray-500 dark:text-gray-400">
-              Set up an integration and add a brief explanation for the team.
+              Edit your billing address, card info, or payment method.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export default function BillingInfo() {
                   </label>
                   <input
                     type="text"
-                    value="Mushafrof"
+                    defaultValue="Mushafrof"
                     className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                   />
                 </div>
@@ -138,7 +138,7 @@ export default function BillingInfo() {
                   </label>
                   <input
                     type="text"
-                    value="Chowdhury"
+                    defaultValue="Chowdhury"
                     className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                   />
                 </div>
@@ -148,7 +148,7 @@ export default function BillingInfo() {
                   </label>
                   <input
                     type="text"
-                    value="800 E Elcamino Real, suite #400"
+                    defaultValue="800 E Elcamino Real, suite #400"
                     className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                   />
                 </div>
@@ -156,10 +156,7 @@ export default function BillingInfo() {
                   <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Country
                   </label>
-                  <div
-                    x-data="{ isOptionSelected: false }"
-                    className="relative z-20 bg-transparent"
-                  >
+                  <div className="relative z-20 bg-transparent">
                     <select className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
                       <option
                         value=""
@@ -222,10 +219,7 @@ export default function BillingInfo() {
                   <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                     Town/City
                   </label>
-                  <div
-                    x-data="{ isOptionSelected: false }"
-                    className="relative z-20 bg-transparent"
-                  >
+                  <div className="relative z-20 bg-transparent">
                     <select className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30">
                       <option
                         value=""
@@ -290,7 +284,7 @@ export default function BillingInfo() {
                   </label>
                   <input
                     type="text"
-                    value="19029"
+                    defaultValue="19029"
                     className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                   />
                 </div>
@@ -300,7 +294,7 @@ export default function BillingInfo() {
                   </label>
                   <input
                     type="text"
-                    value="DE4920348"
+                    defaultValue="DE4920348"
                     className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                   />
                 </div>
@@ -313,6 +307,7 @@ export default function BillingInfo() {
           </div>
           <div className="mt-8 flex items-center justify-end gap-3">
             <button
+              onClick={closeModal}
               type="button"
               className="shadow-theme-xs flex justify-center rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200"
             >

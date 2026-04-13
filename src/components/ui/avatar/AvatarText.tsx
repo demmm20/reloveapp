@@ -1,3 +1,4 @@
+
 interface AvatarTextProps {
   name: string;
   className?: string;

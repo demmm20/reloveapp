@@ -1,6 +1,7 @@
-import React, { useMemo } from "react";
+"use client";
+import { useMemo, useState } from "react";
 import TableDropdown from "../common/TableDropdown";
-import { Link } from "react-router";
+import Link from "next/link";
 
 interface Transaction {
   id: number;
@@ -222,15 +223,15 @@ const initialTransactions: Transaction[] = [
 ];
 
 const TransactionList: React.FC = () => {
-  const [transactions] = React.useState<Transaction[]>(initialTransactions);
-  const [selected, setSelected] = React.useState<number[]>([]);
-  const [sort, setSort] = React.useState<SortState>({
+  const [transactions] = useState<Transaction[]>(initialTransactions);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [sort, setSort] = useState<SortState>({
     key: "customer",
     asc: true,
   });
-  const [page, setPage] = React.useState<number>(1);
-  const [search, setSearch] = React.useState<string>("");
-  const [filterDays, setFilterDays] = React.useState<string>("Last 7 Days");
+  const [page, setPage] = useState<number>(1);
+  const [search, setSearch] = useState<string>("");
+  const [filterDays, setFilterDays] = useState<string>("Last 7 Days");
   const perPage: number = 10;
 
   const totalPages: number = Math.ceil(transactions.length / perPage) || 1;
@@ -238,7 +239,7 @@ const TransactionList: React.FC = () => {
     transactions.length === 0 ? 0 : (page - 1) * perPage + 1;
   const endEntry: number = Math.min(page * perPage, transactions.length);
 
-  const sortedRows: Transaction[] = React.useMemo(() => {
+  const sortedRows: Transaction[] = useMemo(() => {
     return [...transactions].sort((a, b) => {
       let valA = a[sort.key];
       let valB = b[sort.key];
@@ -347,9 +348,9 @@ const TransactionList: React.FC = () => {
                 }
               />
             </div>
-            <div className="hidden lg:block relative">
+            <div className="hidden lg:block">
               <select
-                className="shadow-theme-xs bg-none appearance-none focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+                className="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                 value={filterDays}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                   setFilterDays(e.target.value)
@@ -360,22 +361,6 @@ const TransactionList: React.FC = () => {
                 <option>Last 15 Days</option>
                 <option>Last 30 Days</option>
               </select>
-              <svg
-                className="absolute text-gray-700 dark:text-gray-400 right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M4.79175 8.02075L10.0001 13.2291L15.2084 8.02075"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </div>
             <div>
               <button className="shadow-theme-xs flex h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white">
@@ -651,7 +636,7 @@ const TransactionList: React.FC = () => {
                       </span>
                     </label>
                     <Link
-                      to="/single-transaction"
+                      href="/single-transaction"
                       className="text-theme-xs font-medium text-gray-700 group-hover:underline dark:text-gray-400"
                     >
                       {row.orderId}

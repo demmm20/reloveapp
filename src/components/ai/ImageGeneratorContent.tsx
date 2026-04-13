@@ -1,6 +1,8 @@
+import Image from "next/image";
+
 export default function ImageGeneratorContent() {
   return (
-    <div className="custom-scrollbar relative z-20 max-h-[50vh] space-y-7 overflow-y-auto pb-7">
+    <div className="custom-scrollbar relative z-20 max-h-[50vh] space-y-7 overflow-y-auto pb-16">
       {/* <!-- User Message --> */}
       <div className="flex justify-end">
         <div className="shadow-theme-xs bg-brand-100 dark:bg-brand-500/20 max-w-[480px] rounded-xl rounded-tr-xs px-4 py-3">
@@ -14,8 +16,10 @@ export default function ImageGeneratorContent() {
       <div className="mb-6 flex justify-start">
         <div className="max-w-3xl">
           <div className="relative rounded-xl">
-            <img
-              src="./images/ai/img-lg.png"
+            <Image
+              width={714}
+              height={285}
+              src="/images/ai/img-lg.png"
               className="w-full rounded-xl"
               alt=""
             />
@@ -62,8 +66,10 @@ export default function ImageGeneratorContent() {
         <div className="max-w-3xl">
           <div className="grid grid-cols-2 gap-3.5">
             <div className="relative">
-              <img
-                src="./images/ai/img-md-1.png"
+              <Image
+                width={350}
+                height={286}
+                src="/images/ai/img-md-1.png"
                 className="w-full rounded-xl"
                 alt=""
               />
@@ -87,8 +93,10 @@ export default function ImageGeneratorContent() {
               </button>
             </div>
             <div className="relative">
-              <img
-                src="./images/ai/img-md-2.png"
+              <Image
+                width={350}
+                height={286}
+                src="/images/ai/img-md-2.png"
                 className="w-full rounded-xl"
                 alt=""
               />

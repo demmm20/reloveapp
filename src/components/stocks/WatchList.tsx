@@ -1,8 +1,10 @@
+"use client";
+import { useState } from "react";
 import { ArrowDownIcon, ArrowUpIcon } from "../../icons";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+import Image from "next/image";
 
 type WatchlistItemProps = {
   symbol: string;
@@ -92,7 +94,7 @@ const WatchlistItem: React.FC<WatchlistItemProps> = ({
     <div className="flex items-center justify-between pt-4 pb-4 border-b border-gray-200 first:pt-0 last:border-b-0 last:pb-0 dark:border-gray-800">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10">
-          <img src={brandImage} alt={companyName} />
+          <Image width={40} height={40} src={brandImage} alt={companyName} />
         </div>
         <div>
           <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
@@ -115,7 +117,6 @@ const WatchlistItem: React.FC<WatchlistItemProps> = ({
           }`}
         >
           {changeDirection === "up" ? <ArrowUpIcon /> : <ArrowDownIcon />}
-
           {change}
         </span>
       </div>
@@ -139,9 +140,9 @@ export default function WatchList() {
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           My Watchlist
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}

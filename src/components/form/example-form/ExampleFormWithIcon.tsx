@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import ComponentCard from "../../common/ComponentCard";
 import Form from "../Form";
@@ -31,7 +32,7 @@ export default function ExampleFormWithIcon() {
               className="pl-11"
             />
             <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none left-4 top-1/2 dark:text-gray-400">
-              <UserIcon className="size-5" />
+              <UserIcon />
             </span>
           </div>{" "}
           <div className="relative">
@@ -42,7 +43,7 @@ export default function ExampleFormWithIcon() {
               className="pl-11"
             />
             <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none left-4 top-1/2 dark:text-gray-400">
-              <EnvelopeIcon className="size-5" />
+              <EnvelopeIcon />
             </span>
           </div>{" "}
           <div className="relative">
@@ -53,7 +54,7 @@ export default function ExampleFormWithIcon() {
               className="pl-11"
             />
             <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none left-4 top-1/2 dark:text-gray-400">
-              <LockIcon className="size-5" />
+              <LockIcon />
             </span>
           </div>{" "}
           <div className="relative">
@@ -64,7 +65,7 @@ export default function ExampleFormWithIcon() {
               className="pl-11"
             />
             <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none left-4 top-1/2 dark:text-gray-400">
-              <LockIcon className="size-5" />
+              <LockIcon />
             </span>
           </div>
           <div className="flex justify-between">

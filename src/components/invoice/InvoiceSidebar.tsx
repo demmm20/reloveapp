@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function InvoiceSidebar() {
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03] xl:w-1/5">
@@ -32,7 +34,12 @@ export default function InvoiceSidebar() {
       <div className="space-y-1">
         <div className="flex cursor-pointer items-center gap-3 rounded-lg bg-gray-100 p-2 hover:bg-gray-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
           <div className="w-12 h-12 overflow-hidden rounded-full">
-            <img src="./images/user/user-19.jpg" alt="user" />
+            <Image
+              width={48}
+              height={48}
+              src="/images/user/user-19.jpg"
+              alt="user"
+            />
           </div>
 
           <div>
@@ -47,7 +54,12 @@ export default function InvoiceSidebar() {
 
         <div className="flex cursor-pointer items-center gap-3 rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-white/[0.03]">
           <div className="w-12 h-12 overflow-hidden rounded-full">
-            <img src="./images/user/user-17.jpg" alt="user" />
+            <Image
+              width={48}
+              height={48}
+              src="/images/user/user-17.jpg"
+              alt="user"
+            />
           </div>
 
           <div>
@@ -62,7 +74,12 @@ export default function InvoiceSidebar() {
 
         <div className="flex cursor-pointer items-center gap-3 rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-white/[0.03]">
           <div className="w-12 h-12 overflow-hidden rounded-full">
-            <img src="./images/user/user-20.jpg" alt="user" />
+            <Image
+              width={48}
+              height={48}
+              src="/images/user/user-20.jpg"
+              alt="user"
+            />
           </div>
 
           <div>
@@ -77,7 +94,12 @@ export default function InvoiceSidebar() {
 
         <div className="flex cursor-pointer items-center gap-3 rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-white/[0.03]">
           <div className="w-12 h-12 overflow-hidden rounded-full">
-            <img src="./images/user/user-34.jpg" alt="user" />
+            <Image
+              width={48}
+              height={48}
+              src="/images/user/user-34.jpg"
+              alt="user"
+            />
           </div>
 
           <div>

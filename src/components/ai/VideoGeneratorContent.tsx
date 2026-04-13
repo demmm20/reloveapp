@@ -1,6 +1,8 @@
+import Image from "next/image";
+
 export default function VideoGeneratorContent() {
   return (
-    <div className="custom-scrollbar relative z-20 mx-auto max-h-[50vh] max-w-[720px] flex-1 space-y-7 overflow-y-auto">
+    <div className="custom-scrollbar relative z-20 mx-auto max-h-[50vh] max-w-[720px] flex-1 space-y-7 overflow-y-auto pb-16">
       {/* <!-- User Message --> */}
       <div className="flex justify-end">
         <div className="shadow-theme-xs bg-brand-100 dark:bg-brand-500/20 max-w-[480px] rounded-xl rounded-tr-xs px-4 py-3">
@@ -13,8 +15,10 @@ export default function VideoGeneratorContent() {
       <div className="mb-6 flex justify-start">
         <div className="max-w-[720px]">
           <div className="relative rounded-xl">
-            <img
-              src="./images/ai/video-thumb.png"
+            <Image
+              width={714}
+              height={426}
+              src="/images/ai/video-thumb.png"
               className="w-full rounded-xl"
               alt=""
             />

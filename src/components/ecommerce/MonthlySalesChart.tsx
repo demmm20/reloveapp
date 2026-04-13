@@ -1,9 +1,15 @@
-import Chart from "react-apexcharts";
+"use client";
 import { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function MonthlySalesChart() {
   const options: ApexOptions = {
@@ -53,6 +59,7 @@ export default function MonthlySalesChart() {
       axisTicks: {
         show: false,
       },
+      tickPlacement: "on",
     },
     legend: {
       show: true,
@@ -75,7 +82,18 @@ export default function MonthlySalesChart() {
     fill: {
       opacity: 1,
     },
-
+    states: {
+      hover: {
+        filter: {
+          type: "none",
+        },
+      },
+      active: {
+        filter: {
+          type: "none",
+        },
+      },
+    },
     tooltip: {
       x: {
         show: false,
@@ -106,9 +124,9 @@ export default function MonthlySalesChart() {
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Monthly Sales
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -132,8 +150,13 @@ export default function MonthlySalesChart() {
       </div>
 
       <div className="max-w-full overflow-x-auto custom-scrollbar">
-        <div className="-ml-5 min-w-[650px] xl:min-w-full pl-2">
-          <Chart options={options} series={series} type="bar" height={180} />
+        <div className=" min-w-[650px] xl:min-w-full pl-2">
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="bar"
+            height={180}
+          />
         </div>
       </div>
     </div>

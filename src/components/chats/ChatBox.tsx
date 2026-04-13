@@ -1,5 +1,6 @@
 import ChatBoxHeader from "./ChatBoxHeader";
 import ChatBoxSendForm from "./ChatBoxSendForm";
+import Image from "next/image";
 
 interface ChatItem {
   id: number;
@@ -18,7 +19,7 @@ const chatList: ChatItem[] = [
     id: 1,
     name: "Kaiya George",
     role: "Project Manager",
-    profileImage: "./images/user/user-18.jpg",
+    profileImage: "/images/user/user-18.jpg",
     status: "online",
     lastActive: "15 mins",
     message: "I want to make an appointment tomorrow from 2:00 to 5:00pm?",
@@ -28,7 +29,7 @@ const chatList: ChatItem[] = [
     id: 2,
     name: "Lindsey Curtis",
     role: "Designer",
-    profileImage: "./images/user/user-17.jpg",
+    profileImage: "/images/user/user-17.jpg",
     status: "online",
     lastActive: "30 mins",
     message: "I want to make an appointment tomorrow from 2:00 to 5:00pm?",
@@ -48,7 +49,7 @@ const chatList: ChatItem[] = [
     id: 4,
     name: "Lindsey Curtis",
     role: "Designer",
-    profileImage: "./images/user/user-17.jpg",
+    profileImage: "/images/user/user-17.jpg",
     status: "online",
     lastActive: "2 hours ago",
     message: "I want more detailed information.",
@@ -68,12 +69,12 @@ const chatList: ChatItem[] = [
     id: 6,
     name: "Lindsey Curtis",
     role: "Designer",
-    profileImage: "./images/user/user-17.jpg",
+    profileImage: "/images/user/user-17.jpg",
     status: "online",
     lastActive: "2 hours ago",
     message: "Please preview the image",
     isSender: false,
-    imagePreview: "./images/chat/chat.jpg",
+    imagePreview: "/images/chat/chat.jpg",
   },
 ];
 
@@ -92,7 +93,9 @@ export default function ChatBox() {
           >
             {!chat.isSender && (
               <div className="w-10 h-10 overflow-hidden rounded-full">
-                <img
+                <Image
+                  width={40}
+                  height={40}
                   src={chat.profileImage}
                   alt={`${chat.name} profile`}
                   className="object-cover object-center w-full h-full"
@@ -103,10 +106,12 @@ export default function ChatBox() {
             <div className={`${chat.isSender ? "text-right" : ""}`}>
               {chat.imagePreview && (
                 <div className="mb-2 w-full max-w-[270px] overflow-hidden rounded-lg">
-                  <img
+                  <Image
+                    width={270}
+                    height={150}
                     src={chat.imagePreview}
                     alt="chat"
-                    className="object-cover"
+                    className="object-cover w-full"
                   />
                 </div>
               )}

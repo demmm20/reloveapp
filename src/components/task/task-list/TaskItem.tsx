@@ -1,5 +1,5 @@
-import React from "react";
 import { Task } from "./types/Task";
+import Image from "next/image";
 
 interface TaskItemProps extends Task {
   onDragStart: (e: React.DragEvent<HTMLDivElement>) => void;
@@ -128,7 +128,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
             </div>
 
             <div className="h-6 w-full max-w-6 overflow-hidden rounded-full border-[0.5px] border-gray-200 dark:border-gray-800">
-              <img width={24} height={24} src={userAvatar} alt="user" />
+              <Image width={24} height={24} src={userAvatar} alt="user" />
             </div>
           </div>
         </div>

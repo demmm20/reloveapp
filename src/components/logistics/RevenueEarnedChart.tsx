@@ -1,20 +1,16 @@
-import Chart from "react-apexcharts";
+"use client";
+
+import { MoreDotIcon } from "@/icons";
 import { ApexOptions } from "apexcharts";
-import { MoreDotIcon } from "../../icons";
+import dynamic from "next/dynamic";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { useState } from "react";
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function RevenueEarnedChart() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  function toggleDropdown() {
-    setIsOpen(!isOpen);
-  }
-
-  function closeDropdown() {
-    setIsOpen(false);
-  }
   const options: ApexOptions = {
     chart: {
       fontFamily: "Outfit, sans-serif",
@@ -71,6 +67,17 @@ export default function RevenueEarnedChart() {
       data: [300, 350, 310, 370, 248, 287, 295, 191, 269, 201, 185, 252, 151],
     },
   ];
+
+  const [isOpen, setIsOpen] = useState(false);
+
+  function toggleDropdown() {
+    setIsOpen(!isOpen);
+  }
+
+  function closeDropdown() {
+    setIsOpen(false);
+  }
+
   return (
     <div className="flex flex-col justify-between space-y-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
       <div className="flex items-start justify-between">
@@ -82,9 +89,9 @@ export default function RevenueEarnedChart() {
             $23,445,700
           </h3>
         </div>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -116,7 +123,12 @@ export default function RevenueEarnedChart() {
           </h3>
         </div>
         <div className="h-[60px] w-full max-w-[150px]">
-          <Chart options={options} series={series} type="area" height={70} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="area"
+            height={70}
+          />
         </div>
       </div>
     </div>

@@ -8,7 +8,8 @@ import {
   TableRow,
 } from "../../ui/table";
 import Badge from "../../ui/badge/Badge";
-import { MoreDotIcon } from "../../../icons";
+import Image from "next/image";
+import { MoreDotIcon } from "@/icons";
 import { Dropdown } from "../../ui/dropdown/Dropdown";
 import { DropdownItem } from "../../ui/dropdown/DropdownItem";
 
@@ -127,8 +128,8 @@ export default function BasicTableFour() {
         </div>
 
         <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -182,10 +183,10 @@ export default function BasicTableFour() {
                 <TableCell className="py-3">
                   <div className="flex items-center gap-[18px]">
                     <div className="w-10 h-10 overflow-hidden rounded-full">
-                      <img
+                      <Image
                         width={40}
                         height={40}
-                        className="w-full size-10"
+                        className="w-full"
                         src={item.creator.image}
                         alt="user"
                       />
@@ -200,10 +201,10 @@ export default function BasicTableFour() {
                 <TableCell className="py-3">
                   <div className="flex items-center w-full gap-5">
                     <div className="w-full max-w-8">
-                      <img
+                      <Image
                         width={32}
                         height={32}
-                        className="w-full size-8"
+                        className="w-full"
                         src={item.campaign.image}
                         alt="brand"
                       />

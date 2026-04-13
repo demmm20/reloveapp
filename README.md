@@ -1,13 +1,15 @@
-# TailAdmin Pro - React.js (v2.2.0)
+# TailAdmin Pro - Next.js (v2.2)
 
-[TailAdmin](https://tailadmin.com) is a modern, responsive, and customizable admin dashboard template built using Tailwind CSS and React.js. It is designed to help developers build beautiful and functional dashboards quickly and easily.
+[TailAdmin](https://tailadmin.com) is a modern, responsive, and customizable admin dashboard template built using
+Tailwind CSS and Next.js. It is designed to help developers build beautiful and functional dashboards quickly and
+easily.
 
 ## Quick Links
 
 - [✨ Visit Website](https://tailadmin.com)
 - [📄 Documentation](https://tailadmin.com/docs)
 - [⬇️ Download](https://tailadmin.com/download)
-- [🌐 Live Site](https://react-demo.tailadmin.com)
+- [🌐 Live Site](https://nextjs-demo.tailadmin.com)
 
 ## Installation
 
@@ -27,20 +29,44 @@ To get started with TailAdmin, ensure you have the following prerequisites insta
    yarn install
    ```
 
-   > Use the `--legacy-peer-deps` flag if you encounter peer-deps error during installation.
+   > Use `--legacy-peer-deps` flag if you face peer-dependency error during installation.
 
 2. Start the development server:
-
    ```bash
-   npm start
+   npm run dev
    # or
-   yarn start
+   yarn dev
    ```
 
-   Runs the app in the development mode.\
-   Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
 ## Changelog
+
+### Version 2.2.5 - [March 20, 2026]
+- Updated dependencies
+- Fixed notification close button
+
+
+### Version 2.2.4 - [December 29, 2025]
+
+- Fixed calendar picker in stats chart
+- Fixed date picker position and popover styling on mobile
+- Modified date picker input to remove year display
+- Refactored ESLint configuration
+
+### Version 2.2.3 - [November 13, 2025]
+
+#### 🔧 **Next.js 16 Compatibility & Performance Improvements**
+
+- Next.js 16 Compatibility & Improvements
+- Removed all unused import React statements for better performance and React 19 support
+- Fixed SVG icon imports by updating them to export { default as IconName }
+- Added proper SVG loader settings in next.config.ts for Turbopack
+- This project uses Next.js 16, which requires Node.js 20.9.0 or higher.
+
+### Version 2.2.1 - [October 08, 2025]
+
+- Update Tooltip design and use floating-ui/react for better usability
+- Update Popover design and use floating-ui/react for better usability
+- Fixed reported minor bugs and UI issues
 
 ### Version 2.2.0 - [July 30, 2025]
 
@@ -112,8 +138,8 @@ To get started with TailAdmin, ensure you have the following prerequisites insta
 
 ### Version 2.1.1 - [March 25, 2025]
 
-- Upgraded to React 19
-- Included overrides for packages to prevent peer dependency errors.
+- Updated to Next v15.2.3 for [CVE-2025-29927](https://nextjs.org/blog/cve-2025-29927) concerns
+- Included overrides vectormaps for packages to prevent peer dependency errors during installation.
 - Migrated from react-flatpickr to flatpickr package for React 19 support
 
 ### Version 2.1.0 - [March 10, 2025]
@@ -139,32 +165,59 @@ To get started with TailAdmin, ensure you have the following prerequisites insta
 - Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
 - This update keeps the project up to date with the latest Tailwind improvements. 🚀
 
-### Version 2.0.0 - [February 2025]
+### v2.0.0 (February 2025)
 
-A major update with comprehensive redesign and modern React patterns implementation.
+A major update focused on Next.js 15 implementation and comprehensive redesign.
 
 #### Major Improvements
 
-- Complete UI redesign with modern React patterns
-- New features: collapsible sidebar, chat, and calendar
-- Improved performance and accessibility
-- Updated data visualization using ApexCharts
-
-#### Key Features
-
-- Redesigned dashboards (Ecommerce, Analytics, Marketing, CRM)
-- Enhanced navigation with React Router integration
-- Advanced tables with sorting and filtering
-- Calendar with drag-and-drop support
-- New UI components and improved existing ones
+- Complete redesign using Next.js 15 App Router and React Server Components
+- Enhanced user interface with Next.js-optimized components
+- Improved responsiveness and accessibility
+- New features including collapsible sidebar, chat screens, and calendar
+- Redesigned authentication using Next.js App Router and server actions
+- Updated data visualization using ApexCharts for React
 
 #### Breaking Changes
 
-- Updated sidebar component API
-- Migrated charts to ApexCharts
-- Revised authentication system
+- Migrated from Next.js 14 to Next.js 15
+- Chart components now use ApexCharts for React
+- Authentication flow updated to use Server Actions and middleware
 
-[Read more](https://tailadmin.com/docs/update-logs/react) on the changelog.
+#### Breaking Changes
+
+- Migrated from Next.js 14 to Next.js 15
+- Chart components now use ApexCharts for React
+- Authentication flow updated to use Server Actions and middleware
+
+[Read more](https://tailadmin.com/docs/update-logs/nextjs) on this release.
+
+### v1.3.4 (July 01, 2024)
+
+- Fixed JSvectormap rendering issues
+
+### v1.3.3 (June 20, 2024)
+
+- Fixed build error related to Loader component
+
+### v1.3.2 (June 19, 2024)
+
+- Added ClickOutside component for dropdown menus
+- Refactored sidebar components
+- Updated Jsvectormap package
+
+### v1.3.1 (Feb 12, 2024)
+
+- Fixed layout naming consistency
+- Updated styles
+
+### v1.3.0 (Feb 05, 2024)
+
+- Upgraded to Next.js 14
+- Added Flatpickr integration
+- Improved form elements
+- Enhanced multiselect functionality
+- Added default layout component
 
 ## License
 

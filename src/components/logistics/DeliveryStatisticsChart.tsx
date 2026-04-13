@@ -1,5 +1,11 @@
-import Chart from "react-apexcharts";
+"use client";
 import { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function DeliveryStatisticsChart() {
   const options: ApexOptions = {
@@ -41,6 +47,7 @@ export default function DeliveryStatisticsChart() {
         "Nov",
         "Dec",
       ],
+      tickPlacement: "on",
       axisTicks: { show: false },
       axisBorder: { show: false },
     },
@@ -139,7 +146,12 @@ export default function DeliveryStatisticsChart() {
           </div>
         </div>
         <div id="chartTwentyThree" className="h-[265px] w-full">
-          <Chart options={options} series={series} type="bar" height={265} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="bar"
+            height={265}
+          />
         </div>
       </div>
     </div>

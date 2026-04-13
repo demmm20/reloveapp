@@ -1,3 +1,4 @@
+
 export default function EmailPagination() {
   return (
     <div className="sticky bottom-0 flex items-center rounded-b-2xl justify-between border-t border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-[#171f2f]">

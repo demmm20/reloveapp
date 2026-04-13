@@ -1,3 +1,4 @@
+"use client";
 import { ReactNode, useState } from "react";
 import { HorizontaLDots } from "../../icons";
 import { Dropdown } from "../ui/dropdown/Dropdown";

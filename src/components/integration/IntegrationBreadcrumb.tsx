@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import AddIntegrationModal from "./AddIntegrationModal";
 
 interface BreadcrumbProps {
@@ -7,7 +7,7 @@ interface BreadcrumbProps {
 
 const IntegrationBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
   return (
-    <div className="flex flex-col sm:flex-row  sm:items-center justify-between gap-3 mb-6">
+    <div className="flex flex-col lg:flex-row sm:items-center justify-between gap-3 mb-6">
       <h2
         className="text-xl font-semibold text-gray-800 dark:text-white/90"
         x-text="pageName"
@@ -19,7 +19,7 @@ const IntegrationBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
           <li>
             <Link
               className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
-              to="/"
+              href="/"
             >
               Home
               <svg

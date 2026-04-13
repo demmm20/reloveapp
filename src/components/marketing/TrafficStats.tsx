@@ -1,11 +1,15 @@
+"use client";
+import { useState } from "react";
 import ChartTab from "../common/ChartTab";
-import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
-
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function TrafficStats() {
   const optionsOne: ApexOptions = {
@@ -103,9 +107,9 @@ export default function TrafficStats() {
             Traffic Stats
           </h3>
         </div>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -147,7 +151,7 @@ export default function TrafficStats() {
           </div>
           <div className="w-full max-w-[150px]">
             <div className="chartNine chartNine-01">
-              <Chart
+              <ReactApexChart
                 options={optionsOne}
                 series={series}
                 type="area"
@@ -175,7 +179,7 @@ export default function TrafficStats() {
 
           <div className="w-full max-w-[150px]">
             <div className="chartTen ">
-              <Chart
+              <ReactApexChart
                 options={optionsOne}
                 series={series}
                 type="area"
@@ -203,7 +207,7 @@ export default function TrafficStats() {
 
           <div className="w-full max-w-[150px]">
             <div className="chartNine chartNine-02">
-              <Chart
+              <ReactApexChart
                 options={optionsOne}
                 series={series}
                 type="area"

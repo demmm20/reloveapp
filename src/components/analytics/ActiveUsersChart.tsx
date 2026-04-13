@@ -1,9 +1,13 @@
-import Chart from "react-apexcharts";
+"use client";
+import { useState } from "react";
 import { ApexOptions } from "apexcharts";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+import dynamic from "next/dynamic";
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function ActiveUsersChart() {
   const options: ApexOptions = {
@@ -131,9 +135,10 @@ export default function ActiveUsersChart() {
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Active Users
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -158,9 +163,11 @@ export default function ActiveUsersChart() {
 
       <div className="mt-6 flex items-end gap-1.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-5 h-5 rounded-full ripple bg-error-500/10">
-            <div className="h-1.5 w-1.5 rounded-full bg-error-500 "></div>
-          </div>
+          <span className="relative inline-block w-5 h-5">
+            <span className="absolute w-2 h-2 transform -translate-x-1/2 -translate-y-1/2 rounded-full top-1/2 left-1/2 bg-error-500">
+              <span className="absolute inline-flex w-4 h-4 rounded-full opacity-75 bg-error-400 animate-ping -top-1 -left-1"></span>
+            </span>
+          </span>
 
           <span className="font-semibold text-gray-800 activeUsers text-title-sm dark:text-white/90">
             364
@@ -173,7 +180,12 @@ export default function ActiveUsersChart() {
 
       <div className="my-5 min-h-[155px] rounded-xl bg-gray-50 dark:bg-gray-900">
         <div className="-ml-[22px] -mr-2.5 h-full">
-          <Chart options={options} series={series} type="area" height={140} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="area"
+            height={140}
+          />
         </div>
       </div>
 

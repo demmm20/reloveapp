@@ -1,3 +1,4 @@
+"use client";
 import LabelList from "./LabelList";
 import MailBox from "./MailBox";
 import FilterList from "./FilterList";

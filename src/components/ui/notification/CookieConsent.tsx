@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { CloseIcon } from "../../../icons";
 
@@ -30,7 +31,7 @@ const CookieConsent: React.FC<CookieConsentProps> = ({
         onClick={handleClose}
         aria-label="Close"
       >
-        <CloseIcon className="size-5" />
+        <CloseIcon />
       </button>
 
       {/* Message */}

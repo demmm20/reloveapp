@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import ComponentCard from "../../common/ComponentCard";
 import Label from "../Label";
@@ -6,7 +8,7 @@ import Select from "../Select";
 import Radio from "../input/Radio";
 import Form from "../Form";
 import Button from "../../ui/button/Button";
-import DatePicker from "../date-picker.tsx";
+import DatePicker from "@/components/form/date-picker";
 
 export default function ExampleFormTwo() {
   const [selectedOption, setSelectedOption] = useState<string>("Free");
@@ -21,19 +23,16 @@ export default function ExampleFormTwo() {
     { value: "female", label: "Female" },
     { value: "other", label: "Others" },
   ];
-
   const categoryOptions = [
     { value: "cate1", label: "Category 1" },
     { value: "cate2", label: "Category 2" },
     { value: "cate3", label: "Category 3" },
   ];
-
   const country = [
     { value: "bd", label: "Bangladesh" },
     { value: "usa", label: "United States" },
     { value: "canada", label: "Canada" },
   ];
-
   const handleSelectGender = (value: string) => {
     console.log("Selected value:", value);
   };
@@ -52,13 +51,13 @@ export default function ExampleFormTwo() {
               Personal Info
             </h4>
           </div>
-          <div className="">
+          <div>
             <Label htmlFor="firstName">First Name</Label>
             <Input type="text" placeholder="Enter first name" id="firstName" />
           </div>
-          <div className="">
+          <div>
             <Label htmlFor="lastName">Last Name</Label>
-            <Input type="text" placeholder="Enter last name" id="firstName" />
+            <Input type="text" placeholder="Enter last name" id="lastName" />
           </div>
           <div className="col-span-2">
             <Label htmlFor="email">Gender</Label>

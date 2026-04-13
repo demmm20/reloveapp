@@ -1,7 +1,9 @@
-import React, { useState } from "react";
-import { Link } from "react-router";
+"use client";
+import { useState, useRef, useEffect } from "react";
+
 import Button from "../ui/button/Button";
-import TableDropdown from "../common/TableDropdown";
+import Link from "next/link";
+import Image from "next/image";
 
 interface Product {
   id: number;
@@ -23,9 +25,9 @@ const FilterDropdown: React.FC<{
   showFilter: boolean;
   setShowFilter: (show: boolean) => void;
 }> = ({ showFilter, setShowFilter }) => {
-  const ref = React.useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setShowFilter(false);
@@ -195,7 +197,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 11,
       name: "Microsoft Surface Pro 9",
-      image: "/images/product/product-02.jpg",
+      image: "/images/product/product-01.jpg",
       category: "Tablet",
       brand: "Microsoft",
       price: "$1,099",
@@ -205,7 +207,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 12,
       name: "Canon EOS R5 Camera",
-      image: "/images/product/product-03.jpg",
+      image: "/images/product/product-02.jpg",
       category: "Camera",
       brand: "Canon",
       price: "$3,899",
@@ -215,7 +217,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 13,
       name: "Nintendo Switch OLED",
-      image: "/images/product/product-04.jpg",
+      image: "/images/product/product-03.jpg",
       category: "Gaming",
       brand: "Nintendo",
       price: "$349",
@@ -225,7 +227,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 14,
       name: "Razer DeathAdder V3 Mouse",
-      image: "/images/product/product-05.jpg",
+      image: "/images/product/product-04.jpg?v=2",
       category: "Accessories",
       brand: "Razer",
       price: "$89",
@@ -235,7 +237,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 15,
       name: "HP Envy 34 Monitor",
-      image: "/images/product/product-01.jpg",
+      image: "/images/product/product-05.jpg",
       category: "Monitor",
       brand: "HP",
       price: "$799",
@@ -245,7 +247,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 16,
       name: "Bose QuietComfort Earbuds",
-      image: "/images/product/product-02.jpg",
+      image: "/images/product/product-01.jpg",
       category: "Audio",
       brand: "Bose",
       price: "$279",
@@ -275,7 +277,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 19,
       name: "Steam Deck OLED",
-      image: "/images/product/product-05.jpg",
+      image: "/images/product/product-02.jpg",
       category: "Gaming",
       brand: "Valve",
       price: "$649",
@@ -285,7 +287,7 @@ const ProductListTable: React.FC = () => {
     {
       id: 20,
       name: "Samsung 980 Pro SSD 2TB",
-      image: "/images/product/product-01.jpg",
+      image: "/images/product/product-03.jpg",
       category: "Storage",
       brand: "Samsung",
       price: "$299",
@@ -375,9 +377,10 @@ const ProductListTable: React.FC = () => {
             Products List
           </h3>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Track your store's progress to boost your sales.
+            Track your store&apos;s progress to boost your sales.
           </p>
         </div>
+
         <div className="flex gap-3">
           <Button variant="outline">
             Export
@@ -398,7 +401,7 @@ const ProductListTable: React.FC = () => {
             </svg>
           </Button>
           <Link
-            to="/add-product"
+            href="/add-product"
             className="bg-brand-500 shadow-sm hover inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-white transition hover:bg-brand-600"
           >
             <svg
@@ -456,7 +459,7 @@ const ProductListTable: React.FC = () => {
         <table className="w-full">
           <thead>
             <tr className="border-b border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-              <th className="lg:w-14 px-5 py-4 text-left whitespace-nowrap">
+              <th className="w-14 px-5 py-4 text-left">
                 <label className="cursor-pointer text-sm font-medium text-gray-700 select-none dark:text-gray-400">
                   <input
                     type="checkbox"
@@ -493,7 +496,7 @@ const ProductListTable: React.FC = () => {
               </th>
               <th
                 onClick={() => sortBy("name")}
-                className="cursor-pointer px-5 whitespace-nowrap py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+                className="cursor-pointer px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
               >
                 <div className="flex items-center gap-3">
                   <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -539,7 +542,7 @@ const ProductListTable: React.FC = () => {
               </th>
               <th
                 onClick={() => sortBy("category")}
-                className="cursor-pointer px-5 py-4 whitespace-nowrap text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+                className="cursor-pointer px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
               >
                 <div className="flex items-center gap-3">
                   <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -585,7 +588,7 @@ const ProductListTable: React.FC = () => {
               </th>
               <th
                 onClick={() => sortBy("brand")}
-                className="cursor-pointer px-5 py-4 whitespace-nowrap text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+                className="cursor-pointer px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
               >
                 <div className="flex items-center gap-3">
                   <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -631,7 +634,7 @@ const ProductListTable: React.FC = () => {
               </th>
               <th
                 onClick={() => sortBy("price")}
-                className="cursor-pointer px-5 whitespace-nowrap py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+                className="cursor-pointer px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
               >
                 <div className="flex items-center gap-3">
                   <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -675,13 +678,13 @@ const ProductListTable: React.FC = () => {
                   </span>
                 </div>
               </th>
-              <th className="px-5 py-4 text-left whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
+              <th className="px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                 Stock
               </th>
-              <th className="px-5 py-4 text-left whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
+              <th className="px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                 Created At
               </th>
-              <th className="px-5 py-4 text-left whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
+              <th className="px-5 py-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
                 <div className="relative">
                   <span className="sr-only">Action</span>
                 </div>
@@ -694,7 +697,7 @@ const ProductListTable: React.FC = () => {
                 key={product.id}
                 className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
               >
-                <td className="lg:w-14 px-5 py-4 whitespace-nowrap">
+                <td className="w-14 px-5 py-4 whitespace-nowrap">
                   <label className="cursor-pointer text-sm font-medium text-gray-700 select-none dark:text-gray-400">
                     <input
                       type="checkbox"
@@ -736,7 +739,9 @@ const ProductListTable: React.FC = () => {
                 <td className="px-5 py-4 whitespace-nowrap">
                   <div className="flex items-center gap-3">
                     <div className="h-12 w-12">
-                      <img
+                      <Image
+                        width={48}
+                        height={48}
                         src={product.image}
                         className="h-12 w-12 rounded-md"
                         alt=""
@@ -778,41 +783,7 @@ const ProductListTable: React.FC = () => {
                     {product.createdAt}
                   </p>
                 </td>
-                <td className="px-5 py-4 whitespace-nowrap">
-                  <div className="relative inline-block">
-                    <TableDropdown
-                      dropdownButton={
-                        <button className="text-gray-500 dark:text-gray-400 ">
-                          <svg
-                            className="fill-current"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              clipRule="evenodd"
-                              d="M5.99902 10.245C6.96552 10.245 7.74902 11.0285 7.74902 11.995V12.005C7.74902 12.9715 6.96552 13.755 5.99902 13.755C5.03253 13.755 4.24902 12.9715 4.24902 12.005V11.995C4.24902 11.0285 5.03253 10.245 5.99902 10.245ZM17.999 10.245C18.9655 10.245 19.749 11.0285 19.749 11.995V12.005C19.749 12.9715 18.9655 13.755 17.999 13.755C17.0325 13.755 16.249 12.9715 16.249 12.005V11.995C16.249 11.0285 17.0325 10.245 17.999 10.245ZM13.749 11.995C13.749 11.0285 12.9655 10.245 11.999 10.245C11.0325 10.245 10.249 11.0285 10.249 11.995V12.005C10.249 12.9715 11.0325 13.755 11.999 13.755C12.9655 13.755 13.749 12.9715 13.749 12.005V11.995Z"
-                              fill=""
-                            />
-                          </svg>
-                        </button>
-                      }
-                      dropdownContent={
-                        <>
-                          <button className="text-xs flex w-full rounded-lg px-3 py-2 text-left font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
-                            View More
-                          </button>
-                          <button className="text-xs flex w-full rounded-lg px-3 py-2 text-left font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300">
-                            Delete
-                          </button>
-                        </>
-                      }
-                    />
-                  </div>
-                </td>
+                <td className="px-5 py-4 whitespace-nowrap"></td>
               </tr>
             ))}
           </tbody>

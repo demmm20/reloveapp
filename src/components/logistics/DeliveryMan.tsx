@@ -1,9 +1,13 @@
+import Image from "next/image";
+
 export default function DeliveryMan() {
   return (
     <div className="flex justify-between rounded-xl bg-white p-2 dark:bg-gray-900">
       <div className="flex items-center gap-3">
         <div>
-          <img
+          <Image
+            width={48}
+            height={48}
             src="/images/logistics/avatar-1.png"
             className="h-12 w-12 rounded-full"
             alt=""

@@ -44,12 +44,12 @@ export default function CodeBlock({
     });
   };
 
-  const preClasses = `rounded-lg overflow-x-auto p-4  text-white text-sm ${
+  const preClasses = ` ${
     showLineNumbers ? "line-numbers" : ""
   } ${className}`.trim();
 
   return (
-    <div className="w-full flex-1">
+    <div className="dark:bg-dark-primary shadow-theme-xs relative w-full rounded-[20px] border border-gray-200 bg-white  dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="flex items-center justify-between px-5 py-4 border-b dark:border-gray-800 border-gray-200">
         <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
           <svg

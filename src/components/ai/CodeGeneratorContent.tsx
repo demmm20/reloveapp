@@ -1,4 +1,10 @@
-import CodeBlock from "./Codeblock";
+"use client";
+
+import dynamic from "next/dynamic";
+
+const CodeBlock = dynamic(() => import("./Codeblock"), {
+  ssr: false,
+});
 
 export default function CodeGeneratorContent() {
   const reactComponentCode = ` <!DOCTYPE html>
@@ -196,7 +202,7 @@ export default function CodeGeneratorContent() {
 </html> `;
 
   return (
-    <div className="no-scrollbar relative z-20 max-h-[50vh] space-y-7 overflow-y-auto pb-7">
+    <div className="no-scrollbar relative z-20 max-h-[50vh] space-y-7 overflow-y-auto pb-16">
       {/* User Message 1 */}
       <div className="flex justify-end">
         <div className="shadow-theme-xs bg-brand-100 dark:bg-brand-500/20 max-w-[480px] rounded-xl rounded-tr-xs px-4 py-3">
@@ -209,14 +215,13 @@ export default function CodeGeneratorContent() {
 
       {/* AI Response 1 - React Component */}
       <div className="flex lg:justify-start mb-6">
-        <div className="flex-1 w-full">
-          <div className="bg-white dark:bg-white/3 border dark:border-gray-800 border-gray-200 dark:bg-dark-primary shadow-theme-xs rounded-[20px] w-full lg:max-w-3xl relative">
-            <CodeBlock
-              code={reactComponentCode}
-              language="html"
-              showLineNumbers
-            />
-          </div>
+        <div className="w-full flex-1">
+          <CodeBlock
+            code={reactComponentCode}
+            language="html"
+            showLineNumbers
+          />
+
           <div className="mt-4">
             <p className="text-sm leading-5 text-gray-500 dark:text-gray-400">
               Here is the code for login form with google and github

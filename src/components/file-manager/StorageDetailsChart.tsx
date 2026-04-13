@@ -1,6 +1,12 @@
+"use client";
 import { useMemo } from "react";
-import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
+
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 const StorageDetailsChart: React.FC = () => {
   // Mocked dark mode state (replace with actual context/state if applicable)
@@ -113,8 +119,13 @@ const StorageDetailsChart: React.FC = () => {
           </p>
         </div>
       </div>
-      <div className="flex justify-center mx-auto" id="chartDarkStyle">
-        <Chart options={options} series={series} type="donut" width="400" />
+      <div className="flex justify-center mx-auto " id="chartDarkStyle">
+        <ReactApexChart
+          options={options}
+          series={series}
+          type="donut"
+          width="400"
+        />
       </div>
     </div>
   );

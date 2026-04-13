@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { Modal } from "../ui/modal";
 import { useModal } from "../../hooks/useModal";
@@ -5,6 +6,7 @@ import Button from "../ui/button/Button";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import TextArea from "../form/input/TextArea";
+import Image from "next/image";
 
 export default function TaskHeader() {
   const [selectedTaskGroup, setSelectedTaskGroup] = useState<string>("All");
@@ -17,6 +19,7 @@ export default function TaskHeader() {
     { name: "In Progress", key: "InProgress", count: 4 },
     { name: "Completed", key: "Completed", count: 4 },
   ];
+
   const handleMessageChange = (value: string) => {
     setMessage(value);
   };
@@ -102,7 +105,7 @@ export default function TaskHeader() {
         </div>
 
         <form className="flex flex-col">
-          <div className="custom-scrollbar h-[450px] overflow-y-auto px-2">
+          <div className="custom-scrollbar h-[350px] sm:h-[450px] overflow-y-auto px-2">
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label>Task Title</Label>
@@ -314,7 +317,12 @@ export default function TaskHeader() {
                   </span>
 
                   <div className="w-full h-10 max-w-10">
-                    <img src="./images/task/pdf.svg" alt="icon" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/task/pdf.svg"
+                      alt="icon"
+                    />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-gray-800 dark:text-white/90">
@@ -352,7 +360,12 @@ export default function TaskHeader() {
                   </span>
 
                   <div className="w-full h-10 max-w-10">
-                    <img src="./images/task/google-drive.svg" alt="icon" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/task/google-drive.svg"
+                      alt="icon"
+                    />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-gray-800 dark:text-white/90">
@@ -397,13 +410,28 @@ export default function TaskHeader() {
               </p>
               <div className="flex -space-x-2">
                 <div className="w-8 h-8 overflow-hidden border border-white rounded-full dark:border-gray-900">
-                  <img src="./images/user/user-13.jpg" alt="user" />
+                  <Image
+                    width={40}
+                    height={40}
+                    src="/images/user/user-13.jpg"
+                    alt="user"
+                  />
                 </div>
                 <div className="w-8 h-8 overflow-hidden border border-white rounded-full dark:border-gray-900">
-                  <img src="./images/user/user-14.jpg" alt="user" />
+                  <Image
+                    width={40}
+                    height={40}
+                    src="/images/user/user-14.jpg"
+                    alt="user"
+                  />
                 </div>
                 <div className="w-8 h-8 overflow-hidden border border-white rounded-full dark:border-gray-900">
-                  <img src="./images/user/user-15.jpg" alt="user" />
+                  <Image
+                    width={40}
+                    height={40}
+                    src="/images/user/user-15.jpg"
+                    alt="user"
+                  />
                 </div>
               </div>
             </div>

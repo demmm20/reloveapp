@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 
 interface BreadcrumbProps {
   pageTitle: string;
@@ -6,7 +6,7 @@ interface BreadcrumbProps {
 
 const AiPageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
   return (
-    <div className="relative flex w-full flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-6 py-5 dark:border-gray-800 dark:bg-gray-900">
+    <div className="relative flex w-full flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-3 lg:px-6 py-5 dark:border-gray-800 dark:bg-gray-900">
       <h2
         className="text-xl font-semibold text-gray-800 dark:text-white/90"
         x-text="pageName"
@@ -18,7 +18,7 @@ const AiPageBreadcrumb: React.FC<BreadcrumbProps> = ({ pageTitle }) => {
           <li>
             <Link
               className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400"
-              to="/"
+              href="/"
             >
               Home
               <svg

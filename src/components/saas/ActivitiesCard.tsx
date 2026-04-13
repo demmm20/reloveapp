@@ -1,7 +1,10 @@
+"use client";
+
 import { useState } from "react";
 import { MoreDotIcon } from "../../icons";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
+import Image from "next/image";
 
 export default function ActivitiesCard() {
   const [isOpen, setIsOpen] = useState(false);
@@ -52,10 +55,12 @@ export default function ActivitiesCard() {
         {/* <!-- Francisco Grbbs --> */}
         <div className="relative mb-6 flex">
           <div className="z-10 flex-shrink-0">
-            <img
-              src="./images/user/user-01.jpg"
+            <Image
+              src="/images/user/user-01.jpg"
               alt="Francisco Grbbs"
               className="size-10 rounded-full object-cover ring-4 ring-white dark:ring-gray-800"
+              width={40}
+              height={40}
             />
           </div>
           <div className="ml-4">
@@ -97,10 +102,12 @@ export default function ActivitiesCard() {
         {/* <!-- Courtney Henry --> */}
         <div className="relative mb-6 flex">
           <div className="z-10 flex-shrink-0">
-            <img
-              src="./images/user/user-03.jpg"
+            <Image
+              src="/images/user/user-03.jpg"
               alt="Courtney Henry"
               className="size-10 rounded-full object-cover ring-4 ring-white dark:ring-gray-800"
+              width={40}
+              height={40}
             />
           </div>
           <div className="ml-4">
@@ -122,10 +129,12 @@ export default function ActivitiesCard() {
         {/* <!-- Bessie Cooper --> */}
         <div className="relative mb-6 flex">
           <div className="z-10 flex-shrink-0">
-            <img
-              src="./images/user/user-04.jpg"
+            <Image
+              src="/images/user/user-04.jpg"
               alt="Bessie Cooper"
               className="size-10 rounded-full object-cover ring-4 ring-white dark:ring-gray-800"
+              width={40}
+              height={40}
             />
           </div>
           <div className="ml-4">
@@ -147,10 +156,12 @@ export default function ActivitiesCard() {
         {/* <!-- Theresa Web --> */}
         <div className="relative flex">
           <div className="z-10 flex-shrink-0">
-            <img
-              src="./images/user/user-05.jpg"
+            <Image
+              src="/images/user/user-05.jpg"
               alt="Theresa Web"
               className="size-10 rounded-full object-cover ring-4 ring-white dark:ring-gray-800"
+              width={40}
+              height={40}
             />
           </div>
           <div className="ml-4">

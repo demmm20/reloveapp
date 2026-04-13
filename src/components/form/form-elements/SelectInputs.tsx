@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import ComponentCard from "../../common/ComponentCard";
 import Label from "../Label";
@@ -10,10 +11,12 @@ export default function SelectInputs() {
     { value: "template", label: "Template" },
     { value: "development", label: "Development" },
   ];
+
+  const [selectedValues, setSelectedValues] = useState<string[]>([]);
+
   const handleSelectChange = (value: string) => {
     console.log("Selected value:", value);
   };
-  const [selectedValues, setSelectedValues] = useState<string[]>([]);
 
   const multiOptions = [
     { value: "1", text: "Option 1", selected: false },
@@ -22,6 +25,7 @@ export default function SelectInputs() {
     { value: "4", text: "Option 4", selected: false },
     { value: "5", text: "Option 5", selected: false },
   ];
+
   return (
     <ComponentCard title="Select Inputs">
       <div className="space-y-6">
@@ -34,7 +38,7 @@ export default function SelectInputs() {
             className="dark:bg-dark-900"
           />
         </div>
-        <div>
+        <div className="relative">
           <MultiSelect
             label="Multiple Select Options"
             options={multiOptions}

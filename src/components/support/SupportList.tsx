@@ -1,4 +1,5 @@
-import React, { ChangeEvent, useEffect, useMemo, useState } from "react";
+"use client";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import TableDropdown from "../common/TableDropdown";
 
 interface Ticket {
@@ -180,8 +181,8 @@ const SupportTicketsList: React.FC = () => {
     const sorted = [...filteredTickets];
     if (sortBy) {
       sorted.sort((a, b) => {
-        let valA: any = a[sortBy as keyof Ticket];
-        let valB: any = b[sortBy as keyof Ticket];
+        let valA: string | number | Date = a[sortBy as keyof Ticket];
+        let valB: string | number | Date = b[sortBy as keyof Ticket];
         if (sortBy === "date") {
           const parse = (v: string) =>
             new Date(v.replace(/(\d{2}) (\w+), (\d{4})/, "$2 $1, $3"));
@@ -609,7 +610,7 @@ const SupportTicketsList: React.FC = () => {
                   >
                     {ticket.status}
                   </span>
-                </td>{" "}
+                </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <div className=" flex items-center justify-center">
                     <TableDropdown
@@ -651,13 +652,13 @@ const SupportTicketsList: React.FC = () => {
         </table>
       </div>
       <div className="flex items-center flex-col sm:flex-row justify-between border-t border-gray-200 px-5 py-4 dark:border-gray-800">
-        <div className="pb-3 sm:pb-0">
+        <div className="sm:p-0 pb-3">
           <span className="block text-sm font-medium text-gray-500 dark:text-gray-400">
             Showing{" "}
             <span className="text-gray-800 dark:text-white/90">
               {(currentPage - 1) * perPage + 1}
             </span>{" "}
-            to
+            to{" "}
             <span className="text-gray-800 dark:text-white/90">
               {Math.min(currentPage * perPage, sortedTickets.length)}
             </span>{" "}
@@ -667,7 +668,7 @@ const SupportTicketsList: React.FC = () => {
             </span>
           </span>
         </div>
-        <div className="flex items-center dark:bg-white/[0.03] sm:bg-transparent dark:sm:bg-transparent justify-between gap-2 bg-gray-50 p-4 rounded-lg w-full sm:w-auto sm:justify-normal">
+        <div className="flex items-center justify-between gap-2 sm:justify-normal bg-gray-50 sm:w-auto dark:sm:bg-transparent p-4 w-full rounded-lg dark:bg-white/[0.03] sm:bg-transparent">
           <button
             onClick={handlePrevPage}
             disabled={currentPage === 1}

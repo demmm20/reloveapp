@@ -1,9 +1,15 @@
-import Chart from "react-apexcharts";
+"use client";
 import { ApexOptions } from "apexcharts";
-import { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
+import { MoreDotIcon } from "@/icons";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function MonthlyTarget() {
   const series = [75.55];
@@ -71,13 +77,13 @@ export default function MonthlyTarget() {
             <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
               Monthly Target
             </h3>
-            <p className="mt-1 text-gray-500 text-theme-sm dark:text-gray-400">
+            <p className="mt-1 font-normal text-gray-500 text-theme-sm dark:text-gray-400">
               Target you’ve set for each month
             </p>
           </div>
-          <div className="relative inline-block">
-            <button className="dropdown-toggle" onClick={toggleDropdown}>
-              <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+          <div className="relative h-fit">
+            <button onClick={toggleDropdown} className="dropdown-toggle">
+              <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
             </button>
             <Dropdown
               isOpen={isOpen}
@@ -101,7 +107,7 @@ export default function MonthlyTarget() {
         </div>
         <div className="relative ">
           <div className="max-h-[330px]" id="chartDarkStyle">
-            <Chart
+            <ReactApexChart
               options={options}
               series={series}
               type="radialBar"
@@ -114,8 +120,8 @@ export default function MonthlyTarget() {
           </span>
         </div>
         <p className="mx-auto mt-10 w-full max-w-[380px] text-center text-sm text-gray-500 sm:text-base">
-          You earn $3287 today, it's higher than last month. Keep up your good
-          work!
+          You earn $3287 today, it&apos;s higher than last month. Keep up your
+          good work!
         </p>
       </div>
 

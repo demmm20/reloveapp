@@ -1,6 +1,11 @@
+"use client";
 import ChartTab from "../common/ChartTab";
 import { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function CrmStatisticsChart() {
   const options: ApexOptions = {
@@ -166,7 +171,12 @@ export default function CrmStatisticsChart() {
 
       <div className="max-w-full overflow-x-auto custom-scrollbar">
         <div className="-ml-4  min-w-[650px] xl:min-w-full pl-2">
-          <Chart options={options} series={series} type="area" height={220} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="area"
+            height={220}
+          />
         </div>
       </div>
     </div>

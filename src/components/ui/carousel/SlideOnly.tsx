@@ -1,5 +1,7 @@
+"use client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
+import Image from "next/image";
 
 const carouselData = [
   {
@@ -30,7 +32,13 @@ export default function SlideOnly() {
         {carouselData.map((item, i) => (
           <SwiperSlide key={i + 1}>
             <div className="overflow-hidden rounded-lg">
-              <img src={item.thumbnail} className="rounded-lg" alt="carousel" />
+              <Image
+                width={487}
+                height={297}
+                src={item.thumbnail}
+                className="w-full rounded-lg"
+                alt="carousel"
+              />
             </div>
           </SwiperSlide>
         ))}

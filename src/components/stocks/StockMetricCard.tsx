@@ -1,5 +1,6 @@
 import Badge from "../ui/badge/Badge";
 import { ArrowDownIcon, ArrowUpIcon } from "../../icons";
+import Image from "next/image";
 
 type StockCardProps = {
   imgUrl: string;
@@ -23,7 +24,13 @@ const StockCard: React.FC<StockCardProps> = ({
     <div className="rounded-2xl border border-gray-200 bg-white px-6 pb-5 pt-6 dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10">
-          <img src={imgUrl} alt={companyName} />
+          <Image
+            width={40}
+            height={40}
+            className="w-full"
+            src={imgUrl}
+            alt={companyName}
+          />
         </div>
         <div>
           <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">

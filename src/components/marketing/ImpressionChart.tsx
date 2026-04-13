@@ -1,5 +1,10 @@
-import Chart from "react-apexcharts";
+"use client";
 import { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function ImpressionChart() {
   const options: ApexOptions = {
@@ -127,8 +132,13 @@ export default function ImpressionChart() {
         </div>
       </div>
       <div className="max-w-full overflow-x-auto custom-scrollbar">
-        <div className="min-w-[1000px] xl:min-w-full">
-          <Chart options={options} series={series} type="area" height={310} />
+        <div className="min-w-[1000px] xl:min-w-full -ml-4 pl-2">
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="area"
+            height={310}
+          />
         </div>
       </div>
     </div>

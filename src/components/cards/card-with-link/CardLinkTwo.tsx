@@ -1,5 +1,5 @@
 import { CardDescription, CardTitle } from "../../ui/card";
-import { Link } from "react-router";
+import Link from "next/link";
 
 export default function CardLinkTwo() {
   return (
@@ -14,7 +14,7 @@ export default function CardLinkTwo() {
           </CardDescription>
 
           <Link
-            to="/"
+            href="/"
             className="inline-flex items-center gap-1 mt-4 text-sm text-brand-500 hover:text-brand-600"
           >
             <svg

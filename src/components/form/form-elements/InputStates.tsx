@@ -1,7 +1,9 @@
+"use client";
 import { useState } from "react";
 import ComponentCard from "../../common/ComponentCard";
 import Input from "../input/InputField";
 import Label from "../Label";
+
 export default function InputStates() {
   const [email, setEmail] = useState("");
   const [emailTwo, setEmailTwo] = useState("");
@@ -36,7 +38,7 @@ export default function InputStates() {
           <Label>Email</Label>
           <Input
             type="email"
-            value={email}
+            defaultValue={email}
             error={error}
             onChange={handleEmailChange}
             placeholder="Enter your email"
@@ -49,7 +51,7 @@ export default function InputStates() {
           <Label>Email</Label>
           <Input
             type="email"
-            value={emailTwo}
+            defaultValue={emailTwo}
             success={!error}
             onChange={handleEmailTwoChange}
             placeholder="Enter your email"
@@ -62,7 +64,7 @@ export default function InputStates() {
           <Label>Email</Label>
           <Input
             type="text"
-            value="disabled@example.com"
+            defaultValue="disabled@example.com"
             disabled={true}
             placeholder="Disabled email"
           />

@@ -1,9 +1,16 @@
-import Chart from "react-apexcharts";
+"use client";
+import { useState } from "react";
+// import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+
+import dynamic from "next/dynamic";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function SessionChart() {
   const options: ApexOptions = {
@@ -103,9 +110,9 @@ export default function SessionChart() {
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Sessions By Device
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -128,8 +135,13 @@ export default function SessionChart() {
         </div>
       </div>
       <div>
-        <div className="flex justify-center mx-auto">
-          <Chart options={options} series={series} type="donut" height={290} />
+        <div className="flex justify-center mx-auto" id="chartDarkStyle">
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="donut"
+            height={290}
+          />
         </div>
       </div>
     </div>

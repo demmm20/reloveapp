@@ -1,3 +1,4 @@
+"use client";
 import { useState, useCallback } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
@@ -64,8 +65,7 @@ const initialTasks: Task[] = [
   },
   {
     id: "7",
-    title:
-      "Make figma bot send comment when ticket is auto-moved back to inbox",
+    title: "Make figbot send comment when ticket is auto-moved back to inbox",
     dueDate: "Mar 08, 2027",
     comments: 1,
     assignee: "/images/user/user-12.jpg",
@@ -115,17 +115,22 @@ const initialTasks: Task[] = [
 
 const KanbanBoard: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
-  const [isDragging, setIsDragging] = useState(false);
 
-  const moveTask = useCallback((dragIndex: number, hoverIndex: number) => {
-    setTasks((prevTasks) => {
-      const newTasks = [...prevTasks];
-      const draggedTask = newTasks[dragIndex];
-      newTasks.splice(dragIndex, 1);
-      newTasks.splice(hoverIndex, 0, draggedTask);
-      return newTasks;
-    });
-  }, []);
+  const moveTask = useCallback(
+    (dragIndex: number, hoverIndex: number, status: string) => {
+      setTasks((prevTasks) => {
+        const statusTasks = prevTasks.filter((task) => task.status === status);
+        const otherTasks = prevTasks.filter((task) => task.status !== status);
+
+        const draggedTask = statusTasks[dragIndex];
+        statusTasks.splice(dragIndex, 1);
+        statusTasks.splice(hoverIndex, 0, draggedTask);
+
+        return [...otherTasks, ...statusTasks];
+      });
+    },
+    []
+  );
 
   const changeTaskStatus = useCallback((taskId: string, newStatus: string) => {
     setTasks((prevTasks) =>
@@ -133,14 +138,6 @@ const KanbanBoard: React.FC = () => {
         task.id === taskId ? { ...task, status: newStatus } : task
       )
     );
-  }, []);
-
-  const handleDragStart = useCallback(() => {
-    setIsDragging(true);
-  }, []);
-
-  const handleDragEnd = useCallback(() => {
-    setIsDragging(false);
   }, []);
 
   return (
@@ -152,9 +149,6 @@ const KanbanBoard: React.FC = () => {
           status="todo"
           moveTask={moveTask}
           changeTaskStatus={changeTaskStatus}
-          isDragging={isDragging}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
         />
         <Column
           title="In Progress"
@@ -162,9 +156,6 @@ const KanbanBoard: React.FC = () => {
           status="inProgress"
           moveTask={moveTask}
           changeTaskStatus={changeTaskStatus}
-          isDragging={isDragging}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
         />
         <Column
           title="Completed"
@@ -172,9 +163,6 @@ const KanbanBoard: React.FC = () => {
           status="completed"
           moveTask={moveTask}
           changeTaskStatus={changeTaskStatus}
-          isDragging={isDragging}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
         />
       </div>
     </DndProvider>

@@ -1,5 +1,7 @@
+"use client";
+import { MoreDotIcon } from "@/icons";
+import Image from "next/image";
 import { useState } from "react";
-import { MoreDotIcon } from "../../icons";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 
@@ -24,9 +26,9 @@ export default function DeliveryVehicle() {
             Vehicles operating on the road
           </p>
         </div>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -69,9 +71,11 @@ export default function DeliveryVehicle() {
           </div>
         </div>
         <div>
-          <img
+          <Image
+            width={160}
+            height={132}
             className="absolute -right-6 -bottom-2"
-            src="./images/logistics/truck.png"
+            src="/images/logistics/truck.png"
             alt=""
           />
         </div>

@@ -1,14 +1,13 @@
 import { useRef } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { Task, DropResult } from "./types/types";
+import Image from "next/image";
 
 interface TaskItemProps {
   task: Task;
   index: number;
-  moveTask: (dragIndex: number, hoverIndex: number) => void;
+  moveTask: (dragIndex: number, hoverIndex: number, status: string) => void;
   changeTaskStatus: (taskId: string, newStatus: string) => void;
-  onDragStart?: () => void;
-  onDragEnd?: () => void;
 }
 
 const TaskItem: React.FC<TaskItemProps> = ({
@@ -16,33 +15,32 @@ const TaskItem: React.FC<TaskItemProps> = ({
   index,
   moveTask,
   changeTaskStatus,
-  onDragStart,
-  onDragEnd,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
 
+  // TaskItem.tsx
   const [{ handlerId }, drop] = useDrop<
-    Task,
+    Task & { index: number },
     DropResult,
     { handlerId: string | symbol | null }
   >({
-    accept: "task",
+    accept: "task", // Accept all tasks, not status-specific
     collect(monitor) {
       return {
         handlerId: monitor.getHandlerId(),
       };
     },
     drop: () => ({ name: task.status }),
-    hover(item: any, monitor) {
-      if (!ref.current) {
-        return;
-      }
+    hover(item, monitor) {
+      if (!ref.current) return;
+
+      // Only allow reordering within the same column
+      if (item.status !== task.status) return;
+
       const dragIndex = item.index;
       const hoverIndex = index;
 
-      if (dragIndex === hoverIndex) {
-        return;
-      }
+      if (dragIndex === hoverIndex) return;
 
       const hoverBoundingRect = ref.current?.getBoundingClientRect();
       const hoverMiddleY =
@@ -50,15 +48,10 @@ const TaskItem: React.FC<TaskItemProps> = ({
       const clientOffset = monitor.getClientOffset();
       const hoverClientY = clientOffset!.y - hoverBoundingRect.top;
 
-      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) {
-        return;
-      }
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) return;
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) return;
 
-      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) {
-        return;
-      }
-
-      moveTask(dragIndex, hoverIndex);
+      moveTask(dragIndex, hoverIndex, task.status);
       item.index = hoverIndex;
     },
   });
@@ -68,23 +61,18 @@ const TaskItem: React.FC<TaskItemProps> = ({
     DropResult,
     { isDragging: boolean }
   >({
-    type: "task",
-    item: () => {
-      onDragStart?.();
-      return { ...task, index };
-    },
+    type: "task", // Universal task type
+    item: () => ({ ...task, index }),
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
     }),
     end: (item, monitor) => {
-      onDragEnd?.();
       const dropResult = monitor.getDropResult();
-      if (dropResult) {
+      if (dropResult && dropResult.name !== item.status) {
         changeTaskStatus(item.id, dropResult.name);
       }
     },
   });
-
   const opacity = isDragging ? 0.3 : 0.8;
   drag(drop(ref));
 
@@ -107,10 +95,12 @@ const TaskItem: React.FC<TaskItemProps> = ({
           )}
           {task.projectImg && (
             <div className="my-4">
-              <img
+              <Image
+                width={279}
+                height={140}
                 src={task.projectImg}
                 alt="task"
-                className="overflow-hidden rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800"
+                className="overflow-hidden w-full rounded-xl border-[0.5px] border-gray-200 dark:border-gray-800"
               />
             </div>
           )}
@@ -182,7 +172,7 @@ const TaskItem: React.FC<TaskItemProps> = ({
         </div>
       </div>
       <div className="h-6 absolute top-5 right-5 top w-full max-w-6 overflow-hidden rounded-full border-[0.5px] border-gray-200 dark:border-gray-800">
-        <img src={task.assignee} alt="user" />
+        <Image width={24} height={24} src={task.assignee} alt="user" />
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
+"use client";
+import { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
-import { Link } from "react-router";
+import { MoreDotIcon } from "@/icons";
 
 export default function TopChannel() {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,9 +20,9 @@ export default function TopChannel() {
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Top Channels
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -91,8 +91,8 @@ export default function TopChannel() {
         </div>
       </div>
 
-      <Link
-        to="/"
+      <a
+        href="#"
         className="flex justify-center gap-2 rounded-lg border border-gray-300 bg-white p-2.5 text-theme-sm font-medium text-gray-700 shadow-theme-xs hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
       >
         Channels Report
@@ -111,7 +111,7 @@ export default function TopChannel() {
             fill=""
           />
         </svg>
-      </Link>
+      </a>
     </div>
   );
 }

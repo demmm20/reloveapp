@@ -1,5 +1,4 @@
 import FolderCard from "./FolderCard";
-import { Link } from "react-router";
 
 export default function AllFolders() {
   return (
@@ -10,8 +9,8 @@ export default function AllFolders() {
             All Folders
           </h3>
 
-          <Link
-            to="/"
+          <a
+            href="#"
             className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-brand-500 dark:text-gray-400 dark:hover:text-brand-500"
           >
             View All
@@ -30,7 +29,7 @@ export default function AllFolders() {
                 fill=""
               />
             </svg>
-          </Link>
+          </a>
         </div>
       </div>
       <div className="p-5 border-t border-gray-100 dark:border-gray-800 sm:p-6">

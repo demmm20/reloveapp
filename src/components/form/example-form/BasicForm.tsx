@@ -1,3 +1,4 @@
+"use client";
 import ComponentCard from "../../common/ComponentCard";
 import Form from "../Form";
 import Input from "../input/InputField";

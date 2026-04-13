@@ -1,3 +1,4 @@
+
 interface FaqTwoProps {
   title: string;
   content: string;

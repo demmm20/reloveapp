@@ -1,7 +1,10 @@
+"use client";
+import { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+import Image from "next/image";
+
 export default function TrafficSource() {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -20,9 +23,9 @@ export default function TrafficSource() {
             Top Traffic Source
           </h3>
         </div>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -49,7 +52,13 @@ export default function TrafficSource() {
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0 dark:border-gray-800">
           <div className="flex items-center gap-4">
             <div className="items-center w-full rounded-full max-w-8">
-              <img src="/images/brand/brand-05.svg" alt="brand" />
+              <Image
+                width={32}
+                height={32}
+                className="w-full"
+                src="/images/brand/brand-05.svg"
+                alt="brand"
+              />
             </div>
             <div>
               <p className="font-medium text-gray-700 text-theme-sm dark:text-gray-300">
@@ -71,7 +80,12 @@ export default function TrafficSource() {
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0 dark:border-gray-800">
           <div className="flex items-center gap-4">
             <div className="items-center w-full rounded-full max-w-8">
-              <img src="/images/brand/brand-06.svg" alt="brand" />
+              <Image
+                width={32}
+                height={32}
+                src="/images/brand/brand-06.svg"
+                alt="brand"
+              />
             </div>
             <div>
               <p className="font-medium text-gray-700 text-theme-sm dark:text-gray-300">
@@ -93,7 +107,12 @@ export default function TrafficSource() {
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0 dark:border-gray-800">
           <div className="flex items-center gap-4">
             <div className="items-center w-full rounded-full max-w-8">
-              <img src="/images/brand/brand-02.svg" alt="brand" />
+              <Image
+                width={32}
+                height={32}
+                src="/images/brand/brand-02.svg"
+                alt="brand"
+              />
             </div>
             <div>
               <p className="font-medium text-gray-700 text-theme-sm dark:text-gray-300">
@@ -115,7 +134,12 @@ export default function TrafficSource() {
         <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0 dark:border-gray-800">
           <div className="flex items-center gap-4">
             <div className="items-center w-full rounded-full max-w-8">
-              <img src="/images/brand/brand-04.svg" alt="brand" />
+              <Image
+                width={32}
+                height={32}
+                src="/images/brand/brand-04.svg"
+                alt="brand"
+              />
             </div>
             <div>
               <p className="font-medium text-gray-700 text-theme-sm dark:text-gray-300">

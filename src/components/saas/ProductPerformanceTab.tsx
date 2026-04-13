@@ -1,10 +1,12 @@
+"use client";
 import { useState } from "react";
 import { MoreDotIcon } from "../../icons";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import NewUserChart from "./chart/NewUserChart";
-import DailySaleChart from "./chart/DailySaleChart";
-import OnlineSaleChart from "./chart/OnlineSaleChart";
+import NewUserChart from "./NewUserChart";
+import DailySaleChart from "./DailySaleChart";
+import OnlineSaleChart from "./OnlineSaleChart";
+import Image from "next/image";
 
 export default function ProductPerformanceTab() {
   const [isOpen, setIsOpen] = useState(false);
@@ -281,20 +283,26 @@ export default function ProductPerformanceTab() {
               <div className="grid grid-cols-2 justify-between gap-4 rounded-xl border border-gray-100 py-4 dark:border-gray-800">
                 <div className="px-5">
                   <div className="flex -space-x-3">
-                    <img
+                    <Image
                       src="/images/user/user-01.jpg"
                       className="size-12 rounded-full ring-2 ring-white dark:ring-gray-800/90"
                       alt="User 1"
+                      width={48}
+                      height={48}
                     />
-                    <img
+                    <Image
                       src="/images/user/user-02.jpg"
                       className="size-12 rounded-full ring-2 ring-white dark:ring-gray-800/90"
                       alt="User 2"
+                      width={48}
+                      height={48}
                     />
-                    <img
+                    <Image
                       src="/images/user/user-03.jpg"
                       className="size-12 rounded-full ring-2 ring-white dark:ring-gray-800/90"
                       alt="User 3"
+                      width={48}
+                      height={48}
                     />
                     <div className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-medium text-gray-700 ring-2 ring-white dark:ring-gray-800/90">
                       10+

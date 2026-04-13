@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+"use client";
+import Link from "next/link";
+import { useMemo, useState, useRef, useEffect } from "react";
 import TableDropdown from "../common/TableDropdown";
 
 interface Invoice {
@@ -248,9 +250,9 @@ const FilterDropdown: React.FC<{
   showFilter: boolean;
   setShowFilter: (show: boolean) => void;
 }> = ({ showFilter, setShowFilter }) => {
-  const ref = React.useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setShowFilter(false);
@@ -328,7 +330,6 @@ const InvoiceListTable: React.FC = () => {
   >("All");
   const [search, setSearch] = useState<string>("");
   const [showFilter, setShowFilter] = useState<boolean>(false);
-
   const itemsPerPage: number = 10;
 
   const filteredInvoices: Invoice[] = useMemo(() => {
@@ -337,7 +338,7 @@ const InvoiceListTable: React.FC = () => {
       : invoices.filter((invoice) => invoice.status === filterStatus);
   }, [invoices, filterStatus]);
 
-  const searchedInvoices: Invoice[] = React.useMemo(() => {
+  const searchedInvoices: Invoice[] = useMemo(() => {
     return filteredInvoices.filter(
       (invoice) =>
         invoice.number.toLowerCase().includes(search.toLowerCase()) ||
@@ -345,7 +346,7 @@ const InvoiceListTable: React.FC = () => {
     );
   }, [filteredInvoices, search]);
 
-  const sortedInvoices: Invoice[] = React.useMemo(() => {
+  const sortedInvoices: Invoice[] = useMemo(() => {
     return [...searchedInvoices].sort((a, b) => {
       let valA: string | number = a[sort.sortBy];
       let valB: string | number = b[sort.sortBy];
@@ -376,10 +377,10 @@ const InvoiceListTable: React.FC = () => {
     sortedInvoices.length
   );
 
-  const visiblePages: number[] = React.useMemo(() => {
+  const visiblePages: number[] = useMemo(() => {
     const maxVisible = 5;
     let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
-    let end = Math.min(totalPages, start + maxVisible - 1);
+    const end = Math.min(totalPages, start + maxVisible - 1);
     if (end - start + 1 < maxVisible) {
       start = Math.max(1, end - maxVisible + 1);
     }
@@ -533,11 +534,11 @@ const InvoiceListTable: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full table-auto">
           <thead>
             <tr className="border-b border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-              <th className="p-4">
+              <th className="p-4 whitespace-nowrap">
                 <div className="flex w-full cursor-pointer items-center justify-between">
                   <div className="flex items-center gap-3">
                     <label className="flex cursor-pointer items-center text-sm font-medium text-gray-700 select-none dark:text-gray-400">
@@ -802,9 +803,12 @@ const InvoiceListTable: React.FC = () => {
                         </span>
                       </span>
                     </label>
-                    <p className="text-theme-xs font-medium text-gray-700 group-hover:underline dark:text-gray-400">
+                    <Link
+                      href="/single-invoice"
+                      className="text-theme-xs font-medium text-gray-700 group-hover:underline dark:text-gray-400"
+                    >
                       {invoice.number}
-                    </p>
+                    </Link>
                   </div>
                 </td>
                 <td className="p-4 whitespace-nowrap">
@@ -881,7 +885,7 @@ const InvoiceListTable: React.FC = () => {
         </table>
       </div>
       <div className="flex items-center flex-col sm:flex-row justify-between border-t border-gray-200 px-5 py-4 dark:border-gray-800">
-        <div className="pb-3 sm:pb-0">
+        <div className="pb-4 sm:pb-0">
           <span className="block text-sm font-medium text-gray-500 dark:text-gray-400">
             Showing{" "}
             <span className="text-gray-800 dark:text-white/90">
@@ -895,7 +899,7 @@ const InvoiceListTable: React.FC = () => {
             </span>
           </span>
         </div>
-        <div className="flex items-center justify-between p-4 sm:p-0  rounded-lg w-full sm:w-auto bg-gray-50 dark:bg-white/[0.03] dark:sm:bg-transparent sm:bg-transparent gap-2 sm:justify-normal">
+        <div className="flex items-center justify-between gap-2 bg-gray-50 p-4 sm:p-0 rounded-lg sm:bg-transparent dark:sm:bg-transparent w-full sm:w-auto dark:bg-white/[0.03] sm:justify-normal">
           <button
             className={`shadow-theme-xs flex items-center gap-2 rounded-lg border border-gray-300 bg-white p-2 text-gray-700 hover:bg-gray-50 hover:text-gray-800 sm:p-2.5 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200 ${
               currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""

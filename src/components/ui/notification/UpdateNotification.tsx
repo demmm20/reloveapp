@@ -1,3 +1,4 @@
+"use client";
 import { BoltIcon } from "../../../icons";
 
 interface UpdateNotificationProps {

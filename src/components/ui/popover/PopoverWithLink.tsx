@@ -1,6 +1,6 @@
 import Popover from "./Popover";
 import Button from "../button/Button";
-import { Link } from "react-router";
+import Link from "next/link";
 
 export default function PopoverWithLink() {
   return (
@@ -12,7 +12,7 @@ export default function PopoverWithLink() {
               position="top"
               trigger={<Button size="sm"> Popover on Top</Button>}
             >
-              <div className="relative rounded-t-xl border-b border-gray-200 bg-gray-100 px-5 py-3 dark:border-white/[0.03] dark:bg-[#252D3A]">
+              <div className="relative rounded-t-xl border-b border-gray-200  px-5 py-3 dark:border-white/[0.03] ">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
                   Top Popover
                 </h3>
@@ -23,7 +23,7 @@ export default function PopoverWithLink() {
                   facilisis congue exclamate justo nec facilisis.
                 </p>
                 <Link
-                  to="/"
+                  href="/"
                   className="flex items-center gap-1 mt-5 text-sm font-medium text-brand-500 hover:text-brand-600"
                 >
                   Learn More
@@ -51,7 +51,7 @@ export default function PopoverWithLink() {
               position="bottom"
               trigger={<Button size="sm"> Popover on Bottom</Button>}
             >
-              <div className="rounded-t-xl border-b relative  border-gray-200  bg-gray-200 px-5 py-3 dark:border-white/[0.03] dark:bg-[#252D3A]">
+              <div className="rounded-t-xl border-b relative  border-gray-200  px-5 py-3 dark:border-white/[0.03] ">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
                   Top Popover
                 </h3>
@@ -62,7 +62,7 @@ export default function PopoverWithLink() {
                   facilisis congue exclamate justo nec facilisis.
                 </p>
                 <Link
-                  to="/"
+                  href="/"
                   className="flex items-center gap-1 mt-5 text-sm font-medium text-brand-500 hover:text-brand-600"
                 >
                   Learn More
@@ -88,9 +88,9 @@ export default function PopoverWithLink() {
           <div>
             <Popover
               position="right"
-              trigger={<Button size="sm"> Popover on Bottom</Button>}
+              trigger={<Button size="sm"> Popover on Right</Button>}
             >
-              <div className="rounded-t-xl border-b relative  border-gray-200  bg-gray-200 px-5 py-3 dark:border-white/[0.03] dark:bg-[#252D3A]">
+              <div className="rounded-t-xl border-b relative  border-gray-200   px-5 py-3 dark:border-white/[0.03] ">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
                   Top Popover
                 </h3>
@@ -101,7 +101,7 @@ export default function PopoverWithLink() {
                   facilisis congue exclamate justo nec facilisis.
                 </p>
                 <Link
-                  to="/"
+                  href="/"
                   className="flex items-center gap-1 mt-5 text-sm font-medium text-brand-500 hover:text-brand-600"
                 >
                   Learn More
@@ -127,9 +127,9 @@ export default function PopoverWithLink() {
           <div>
             <Popover
               position="left"
-              trigger={<Button size="sm"> Popover on Bottom</Button>}
+              trigger={<Button size="sm"> Popover on Left</Button>}
             >
-              <div className="rounded-t-xl border-b relative  border-gray-200  bg-gray-200 px-5 py-3 dark:border-white/[0.03] dark:bg-[#252D3A]">
+              <div className="rounded-t-xl border-b relative  border-gray-200   px-5 py-3 dark:border-white/[0.03] ">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
                   Top Popover
                 </h3>
@@ -140,7 +140,7 @@ export default function PopoverWithLink() {
                   facilisis congue exclamate justo nec facilisis.
                 </p>
                 <Link
-                  to="/"
+                  href="/"
                   className="flex items-center gap-1 mt-5 text-sm font-medium text-brand-500 hover:text-brand-600"
                 >
                   Learn More

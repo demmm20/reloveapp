@@ -1,3 +1,4 @@
+"use client";
 import { useModal } from "../../hooks/useModal";
 import Button from "../ui/button/Button";
 import { Modal } from "../ui/modal";
@@ -141,7 +142,7 @@ export default function AddIntegrationModal() {
               the subdomain for quick reference.
             </p>
           </form>
-          <div className="mt-8 flex w-full flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="mt-8 flex flex-col sm:flex-row w-full items-center justify-between gap-3">
             <Button
               variant="outline"
               onClick={addIntegrationModal.closeModal}

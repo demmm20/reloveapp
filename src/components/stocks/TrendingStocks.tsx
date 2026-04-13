@@ -1,3 +1,5 @@
+"use client";
+import Image from "next/image";
 import { Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
@@ -77,7 +79,12 @@ export default function TrendingStocks() {
               <div className="flex items-center justify-between pb-5 mb-5 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10">
-                    <img src="./images/brand/brand-09.svg" alt="brand" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/brand/brand-09.svg"
+                      alt="brand"
+                    />
                   </div>
 
                   <div>
@@ -136,7 +143,12 @@ export default function TrendingStocks() {
               <div className="flex items-center justify-between pb-5 mb-5 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10">
-                    <img src="./images/brand/brand-07.svg" alt="brand" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/brand/brand-07.svg"
+                      alt="brand"
+                    />
                   </div>
 
                   <div>
@@ -195,7 +207,12 @@ export default function TrendingStocks() {
               <div className="flex items-center justify-between pb-5 mb-5 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10">
-                    <img src="./images/brand/brand-11.svg" alt="brand" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/brand/brand-11.svg"
+                      alt="brand"
+                    />
                   </div>
 
                   <div>
@@ -254,7 +271,12 @@ export default function TrendingStocks() {
               <div className="flex items-center justify-between pb-5 mb-5 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10">
-                    <img src="./images/brand/brand-08.svg" alt="brand" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/brand/brand-08.svg"
+                      alt="brand"
+                    />
                   </div>
 
                   <div>
@@ -313,7 +335,12 @@ export default function TrendingStocks() {
               <div className="flex items-center justify-between pb-5 mb-5 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10">
-                    <img src="./images/brand/brand-10.svg" alt="brand" />
+                    <Image
+                      width={40}
+                      height={40}
+                      src="/images/brand/brand-10.svg"
+                      alt="brand"
+                    />
                   </div>
 
                   <div>

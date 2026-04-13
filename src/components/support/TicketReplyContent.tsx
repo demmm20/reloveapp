@@ -1,3 +1,5 @@
+"use client";
+import Image from "next/image";
 import { useState } from "react";
 
 export default function TicketReplyContent() {
@@ -69,7 +71,9 @@ export default function TicketReplyContent() {
           <article>
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <img
+                <Image
+                  width={40}
+                  height={40}
                   src="/images/support/user-1.jpg"
                   className="h-10 w-10 shrink-0 rounded-full"
                   alt=""
@@ -94,7 +98,7 @@ export default function TicketReplyContent() {
                 Hi TailAdmin Team,
               </p>
               <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
-                I hope you're doing well.
+                I hope you&apos;re doing well.
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 I’m currently working on customizing the TailAdmin dashboard and
@@ -108,7 +112,9 @@ export default function TicketReplyContent() {
           <article>
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <img
+                <Image
+                  width={40}
+                  height={40}
                   src="/images/support/user-2.jpg"
                   className="h-10 w-10 shrink-0 rounded-full"
                   alt=""
@@ -133,10 +139,11 @@ export default function TicketReplyContent() {
                 Hi John D,
               </p>
               <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
-                Thanks for reaching out—and great to hear you're customizing
-                TailAdmin to fit your needs! Yes, you can definitely add custom
-                pages like a “Reports” section, and it’s quite straightforward.
-                Here’s a quick guide to help you get started:
+                Thanks for reaching out—and great to hear you&apos;re
+                customizing TailAdmin to fit your needs! Yes, you can definitely
+                add custom pages like a &quot;Reports&quot; section, and
+                it&apos;s quite straightforward. Here&apos;s a quick guide to
+                help you get started:
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 To include your new page in the sidebar:
@@ -147,7 +154,8 @@ export default function TicketReplyContent() {
                   configuration file (sidebarData.ts or similar)
                 </li>
                 <li>
-                  Add a new entry with the label "Reports" and route /reports
+                  Add a new entry with the label &quot;Reports&quot; and route
+                  /reports
                 </li>
               </ul>
             </div>
@@ -155,7 +163,9 @@ export default function TicketReplyContent() {
           <article>
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <img
+                <Image
+                  width={40}
+                  height={40}
                   src="/images/support/user-1.jpg"
                   className="h-10 w-10 shrink-0 rounded-full"
                   alt=""
@@ -180,7 +190,7 @@ export default function TicketReplyContent() {
                 Hi TailAdmin Team,
               </p>
               <p className="mb-5 text-sm text-gray-500 dark:text-gray-400">
-                I hope you're doing well.
+                I hope you&apos;re doing well.
               </p>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 I’m currently working on customizing the TailAdmin dashboard and

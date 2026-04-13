@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import {
   Table,
@@ -183,11 +184,11 @@ const DeliveryActivityTable: React.FC = () => {
   };
 
   const getPaginatedRows = (): Row[] => {
-    let sorted: Row[] = [...rows];
+    const sorted: Row[] = [...rows];
     if (sort.column) {
       sorted.sort((a: Row, b: Row) => {
-        let valA = a[sort.column as keyof Row];
-        let valB = b[sort.column as keyof Row];
+        const valA = a[sort.column as keyof Row];
+        const valB = b[sort.column as keyof Row];
         if (sort.column === "arrival") {
           return (
             (Number(new Date(valA)) - Number(new Date(valB))) *
@@ -207,7 +208,7 @@ const DeliveryActivityTable: React.FC = () => {
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="flex flex-col gap-4 border-b border-gray-200 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between dark:border-gray-800">
-        <div className="flex-shrink-0">
+        <div className="">
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             Delivery Activities
           </h3>
@@ -489,7 +490,7 @@ const DeliveryActivityTable: React.FC = () => {
             </TableBody>
           </Table>
         </div>
-        <div className="flex items-center flex-col sm:flex-row  justify-between border-t border-gray-200 px-5 py-4 dark:border-gray-800">
+        <div className="flex items-center flex-col sm:flex-row justify-between border-t border-gray-200 px-5 py-4 dark:border-gray-800">
           <div className="pb-3 sm:pb-0">
             <span className="block text-sm font-medium text-gray-500 dark:text-gray-400">
               Showing{" "}
@@ -506,7 +507,7 @@ const DeliveryActivityTable: React.FC = () => {
               </span>
             </span>
           </div>
-          <div className="flex bg-gray-50 dark:sm:bg-transparent dark:bg-white/[0.03] sm:bg-transparent rounded-lg w-full sm:w-auto p-4 sm:p-0 items-center justify-between gap-2 sm:justify-normal">
+          <div className="flex items-center bg-gray-50 dark:bg-white/[0.03] p-4 sm:p-0 sm:bg-transparent rounded-lg dark:sm:bg-transparent w-full sm:w-auto justify-between gap-2 sm:justify-normal">
             <button
               onClick={prevPage}
               disabled={page === 1}

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Badge from "../ui/badge/Badge";
 import {
   Table,
@@ -62,7 +63,7 @@ export default function LatestTransactions() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <form>
             <div className="relative">
-              <span className="absolute pointer-events-none -translate-y-1/2 left-4 top-1/2">
+              <button className="absolute -translate-y-1/2 left-4 top-1/2">
                 <svg
                   className="fill-gray-500 dark:fill-gray-400"
                   width="20"
@@ -78,7 +79,7 @@ export default function LatestTransactions() {
                     fill=""
                   />
                 </svg>
-              </span>
+              </button>
               <input
                 type="text"
                 placeholder="Search..."
@@ -90,86 +91,93 @@ export default function LatestTransactions() {
       </div>
 
       <div className="overflow-hidden">
-        <div className="max-w-full px-5 overflow-x-auto sm:px-6 custom-scrollbar">
-          <Table>
-            {/* <!-- table header start --> */}
-            <TableHeader className="border-gray-200 border-y dark:border-gray-800">
-              <TableRow>
-                <TableCell
-                  isHeader
-                  className="py-3 font-normal text-gray-500 whitespace-nowrap text-start text-theme-sm dark:text-gray-400"
-                >
-                  Name
-                </TableCell>
-                <TableCell
-                  isHeader
-                  className="px-4 py-3 font-normal whitespace-nowrap text-gray-500 text-start text-theme-sm dark:text-gray-400"
-                >
-                  Date
-                </TableCell>
-                <TableCell
-                  isHeader
-                  className="px-4 py-3 font-normal whitespace-nowrap text-gray-500 text-start text-theme-sm dark:text-gray-400"
-                >
-                  Price
-                </TableCell>
-                <TableCell
-                  isHeader
-                  className="px-4 py-3 font-normal whitespace-nowrap text-gray-500 text-start text-theme-sm dark:text-gray-400"
-                >
-                  Category
-                </TableCell>
-                <TableCell
-                  isHeader
-                  className="px-4 py-3 font-normal whitespace-nowrap text-gray-500 text-start text-theme-sm dark:text-gray-400"
-                >
-                  Status
-                </TableCell>
-              </TableRow>
-            </TableHeader>
-            {/* <!-- table header end --> */}
-            <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {transactionData.map((item, i) => (
-                <TableRow key={i + 1}>
-                  <TableCell className="py-4 dark:border-gray-800 whitespace-nowrap">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8">
-                        <img src={item.image} alt="brand" />
-                      </div>
-                      <div>
-                        <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-                          {item.action}
-                        </span>
-                      </div>
-                    </div>
+        <div className="max-w-full px-5 overflow-x-auto sm:px-6">
+          <div className="">
+            <Table>
+              {/* <!-- table header start --> */}
+              <TableHeader className="border-gray-200 border-y dark:border-gray-800">
+                <TableRow>
+                  <TableCell
+                    isHeader
+                    className="py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400"
+                  >
+                    Name
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400 whitespace-nowrap">
-                    {item.date}
+                  <TableCell
+                    isHeader
+                    className="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400"
+                  >
+                    Date
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400 whitespace-nowrap">
-                    {item.amount}
+                  <TableCell
+                    isHeader
+                    className="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400"
+                  >
+                    Price
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400 whitespace-nowrap">
-                    {item.category}
+                  <TableCell
+                    isHeader
+                    className="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400"
+                  >
+                    Category
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400 whitespace-nowrap">
-                    <Badge
-                      size="sm"
-                      color={
-                        item.status === "Success"
-                          ? "success"
-                          : item.status === "Pending"
-                          ? "warning"
-                          : "error"
-                      }
-                    >
-                      {item.status}
-                    </Badge>
+                  <TableCell
+                    isHeader
+                    className="px-4 py-3 font-normal text-gray-500 text-start text-theme-sm dark:text-gray-400"
+                  >
+                    Status
                   </TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              {/* <!-- table header end --> */}
+              <TableBody className="divide-y divide-gray-100 dark:divide-gray-800">
+                {transactionData.map((item, i) => (
+                  <TableRow key={i + 1}>
+                    <TableCell className="py-4 dark:border-gray-800">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8">
+                          <Image
+                            width={32}
+                            height={32}
+                            src={item.image}
+                            alt="brand"
+                          />
+                        </div>
+                        <div>
+                          <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
+                            {item.action}
+                          </span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400">
+                      {item.date}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400">
+                      {item.amount}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400">
+                      {item.category}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-gray-700 text-theme-sm dark:text-gray-400">
+                      <Badge
+                        size="sm"
+                        color={
+                          item.status === "Success"
+                            ? "success"
+                            : item.status === "Pending"
+                            ? "warning"
+                            : "error"
+                        }
+                      >
+                        {item.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </div>
     </div>

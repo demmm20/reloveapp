@@ -1,9 +1,15 @@
-import Chart from "react-apexcharts";
+"use client";
+// import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
+import { MoreDotIcon } from "@/icons";
+import dynamic from "next/dynamic";
 import { useState } from "react";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function AcquisitionChannelChart() {
   const series = [
@@ -52,6 +58,7 @@ export default function AcquisitionChannelChart() {
     },
     xaxis: {
       categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+      tickPlacement: "on",
       axisBorder: {
         show: false,
       },
@@ -100,6 +107,7 @@ export default function AcquisitionChannelChart() {
       },
     },
   };
+
   const [isOpen, setIsOpen] = useState(false);
 
   function toggleDropdown() {
@@ -116,9 +124,9 @@ export default function AcquisitionChannelChart() {
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Acquisition Channels
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -142,7 +150,12 @@ export default function AcquisitionChannelChart() {
       </div>
       <div className="max-w-full overflow-x-auto custom-scrollbar">
         <div className="-ml-5 min-w-[700px] xl:min-w-full pl-2">
-          <Chart options={options} series={series} type="bar" height={315} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="bar"
+            height={315}
+          />
         </div>
       </div>
     </div>

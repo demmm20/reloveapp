@@ -1,9 +1,14 @@
-import { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
+"use client";
+import { useState } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+import { ApexOptions } from "apexcharts";
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function EstimatedRevenue() {
   const [isOpen, setIsOpen] = useState(false);
@@ -76,9 +81,9 @@ export default function EstimatedRevenue() {
           </p>
         </div>
 
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -103,7 +108,7 @@ export default function EstimatedRevenue() {
 
       <div className="relative">
         <div id="chartDarkStyle">
-          <Chart
+          <ReactApexChart
             options={options}
             series={series}
             type="radialBar"

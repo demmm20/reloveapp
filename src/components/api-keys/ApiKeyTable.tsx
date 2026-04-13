@@ -1,5 +1,7 @@
+"use client";
 import Switch from "../form/switch/Switch";
 import AddApiKeyModal from "./AddApiKeyModal";
+import { useState } from "react";
 
 interface ApiKey {
   id: string;
@@ -41,24 +43,21 @@ const apiKeysData: ApiKey[] = [
   },
 ];
 
-import { useState } from "react";
-
 export default function ApiKeyTable() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const handleCopy = async (apiKey: ApiKey) => {
+  const handleCopy = async (value: string, id: string) => {
     try {
-      await navigator.clipboard.writeText(apiKey.value);
-      setCopiedId(apiKey.id);
+      await navigator.clipboard.writeText(value);
+      setCopiedId(id);
       setTimeout(() => setCopiedId(null), 1500);
-    } catch (e) {
+    } catch {
       // Optionally handle error
     }
   };
-
   return (
     <div className="rounded-2xl border border-gray-200 bg-white px-6 pl-5 dark:border-gray-800 dark:bg-white/3">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center justify-between border-b border-gray-100 py-4 dark:border-gray-800">
+      <div className="flex flex-col gap-5 sm:flex-row  sm:items-center justify-between border-b border-gray-100 py-4 dark:border-gray-800">
         <div>
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             API Keys
@@ -118,14 +117,13 @@ export default function ApiKeyTable() {
                         <button
                           id={`copy-button-${apiKey.id}`}
                           className="absolute top-1/2 right-0 inline-flex h-11 -translate-y-1/2 cursor-pointer items-center gap-1 rounded-r-lg border border-gray-300 py-3 pr-3 pl-3.5 text-sm font-medium text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
-                          onClick={() => handleCopy(apiKey)}
+                          onClick={() => handleCopy(apiKey.value, apiKey.id)}
                           disabled={copiedId === apiKey.id}
                         >
                           {copiedId === apiKey.id ? (
                             <>
-                              {/* Check icon */}
                               <svg
-                                className="fill-current"
+                                className="fill-current "
                                 width="20"
                                 height="20"
                                 viewBox="0 0 20 20"
@@ -133,13 +131,13 @@ export default function ApiKeyTable() {
                                 xmlns="http://www.w3.org/2000/svg"
                               >
                                 <path
-                                  fill-rule="evenodd"
-                                  clip-rule="evenodd"
-                                  d="M16.707 6.293a1 1 0 00-1.414 0L9 12.586l-2.293-2.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l7-7a1 1 0 000-1.414z"
+                                  fillRule="evenodd"
+                                  clipRule="evenodd"
+                                  d="M7.999 14.2l-4.2-4.2 1.4-1.4 2.8 2.8 6-6 1.4 1.4-7.4 7.4z"
                                   fill="currentColor"
                                 />
                               </svg>
-                              <div id="copy-text">Copied</div>
+                              <span className="ml-1">Copied!</span>
                             </>
                           ) : (
                             <>
@@ -165,7 +163,7 @@ export default function ApiKeyTable() {
                       </div>
 
                       <div className="group relative inline-block">
-                        <button className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-400">
+                        <button className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 text-gray-700 dark:border-gray-700 dark:text-gray-400 ">
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="20"

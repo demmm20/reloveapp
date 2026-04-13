@@ -1,49 +1,84 @@
+// import { VectorMap } from "@react-jvectormap/core";
 import { worldMill } from "@react-jvectormap/world";
-import { VectorMap } from "@react-jvectormap/core";
+import dynamic from "next/dynamic";
 
-export default function CountryMap() {
+const VectorMap = dynamic(
+  () => import("@react-jvectormap/core").then((mod) => mod.VectorMap),
+  { ssr: false }
+);
+
+// Define the component props
+interface CountryMapProps {
+  mapColor?: string;
+}
+
+type MarkerStyle = {
+  initial: {
+    fill: string;
+    r: number; // Radius for markers
+  };
+};
+
+type Marker = {
+  latLng: [number, number];
+  name: string;
+  style?: {
+    fill: string;
+    borderWidth: number;
+    borderColor: string;
+    stroke?: string;
+    strokeOpacity?: number;
+  };
+};
+
+const CountryMap: React.FC<CountryMapProps> = ({ mapColor }) => {
   return (
     <VectorMap
       map={worldMill}
       backgroundColor="transparent"
-      markerStyle={{
-        initial: {
-          fill: "#465FFF",
-        },
-      }}
+      markerStyle={
+        {
+          initial: {
+            fill: "#465FFF",
+            r: 4, // Custom radius for markers
+          }, // Type assertion to bypass strict CSS property checks
+        } as MarkerStyle
+      }
       markersSelectable={true}
-      markers={[
-        {
-          latLng: [37.2580397, -104.657039],
-          name: "United States",
-          style: {
-            fill: "#465FFF",
-            borderWidth: 1,
-            borderColor: "white",
-            stroke: "#383f47",
+      markers={
+        [
+          {
+            latLng: [37.2580397, -104.657039],
+            name: "United States",
+            style: {
+              fill: "#465FFF",
+              borderWidth: 1,
+              borderColor: "white",
+              stroke: "#383f47",
+            },
           },
-        },
-        {
-          latLng: [20.7504374, 73.7276105],
-          name: "India",
-          style: { fill: "#465FFF", borderWidth: 1, borderColor: "white" },
-        },
-        {
-          latLng: [53.613, -11.6368],
-          name: "United Kingdom",
-          style: { fill: "#465FFF", borderWidth: 1, borderColor: "white" },
-        },
-        {
-          latLng: [-25.0304388, 115.2092761],
-          name: "Sweden",
-          style: {
-            fill: "#465FFF",
-            borderWidth: 1,
-            borderColor: "white",
-            strokeOpacity: 0,
+          {
+            latLng: [20.7504374, 73.7276105],
+            name: "India",
+            style: { fill: "#465FFF", borderWidth: 1, borderColor: "white" },
           },
-        },
-      ]}
+          {
+            latLng: [53.613, -11.6368],
+            name: "United Kingdom",
+            style: { fill: "#465FFF", borderWidth: 1, borderColor: "white" },
+          },
+          {
+            latLng: [-25.0304388, 115.2092761],
+            name: "Sweden",
+            style: {
+              fill: "#465FFF",
+              borderWidth: 1,
+              borderColor: "white",
+              strokeOpacity: 0,
+            },
+          },
+        ] as Marker[]
+      }
       zoomOnScroll={false}
       zoomMax={12}
       zoomMin={1}
@@ -51,7 +86,7 @@ export default function CountryMap() {
       zoomStep={1.5}
       regionStyle={{
         initial: {
-          fill: "#D0D5DD",
+          fill: mapColor || "#D0D5DD",
           fillOpacity: 1,
           fontFamily: "Outfit",
           stroke: "none",
@@ -82,4 +117,6 @@ export default function CountryMap() {
       }}
     />
   );
-}
+};
+
+export default CountryMap;

@@ -1,6 +1,7 @@
+"use client";
+import { cn } from "@/utils";
 import type React from "react";
 import { useEffect, useRef } from "react";
-import { cn } from "../../../utils";
 
 interface DropdownProps {
   isOpen: boolean;

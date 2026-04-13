@@ -1,13 +1,13 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import Label from "../form/Label";
-import Input from "../form/input/InputField";
+import Input from "@/components/form/input/InputField";
 
 export default function ResetPasswordForm() {
   return (
-    <div className="flex flex-col flex-1 w-full lg:w-1/2">
+    <div className="flex flex-col flex-1 lg:w-1/2 w-full">
       <div className="w-full max-w-md pt-10 mx-auto">
         <Link
-          to="/"
+          href="/"
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           <svg
@@ -67,7 +67,7 @@ export default function ResetPasswordForm() {
             <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
               Wait, I remember my password...
               <Link
-                to="/"
+                href="/"
                 className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
               >
                 Click here

@@ -1,5 +1,10 @@
+"use client";
 import { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function LineChartThree() {
   const data = [
@@ -315,8 +320,13 @@ export default function LineChartThree() {
   ];
   return (
     <div className="max-w-full overflow-x-auto custom-scrollbar">
-      <div id="chartEight" className="min-w-[1000px] 2xl:min-w-full">
-        <Chart options={options} series={series} type="area" height={335} />
+      <div id="chartEight" className="min-w-[1000px] xl:min-w-full">
+        <ReactApexChart
+          options={options}
+          series={series}
+          type="area"
+          height={335}
+        />
       </div>
     </div>
   );

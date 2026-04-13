@@ -6,7 +6,7 @@ export default function MarketingMetricsCards() {
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
         <div className="mb-6 flex h-[52px] w-[52px] items-center justify-center rounded-xl bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-white/[0.90]">
-          <ShootingStarIcon className="size-6" />
+          <ShootingStarIcon />
         </div>
 
         <p className="text-gray-500 text-theme-sm dark:text-gray-400">
@@ -36,7 +36,7 @@ export default function MarketingMetricsCards() {
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
         <div className="mb-6 flex h-[52px] w-[52px] items-center justify-center rounded-xl bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-white/[0.90]">
-          <GroupIcon className="size-6" />
+          <GroupIcon />
         </div>
 
         <p className="text-gray-500 text-theme-sm dark:text-gray-400">
@@ -66,7 +66,7 @@ export default function MarketingMetricsCards() {
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
         <div className="mb-6 flex h-[52px] w-[52px] items-center justify-center rounded-xl bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-white/[0.90]">
-          <DollarLineIcon className="size-6" />
+          <DollarLineIcon />
         </div>
         <p className="text-gray-500 text-theme-sm dark:text-gray-400">
           Total Revenue

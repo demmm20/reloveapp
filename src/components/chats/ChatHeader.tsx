@@ -1,3 +1,4 @@
+"use client";
 import ChatHeaderTitle from "./ChatHeaderTitle";
 
 interface ChatHeaderProps {

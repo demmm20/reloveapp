@@ -39,7 +39,7 @@ export default function IntegrationSettingsModal() {
       <Modal
         isOpen={settingsModal.isOpen}
         onClose={settingsModal.closeModal}
-        className="relative w-full max-w-[558px] m-5 sm:m-0 rounded-3xl bg-white p-6 lg:p-10 dark:bg-gray-900"
+        className="relative w-full max-w-[558px] rounded-3xl m-5 sm:m-0 bg-white p-6 lg:p-10 dark:bg-gray-900"
       >
         <div>
           <h4 className="text-title-xs mb-1 font-semibold text-gray-800 dark:text-white/90">
@@ -63,37 +63,37 @@ export default function IntegrationSettingsModal() {
                     className="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 pr-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
                   >
                     <option
-                      value=""
+                      defaultValue=""
                       className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                     >
                       Select Option
                     </option>
                     <option
-                      value=""
+                      defaultValue=""
                       className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                     >
                       Google Meet
                     </option>
                     <option
-                      value=""
+                      defaultValue=""
                       className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                     >
                       Mailchimp
                     </option>
                     <option
-                      value=""
+                      defaultValue=""
                       className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                     >
                       Zoom
                     </option>
                     <option
-                      value=""
+                      defaultValue=""
                       className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                     >
                       Loom
                     </option>
                     <option
-                      value=""
+                      defaultValue=""
                       className="text-gray-700 dark:bg-gray-900 dark:text-gray-400"
                     >
                       Gmail
@@ -123,21 +123,21 @@ export default function IntegrationSettingsModal() {
                 <Label>Client ID</Label>
                 <Input
                   type="text"
-                  value="872364219810-abc123xyz456.apps.googleusercontent.com"
+                  defaultValue="872364219810-abc123xyz456.apps.googleusercontent.com"
                 />
               </div>
               <div>
                 <Label>Client Secret</Label>
                 <Input
                   type="text"
-                  value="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e"
+                  defaultValue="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e"
                 />
               </div>
               <div>
                 <Label>Authentication base URI</Label>
                 <Input
                   type="text"
-                  value="https://accounts.application.com/o/oauth2/auth"
+                  defaultValue="https://accounts.application.com/o/oauth2/auth"
                 />
               </div>
             </div>
@@ -146,7 +146,7 @@ export default function IntegrationSettingsModal() {
               Save your changes by clicking ‘Save Changes’
             </p>
           </form>
-          <div className="mt-8 flex w-full items-center justify-between gap-3">
+          <div className="mt-8 flex w-full flex-col sm:flex-row items-center justify-between gap-3">
             <Button
               onClick={settingsModal.closeModal}
               className="w-full"

@@ -1,9 +1,15 @@
+"use client";
+import { useState } from "react";
 import { ApexOptions } from "apexcharts";
-import Chart from "react-apexcharts";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
-import { useState } from "react";
+import { MoreDotIcon } from "@/icons";
+import dynamic from "next/dynamic";
+
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function SalePieChart() {
   // ApexCharts configuration
@@ -102,6 +108,7 @@ export default function SalePieChart() {
   };
 
   const series = [900, 700, 850];
+
   const [isOpen, setIsOpen] = useState(false);
 
   function toggleDropdown() {
@@ -111,16 +118,15 @@ export default function SalePieChart() {
   function closeDropdown() {
     setIsOpen(false);
   }
-
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] sm:p-6">
       <div className="flex items-center justify-between mb-5">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Sales Category
         </h3>
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -144,7 +150,12 @@ export default function SalePieChart() {
       </div>
       <div className="flex flex-col items-center gap-8 xl:flex-row">
         <div id="chartDarkStyle">
-          <Chart options={options} series={series} type="donut" height={280} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="donut"
+            height={280}
+          />
         </div>
         <div className="flex flex-col items-start gap-6 sm:flex-row xl:flex-col">
           <div className="flex items-start gap-2.5">

@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from "@/icons";
 import { useState } from "react";
 
 interface Option {
@@ -59,22 +60,9 @@ const Select: React.FC<SelectProps> = ({
           </option>
         ))}
       </select>
-      <svg
-        className="absolute text-gray-700 dark:text-gray-400 right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M4.79175 8.02075L10.0001 13.2291L15.2084 8.02075"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400">
+        <ChevronDownIcon />
+      </span>
     </div>
   );
 };

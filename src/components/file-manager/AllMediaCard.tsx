@@ -10,7 +10,7 @@ import FileCard from "./FileCard";
 
 const fileData = [
   {
-    icon: <FolderIcon className="size-5" />,
+    icon: <FolderIcon />,
     title: "Image",
     usage: "17% Used",
     fileCount: 245,
@@ -18,7 +18,7 @@ const fileData = [
     iconStyle: "bg-success-500/[0.08] text-success-500",
   },
   {
-    icon: <VideoIcon className="size-6" />,
+    icon: <VideoIcon />,
     title: "Videos",
     usage: "22% Used",
     fileCount: 245,
@@ -26,7 +26,7 @@ const fileData = [
     iconStyle: "bg-theme-pink-500/[0.08] text-theme-pink-500",
   },
   {
-    icon: <AudioIcon className="size-6" />,
+    icon: <AudioIcon />,
     title: "Audios",
     usage: "23% Used",
     fileCount: 830,
@@ -34,7 +34,7 @@ const fileData = [
     iconStyle: "bg-blue-500/[0.08] text-blue-light-500",
   },
   {
-    icon: <GridIcon className="size-6" />,
+    icon: <GridIcon />,
     title: "Apps",
     usage: "65% Used",
     fileCount: 1200,
@@ -42,7 +42,7 @@ const fileData = [
     iconStyle: "bg-orange-500/[0.08] text-orange-500",
   },
   {
-    icon: <FileIcon className="size-6" />,
+    icon: <FileIcon />,
     title: "Documents",
     usage: "10% Used",
     fileCount: 78,
@@ -50,7 +50,7 @@ const fileData = [
     iconStyle: "bg-warning-500/[0.08] text-warning-500",
   },
   {
-    icon: <DownloadIcon className="size-6" />,
+    icon: <DownloadIcon />,
     title: "Downloads",
     usage: "16% Used",
     fileCount: 245,
@@ -72,7 +72,6 @@ export default function AllMediaCard() {
             <div className="relative">
               <button className="absolute text-gray-500 -translate-y-1/2 left-4 top-1/2 dark:text-gray-400">
                 <svg
-                  className="fill-current"
                   width="20"
                   height="20"
                   viewBox="0 0 20 20"
@@ -83,7 +82,7 @@ export default function AllMediaCard() {
                     fillRule="evenodd"
                     clipRule="evenodd"
                     d="M3.04199 9.37363C3.04199 5.87693 5.87735 3.04199 9.37533 3.04199C12.8733 3.04199 15.7087 5.87693 15.7087 9.37363C15.7087 12.8703 12.8733 15.7053 9.37533 15.7053C5.87735 15.7053 3.04199 12.8703 3.04199 9.37363ZM9.37533 1.54199C5.04926 1.54199 1.54199 5.04817 1.54199 9.37363C1.54199 13.6991 5.04926 17.2053 9.37533 17.2053C11.2676 17.2053 13.0032 16.5344 14.3572 15.4176L17.1773 18.238C17.4702 18.5309 17.945 18.5309 18.2379 18.238C18.5308 17.9451 18.5309 17.4703 18.238 17.1773L15.4182 14.3573C16.5367 13.0033 17.2087 11.2669 17.2087 9.37363C17.2087 5.04817 13.7014 1.54199 9.37533 1.54199Z"
-                    fill=""
+                    fill="currentColor"
                   />
                 </svg>
               </button>

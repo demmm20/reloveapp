@@ -1,3 +1,4 @@
+
 export default function ChatBoxSendForm() {
   return (
     <div className="sticky bottom-0 p-3 border-t border-gray-200 dark:border-gray-800">

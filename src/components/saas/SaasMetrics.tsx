@@ -49,7 +49,7 @@ export default function SaasMetrics() {
                 $849.54
               </h4>
               <div>
-                <span className="bg-error-50 text-error-600 dark:bg-success-500/15 dark:text-error-500 flex items-center gap-1 rounded-full py-0.5 pr-2.5 pl-2 text-sm font-medium">
+                <span className="bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500 flex items-center gap-1 rounded-full py-0.5 pr-2.5 pl-2 text-sm font-medium">
                   -1.6%
                 </span>
               </div>

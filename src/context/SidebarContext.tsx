@@ -1,4 +1,6 @@
+"use client";
 import { createContext, useContext, useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 type SidebarContextType = {
   isExpanded: boolean;
@@ -11,7 +13,6 @@ type SidebarContextType = {
   setIsHovered: (isHovered: boolean) => void;
   setActiveItem: (item: string | null) => void;
   toggleSubmenu: (item: string) => void;
-  setIsMobileOpen: (open: boolean) => void;
 };
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
@@ -33,10 +34,15 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [activeItem, setActiveItem] = useState<string | null>(null);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+  const pathname = usePathname();
+  // Close sidebar on route change (for mobile)
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth < 1280; // Mobile behavior up to xl breakpoint (1280px)
+      const mobile = window.innerWidth < 768;
       setIsMobile(mobile);
       if (!mobile) {
         setIsMobileOpen(false);
@@ -76,7 +82,6 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsHovered,
         setActiveItem,
         toggleSubmenu,
-        setIsMobileOpen,
       }}
     >
       {children}

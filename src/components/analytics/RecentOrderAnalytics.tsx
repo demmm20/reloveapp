@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Button from "../ui/button/Button";
 import {
   Table,
@@ -185,10 +186,12 @@ export default function RecentOrderAnalytics() {
                   </TableCell>
                   <TableCell className="px-4 py-3 text-gray-500 sm:px-6 text-start text-theme-sm dark:text-gray-400">
                     <div className="w-5 h-5 overflow-hidden rounded-full">
-                      <img
+                      <Image
                         src={product.country}
                         className="w-5 h-5 rounded-full"
                         alt="country"
+                        width={20}
+                        height={20}
                       />
                     </div>
                   </TableCell>

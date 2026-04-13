@@ -1,20 +1,18 @@
-import { Task } from "./types/types";
-import TaskItem from "./TaskItem";
-import { HorizontaLDots } from "../../../icons";
-import { Dropdown } from "../../ui/dropdown/Dropdown";
-import { DropdownItem } from "../../ui/dropdown/DropdownItem";
+"use client";
 import { useState, useRef } from "react";
 import { useDrop } from "react-dnd";
+import { Task } from "./types/types";
+import TaskItem from "./TaskItem";
+import { Dropdown } from "@/components/ui/dropdown/Dropdown";
+import { HorizontaLDots } from "@/icons";
+import { DropdownItem } from "@/components/ui/dropdown/DropdownItem";
 
 interface ColumnProps {
   title: string;
   tasks: Task[];
   status: string;
-  moveTask: (dragIndex: number, hoverIndex: number) => void;
+  moveTask: (dragIndex: number, hoverIndex: number, status: string) => void;
   changeTaskStatus: (taskId: string, newStatus: string) => void;
-  isDragging?: boolean;
-  onDragStart?: () => void;
-  onDragEnd?: () => void;
 }
 
 const Column: React.FC<ColumnProps> = ({
@@ -23,19 +21,15 @@ const Column: React.FC<ColumnProps> = ({
   status,
   moveTask,
   changeTaskStatus,
-  isDragging = false,
-  onDragStart,
-  onDragEnd,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const [{ isOver, canDrop }, drop] = useDrop({
+  const [{ isOver }, drop] = useDrop({
     accept: "task",
     drop: () => ({ name: status }),
     collect: (monitor) => ({
       isOver: monitor.isOver(),
-      canDrop: monitor.canDrop(),
     }),
   });
 
@@ -51,22 +45,10 @@ const Column: React.FC<ColumnProps> = ({
   return (
     <div
       ref={ref}
-      className={`flex flex-col gap-5 p-4 swim-lane xl:p-6 transition-all duration-200 relative ${
-        isOver && canDrop
-          ? "bg-blue-50/80 dark:bg-blue-500/5"
-          : canDrop && isDragging
-          ? "bg-gray-50/50 dark:bg-gray-500/5"
-          : isDragging
-          ? "opacity-80"
-          : ""
+      className={`flex flex-col gap-5 p-4 swim-lane xl:p-6 ${
+        isOver ? "bg-blue-50 dark:bg-blue-500/10" : ""
       }`}
     >
-      {/* Drop zone indicator */}
-      {isOver && canDrop && (
-        <div className="absolute inset-2 bg-blue-50/20 dark:bg-blue-500/10 z-10 pointer-events-none rounded-xl" />
-      )}
-
-      {/* Column header stays the same */}
       <div className="flex items-center justify-between mb-1">
         <h3 className="flex items-center gap-3 text-base font-medium text-gray-800 dark:text-white/90">
           {title}
@@ -89,7 +71,7 @@ const Column: React.FC<ColumnProps> = ({
         </h3>
         <div className="relative">
           <button onClick={toggleDropdown} className="dropdown-toggle">
-            <HorizontaLDots className="text-gray-400 hover:text-gray-700 size-6 dark:hover:text-gray-300" />
+            <HorizontaLDots className="text-gray-800 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -124,8 +106,6 @@ const Column: React.FC<ColumnProps> = ({
           index={index}
           moveTask={moveTask}
           changeTaskStatus={changeTaskStatus}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
         />
       ))}
     </div>

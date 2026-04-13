@@ -35,7 +35,7 @@ export default function PriceTableTwo() {
             Personal
           </span>
 
-          <span className="flex h-[56px] dark:bg-brand-500/10 w-[56px] items-center justify-center rounded-[10.5px] bg-brand-50 text-brand-500">
+          <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[10.5px] bg-brand-50 text-brand-500">
             <svg
               className="fill-current"
               width="29"
@@ -90,7 +90,7 @@ export default function PriceTableTwo() {
           ))}
         </ul>
 
-        <button className="flex dark:hover:bg-brand-600 w-full items-center justify-center rounded-lg bg-gray-800 p-3.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-brand-500 dark:bg-white/10">
+        <button className="flex w-full items-center justify-center rounded-lg bg-gray-800 p-3.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-brand-500 dark:bg-white/10">
           Choose Starter
         </button>
       </div>
@@ -102,7 +102,7 @@ export default function PriceTableTwo() {
             Professional
           </span>
 
-          <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[10.5px] bg-brand-50 dark:bg-brand-500/10 text-brand-500">
+          <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[10.5px] bg-brand-50 text-brand-500">
             <svg
               className="fill-current"
               width="29"
@@ -169,7 +169,7 @@ export default function PriceTableTwo() {
             Enterprise
           </span>
 
-          <span className="flex h-[56px] dark:bg-brand-500/10 w-[56px] items-center justify-center rounded-[10.5px] bg-brand-50 text-brand-500">
+          <span className="flex h-[56px] w-[56px] items-center justify-center rounded-[10.5px] bg-brand-50 text-brand-500">
             <svg
               className="fill-current"
               width="28"
@@ -226,7 +226,7 @@ export default function PriceTableTwo() {
           </ul>
         </ul>
 
-        <button className="flex w-full dark:hover:bg-brand-600 items-center justify-center rounded-lg bg-gray-800 p-3.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-brand-500 dark:bg-white/10">
+        <button className="flex w-full items-center justify-center rounded-lg bg-gray-800 p-3.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-brand-500 dark:bg-white/10">
           Choose This Plan
         </button>
       </div>

@@ -1,10 +1,11 @@
+"use client";
 import { useState } from "react";
 import ComponentCard from "../../common/ComponentCard";
 import Label from "../Label";
 import Input from "../input/InputField";
 import Select from "../Select";
 import { EyeCloseIcon, EyeIcon, TimeIcon } from "../../../icons";
-import DatePicker from "../date-picker.tsx";
+import DatePicker from "@/components/form/date-picker";
 
 export default function DefaultInputs() {
   const [showPassword, setShowPassword] = useState(false);
@@ -21,12 +22,12 @@ export default function DefaultInputs() {
     <ComponentCard title="Default Inputs">
       <div className="space-y-6">
         <div>
-          <Label htmlFor="input">Input</Label>
-          <Input type="text" id="input" />
+          <Label htmlFor="test">Input</Label>
+          <Input type="text" id="test" />
         </div>
         <div>
-          <Label htmlFor="inputTwo">Input with Placeholder</Label>
-          <Input type="text" id="inputTwo" placeholder="info@gmail.com" />
+          <Label>Input with Placeholder</Label>
+          <Input type="text" placeholder="info@gmail.com" />
         </div>
         <div>
           <Label>Select Input</Label>
@@ -38,9 +39,10 @@ export default function DefaultInputs() {
           />
         </div>
         <div>
-          <Label>Password Input</Label>
+          <Label htmlFor="pass">Password Input</Label>
           <div className="relative">
             <Input
+              id="pass"
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
             />
@@ -49,9 +51,9 @@ export default function DefaultInputs() {
               className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
             >
               {showPassword ? (
-                <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
               ) : (
-                <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
               )}
             </button>
           </div>
@@ -79,7 +81,7 @@ export default function DefaultInputs() {
               onChange={(e) => console.log(e.target.value)}
             />
             <span className="absolute text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400">
-              <TimeIcon className="size-6" />
+              <TimeIcon />
             </span>
           </div>
         </div>

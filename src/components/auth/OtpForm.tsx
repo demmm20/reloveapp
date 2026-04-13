@@ -1,6 +1,7 @@
-import React, { useRef, useState } from "react";
-import { Link } from "react-router";
-import Label from "../form/Label";
+"use client";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import Label from "@/components/form/Label";
 
 export default function OtpForm() {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
@@ -72,10 +73,10 @@ export default function OtpForm() {
     alert(`Submitted OTP: ${otp.join("")}`);
   };
   return (
-    <div className="flex flex-col flex-1 w-full lg:w-1/2">
+    <div className="flex flex-col flex-1 lg:w-1/2 w-full">
       <div className="w-full max-w-md pt-10 mx-auto">
         <Link
-          to="/"
+          href="/"
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
           <svg
@@ -150,7 +151,7 @@ export default function OtpForm() {
             <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
               Didn’t get the code?{" "}
               <Link
-                to="/"
+                href="/"
                 className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
               >
                 Resend

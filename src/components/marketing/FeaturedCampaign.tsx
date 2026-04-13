@@ -1,6 +1,4 @@
-import { Dropdown } from "../ui/dropdown/Dropdown";
-import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { MoreDotIcon } from "../../icons";
+"use client";
 import { useState } from "react";
 import {
   Table,
@@ -10,6 +8,10 @@ import {
   TableRow,
 } from "../ui/table";
 import Badge from "../ui/badge/Badge";
+import { Dropdown } from "../ui/dropdown/Dropdown";
+import { DropdownItem } from "../ui/dropdown/DropdownItem";
+import { MoreDotIcon } from "@/icons";
+import Image from "next/image";
 
 interface Campaign {
   id: number;
@@ -125,9 +127,9 @@ export default function FeaturedCampaign() {
           </h3>
         </div>
 
-        <div className="relative inline-block">
-          <button className="dropdown-toggle" onClick={toggleDropdown}>
-            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 size-6" />
+        <div className="relative h-fit">
+          <button onClick={toggleDropdown} className="dropdown-toggle">
+            <MoreDotIcon className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" />
           </button>
           <Dropdown
             isOpen={isOpen}
@@ -151,7 +153,7 @@ export default function FeaturedCampaign() {
       </div>
 
       <div className="max-w-full overflow-x-auto custom-scrollbar">
-        <div className="min-w-[617px] 2xl:min-w-[808px]">
+        <div className="min-w-full">
           <Table>
             <TableHeader className="border-gray-100 border-y dark:border-gray-800">
               <TableRow>
@@ -182,7 +184,12 @@ export default function FeaturedCampaign() {
                   <TableCell className="py-3">
                     <div className="flex items-center gap-[18px]">
                       <div className="w-10 h-10 overflow-hidden rounded-full">
-                        <img src={item.creator.image} alt="user" />
+                        <Image
+                          width={40}
+                          height={40}
+                          src={item.creator.image}
+                          alt="user"
+                        />
                       </div>
                       <div>
                         <p className="text-gray-700 text-theme-sm dark:text-gray-400">
@@ -194,7 +201,12 @@ export default function FeaturedCampaign() {
                   <TableCell className="py-3">
                     <div className="flex items-center w-full gap-5">
                       <div className="w-full max-w-8">
-                        <img src={item.campaign.image} alt="brand" />
+                        <Image
+                          width={40}
+                          height={40}
+                          src={item.campaign.image}
+                          alt="brand"
+                        />
                       </div>
                       <div className="truncate">
                         <p className="mb-0.5 truncate text-theme-sm font-medium text-gray-700 dark:text-gray-400">

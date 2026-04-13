@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   Table,
   TableBody,
@@ -182,7 +183,7 @@ export default function BasicTableFive() {
                 </TableCell>
                 <TableCell className="px-4 py-3 text-gray-500 sm:px-6 text-start text-theme-sm dark:text-gray-400">
                   <div className="w-5 h-5 overflow-hidden rounded-full">
-                    <img
+                    <Image
                       width={20}
                       height={20}
                       src={product.country}

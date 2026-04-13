@@ -32,7 +32,7 @@ const FaqOne: React.FC<FaqOneProps> = ({
               : "text-gray-500 dark:text-gray-400"
           }`}
         >
-          <ChevronDownIcon className="size-5" />
+          <ChevronDownIcon />
         </button>
       </div>
 

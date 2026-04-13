@@ -113,9 +113,9 @@ export default function AiSidebarHistory({
 
       {/* Sidebar */}
       <aside
-        className={`z-50  w-[280px] flex-col h-full border-l border-gray-200 bg-white p-6 ease-in-out dark:border-gray-800 dark:bg-gray-900 ${
+        className={`w-[280px] flex-col  h-full border-l border-gray-200 bg-white p-6 ease-in-out dark:border-gray-800 dark:bg-gray-900 ${
           isSidebarOpen
-            ? "flex fixed xl:static top-0 right-0 z-999999 h-screen bg-white dark:bg-gray-900"
+            ? "flex fixed xl:static top-0 z-999999 right-0 h-screen bg-white dark:bg-gray-900"
             : "hidden xl:flex"
         }`}
       >

@@ -1,5 +1,12 @@
-import Chart from "react-apexcharts";
+"use client";
+
 import { ApexOptions } from "apexcharts";
+
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function LineChartOne() {
   const options: ApexOptions = {
@@ -12,6 +19,7 @@ export default function LineChartOne() {
     chart: {
       fontFamily: "Outfit, sans-serif",
       height: 310,
+      width: "100%",
       type: "line", // Set the chart type to 'line'
       toolbar: {
         show: false, // Hide chart toolbar
@@ -112,8 +120,13 @@ export default function LineChartOne() {
   ];
   return (
     <div className="max-w-full overflow-x-auto custom-scrollbar">
-      <div id="chartEight" className="min-w-[1000px] 2xl:min-w-full">
-        <Chart options={options} series={series} type="area" height={310} />
+      <div id="chartEight" className="min-w-[1000px] xl:min-w-full">
+        <ReactApexChart
+          options={options}
+          series={series}
+          type="area"
+          height={310}
+        />
       </div>
     </div>
   );

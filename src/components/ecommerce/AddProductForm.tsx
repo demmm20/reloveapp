@@ -1,3 +1,4 @@
+"use client";
 import Label from "../form/Label";
 import Input from "../form/input/InputField";
 import Select from "../form/Select";
@@ -118,7 +119,7 @@ export default function AddProductForm() {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="">
+            <div>
               <label className="mb-1 inline-block text-sm font-semibold text-gray-700 dark:text-gray-400">
                 Stock Quantity
               </label>
@@ -143,7 +144,6 @@ export default function AddProductForm() {
                 <div className="flex-1">
                   <input
                     type="text"
-                    value="1"
                     className="h-full w-full border-0 bg-white text-center text-sm text-gray-700 outline-none focus:ring-0 dark:bg-gray-900 dark:text-gray-400"
                   />
                 </div>

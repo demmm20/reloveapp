@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import EmailHeader from "./EmailHeader";
 import EmailPagination from "./EmailPagination";

@@ -1,5 +1,12 @@
-import Chart from "react-apexcharts";
+"use client";
+
 import { ApexOptions } from "apexcharts";
+
+import dynamic from "next/dynamic";
+// Dynamically import the ReactApexChart component
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function BarChartOne() {
   const options: ApexOptions = {
@@ -43,6 +50,7 @@ export default function BarChartOne() {
         "Nov",
         "Dec",
       ],
+      tickPlacement: "on",
       axisBorder: {
         show: false,
       },
@@ -89,8 +97,13 @@ export default function BarChartOne() {
   ];
   return (
     <div className="max-w-full overflow-x-auto custom-scrollbar">
-      <div id="chartOne" className="min-w-[1000px]">
-        <Chart options={options} series={series} type="bar" height={180} />
+      <div id="chartOne" className="min-w-[1000px] xl:min-w-full">
+        <ReactApexChart
+          options={options}
+          series={series}
+          type="bar"
+          height={180}
+        />
       </div>
     </div>
   );

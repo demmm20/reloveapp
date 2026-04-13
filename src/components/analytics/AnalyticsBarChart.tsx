@@ -1,6 +1,13 @@
-import Chart from "react-apexcharts";
+"use client";
+// import Chart from "react-apexcharts";
 import { ApexOptions } from "apexcharts";
 import ChartTab from "../common/ChartTab";
+
+import dynamic from "next/dynamic";
+
+const ReactApexChart = dynamic(() => import("react-apexcharts"), {
+  ssr: false,
+});
 
 export default function AnalyticsBarChart() {
   const options: ApexOptions = {
@@ -62,6 +69,7 @@ export default function AnalyticsBarChart() {
         "29",
         "30",
       ],
+      tickPlacement: "on",
       axisBorder: {
         show: false,
       },
@@ -121,7 +129,12 @@ export default function AnalyticsBarChart() {
       </div>
       <div className="max-w-full overflow-x-auto custom-scrollbar">
         <div className="-ml-5 min-w-[1300px] xl:min-w-full pl-2">
-          <Chart options={options} series={series} type="bar" height={350} />
+          <ReactApexChart
+            options={options}
+            series={series}
+            type="bar"
+            height={350}
+          />
         </div>
       </div>
     </div>

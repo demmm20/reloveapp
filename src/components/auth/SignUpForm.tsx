@@ -1,129 +1,25 @@
-import { useCallback, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "../../icons";
-import Label from "../form/Label";
-import Input from "../form/input/InputField";
-import Checkbox from "../form/input/Checkbox";
-
-type RegisterResponse =
-  | { accessToken: string } // some APIs return a token on sign up
-  | { success: boolean; message?: string }; // some just confirm and you then sign in
-
-function decodeJwt(token: string): { roles?: string[] } {
-  try {
-    const [, payload] = token.split(".");
-    const json = JSON.parse(
-      atob(payload.replace(/-/g, "+").replace(/_/g, "/"))
-    );
-    return { roles: Array.isArray(json?.roles) ? json.roles : [] };
-  } catch {
-    return { roles: [] };
-  }
-}
+"use client";
+import Checkbox from "@/components/form/input/Checkbox";
+import Input from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
+import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+import Link from "next/link";
+import { useState } from "react";
 
 export default function SignUpForm() {
-  const navigate = useNavigate();
-
-  // form state
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
-
-  // ui state
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const canSubmit = useMemo(() => {
-    return (
-      firstName.trim().length > 0 &&
-      lastName.trim().length > 0 &&
-      /\S+@\S+\.\S+/.test(email) &&
-      password.length >= 8 &&
-      isChecked &&
-      !submitting
-    );
-  }, [firstName, lastName, email, password, isChecked, submitting]);
-
-  const onOAuth = useCallback((provider: "google" | "x") => {
-    // adjust paths to match your backend routes
-    const base = "/auth";
-    const url = provider === "google" ? `${base}/google` : `${base}/x`;
-    window.location.href = url;
-  }, []);
-
-  async function registerRequest(
-    body: Record<string, unknown>
-  ): Promise<RegisterResponse> {
-    const res = await fetch("/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include", // keep if your BE sets cookies; remove if not needed
-      body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = (data && (data.message || data.error)) || "Failed to sign up";
-      throw new Error(Array.isArray(msg) ? msg.join(", ") : msg);
-    }
-    return data as RegisterResponse;
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canSubmit) return;
-
-    setSubmitting(true);
-    setError(null);
-
-    try {
-      const payload = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-      };
-
-      const data = await registerRequest(payload);
-
-      // flow A: token returned → store & route
-      if ("accessToken" in data && typeof data.accessToken === "string") {
-        localStorage.setItem("access_token", data.accessToken);
-        const { roles = [] } = decodeJwt(data.accessToken);
-        // if admin, take them straight to admin panel; else to dashboard/signin
-        if (roles.map((r) => r.toLowerCase()).includes("admin")) {
-          navigate("/admin", { replace: true });
-        } else {
-          // you can send them to dashboard or signin; pick one:
-          navigate("/signin", { replace: true });
-        }
-        return;
-      }
-
-      // flow B: success only → go to signin
-      navigate("/signin", { replace: true });
-    } catch (err: any) {
-      setError(err?.message || "Something went wrong");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
-    <div className="flex flex-col flex-1 w-full overflow-y-auto lg:w-1/2 no-scrollbar">
-      <div className="w-full max-w-md mx-auto mb-5 sm:pt-10">
+    <div className="flex flex-col flex-1 lg:w-1/2 w-full overflow-y-auto no-scrollbar">
+      <div className="w-full max-w-md sm:pt-10 mx-auto mb-5">
         <Link
-          to="/"
+          href="/"
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
-          <ChevronLeftIcon className="size-5" />
+          <ChevronLeftIcon />
           Back to dashboard
         </Link>
       </div>
-
       <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto">
         <div>
           <div className="mb-5 sm:mb-8">
@@ -134,16 +30,9 @@ export default function SignUpForm() {
               Enter your email and password to sign up!
             </p>
           </div>
-
           <div>
-            {/* OAuth */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
-              <button
-                type="button"
-                onClick={() => onOAuth("google")}
-                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10"
-              >
-                {/* Google icon… */}
+              <button className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
                 <svg
                   width="20"
                   height="20"
@@ -170,18 +59,13 @@ export default function SignUpForm() {
                 </svg>
                 Sign up with Google
               </button>
-
-              <button
-                type="button"
-                onClick={() => onOAuth("x")}
-                className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg:white/5 dark:text-white/90 dark:hover:bg-white/10"
-              >
-                {/* X icon… */}
+              <button className="inline-flex items-center justify-center gap-3 py-3 text-sm font-normal text-gray-700 transition-colors bg-gray-100 rounded-lg px-7 hover:bg-gray-200 hover:text-gray-800 dark:bg-white/5 dark:text-white/90 dark:hover:bg-white/10">
                 <svg
                   width="21"
+                  className="fill-current"
                   height="20"
                   viewBox="0 0 21 20"
-                  className="fill-current"
+                  fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <path d="M15.6705 1.875H18.4272L12.4047 8.75833L19.4897 18.125H13.9422L9.59717 12.4442L4.62554 18.125H1.86721L8.30887 10.7625L1.51221 1.875H7.20054L11.128 7.0675L15.6705 1.875ZM14.703 16.475H16.2305L6.37054 3.43833H4.73137L14.703 16.475Z" />
@@ -189,8 +73,6 @@ export default function SignUpForm() {
                 Sign up with X
               </button>
             </div>
-
-            {/* or divider */}
             <div className="relative py-3 sm:py-5">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
@@ -201,11 +83,10 @@ export default function SignUpForm() {
                 </span>
               </div>
             </div>
-
-            {/* form */}
-            <form onSubmit={handleSubmit} noValidate>
+            <form>
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {/* <!-- First Name --> */}
                   <div className="sm:col-span-1">
                     <Label>
                       First Name<span className="text-error-500">*</span>
@@ -214,13 +95,10 @@ export default function SignUpForm() {
                       type="text"
                       id="fname"
                       name="fname"
-                      value={firstName}
-                      onChange={(e: any) => setFirstName(e.target.value)}
                       placeholder="Enter your first name"
-                      required
                     />
                   </div>
-
+                  {/* <!-- Last Name --> */}
                   <div className="sm:col-span-1">
                     <Label>
                       Last Name<span className="text-error-500">*</span>
@@ -229,14 +107,11 @@ export default function SignUpForm() {
                       type="text"
                       id="lname"
                       name="lname"
-                      value={lastName}
-                      onChange={(e: any) => setLastName(e.target.value)}
                       placeholder="Enter your last name"
-                      required
                     />
                   </div>
                 </div>
-
+                {/* <!-- Email --> */}
                 <div>
                   <Label>
                     Email<span className="text-error-500">*</span>
@@ -245,13 +120,10 @@ export default function SignUpForm() {
                     type="email"
                     id="email"
                     name="email"
-                    value={email}
-                    onChange={(e: any) => setEmail(e.target.value)}
                     placeholder="Enter your email"
-                    required
                   />
                 </div>
-
+                {/* <!-- Password --> */}
                 <div>
                   <Label>
                     Password<span className="text-error-500">*</span>
@@ -260,66 +132,41 @@ export default function SignUpForm() {
                     <Input
                       placeholder="Enter your password"
                       type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e: any) => setPassword(e.target.value)}
-                      minLength={8}
-                      required
                     />
                     <span
-                      onClick={() => setShowPassword((v) => !v)}
+                      onClick={() => setShowPassword(!showPassword)}
                       className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
                     >
                       {showPassword ? (
-                        <EyeIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                        <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
                       ) : (
-                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400 size-5" />
+                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
                       )}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Must be at least 8 characters.
-                  </p>
                 </div>
-
+                {/* <!-- Checkbox --> */}
                 <div className="flex items-center gap-3">
                   <Checkbox
                     className="w-5 h-5"
                     checked={isChecked}
                     onChange={setIsChecked}
-                    aria-label="Agree to terms"
                   />
                   <p className="inline-block font-normal text-gray-500 dark:text-gray-400">
-                    By creating an account you agree to the{" "}
+                    By creating an account means you agree to the{" "}
                     <span className="text-gray-800 dark:text-white/90">
-                      Terms and Conditions
-                    </span>
-                    , and our{" "}
+                      Terms and Conditions,
+                    </span>{" "}
+                    and our{" "}
                     <span className="text-gray-800 dark:text-white">
                       Privacy Policy
                     </span>
                   </p>
                 </div>
-
-                {error && (
-                  <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-900/40 dark:bg-rose-950/40 dark:text-rose-300">
-                    {error}
-                  </div>
-                )}
-
+                {/* <!-- Button --> */}
                 <div>
-                  <button
-                    type="submit"
-                    disabled={!canSubmit}
-                    className={`flex w-full items-center justify-center rounded-lg px-4 py-3 text-sm font-medium text-white shadow-theme-xs transition ${
-                      canSubmit
-                        ? "bg-brand-500 hover:bg-brand-600"
-                        : "cursor-not-allowed bg-brand-400/60"
-                    }`}
-                  >
-                    {submitting ? "Signing you up…" : "Sign Up"}
+                  <button className="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600">
+                    Sign Up
                   </button>
                 </div>
               </div>
@@ -327,9 +174,9 @@ export default function SignUpForm() {
 
             <div className="mt-5">
               <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-                Already have an account?{" "}
+                Already have an account?
                 <Link
-                  to="/signin"
+                  href="/signin"
                   className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
                 >
                   Sign In

@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import {
   Table,
@@ -8,7 +9,6 @@ import {
 } from "../ui/table";
 import { TrashBinIcon } from "../../icons";
 import AvatarText from "../ui/avatar/AvatarText";
-
 import Checkbox from "../form/input/Checkbox";
 import Badge from "../ui/badge/Badge";
 
@@ -211,114 +211,119 @@ export default function CrmRecentOrderTable() {
         </div>
       </div>
 
-      <div className="max-w-full overflow-x-auto custom-scrollbar">
-        <Table>
-          <TableHeader className="px-6 py-3 border-t border-gray-100 border-y bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
-            <TableRow>
-              <TableCell className="px-4 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <Checkbox checked={selectAll} onChange={handleSelectAll} />
-                  </div>
-                  <div>
-                    <span className="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
-                      Deal ID
-                    </span>
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                Customer
-              </TableCell>
-              <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                Product/Service
-              </TableCell>
-              <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                Deal Value
-              </TableCell>
-              <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                Close Date
-              </TableCell>
-              <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                Status
-              </TableCell>
-              <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
-                Action
-              </TableCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tableRowData.map((row: TableRowData) => (
-              <TableRow key={row.id}>
-                <TableCell className="px-4 sm:px-6 py-3.5">
+      <div className="max-w-full overflow-x-auto">
+        <div className="min-w-[617px] 2xl:min-w-[808px]">
+          <Table>
+            <TableHeader className="px-6 py-3 border-t border-gray-100 border-y bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
+              <TableRow>
+                <TableCell className="px-4 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
                   <div className="flex items-center gap-3">
                     <div>
                       <Checkbox
-                        checked={selectedRows.includes(row.id)}
-                        onChange={() => handleRowSelect(row.id)}
+                        checked={selectAll}
+                        onChange={handleSelectAll}
                       />
                     </div>
                     <div>
-                      <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-                        {row.id}
+                      <span className="font-medium text-gray-500 text-theme-xs dark:text-gray-400">
+                        Deal ID
                       </span>
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="px-4 sm:px-6 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <AvatarText name={row.user.name} className="w-10 h-10" />
-                    <div>
-                      <span className="mb-0.5 block text-theme-sm font-medium text-gray-700 dark:text-gray-400">
-                        {row.user.name}
-                      </span>
-                      <span className="text-gray-500 text-theme-sm dark:text-gray-400">
-                        {row.user.email}
-                      </span>
-                    </div>
-                  </div>
+                <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
+                  Customer
                 </TableCell>
-                <TableCell className="px-4 sm:px-6 py-3.5">
-                  <p className="text-gray-700 text-theme-sm dark:text-gray-400">
-                    {row.product.name}
-                  </p>
+                <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
+                  Product/Service
                 </TableCell>
-                <TableCell className="px-4 sm:px-6 py-3.5">
-                  <p className="text-gray-700 text-theme-sm dark:text-gray-400">
-                    {row.product.price}
-                  </p>
+                <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
+                  Deal Value
                 </TableCell>
-                <TableCell className="px-4 sm:px-6 py-3.5">
-                  <p className="text-gray-700 text-theme-sm dark:text-gray-400">
-                    {row.product.purchaseDate}
-                  </p>
+                <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
+                  Close Date
                 </TableCell>
-                <TableCell className="px-4 sm:px-6 py-3.5">
-                  <Badge
-                    variant="light"
-                    color={
-                      row.status.type === "Complete"
-                        ? "success"
-                        : row.status.type === "Pending"
-                        ? "warning"
-                        : "error"
-                    }
-                    size="sm"
-                  >
-                    {row.status.type}
-                  </Badge>
+                <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
+                  Status
                 </TableCell>
-                <TableCell className="px-4 sm:px-6 py-3.5">
-                  {row.actions.delete && (
-                    <button>
-                      <TrashBinIcon className="text-gray-700 cursor-pointer hover:text-error-500 dark:text-gray-400 dark:hover:text-error-500" />
-                    </button>
-                  )}
+                <TableCell className="px-6 py-3 font-medium text-gray-500 sm:px-6 text-theme-xs dark:text-gray-400 text-start">
+                  Action
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {tableRowData.map((row: TableRowData) => (
+                <TableRow key={row.id}>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div>
+                        <Checkbox
+                          checked={selectedRows.includes(row.id)}
+                          onChange={() => handleRowSelect(row.id)}
+                        />
+                      </div>
+                      <div>
+                        <span className="block font-medium text-gray-700 text-theme-sm dark:text-gray-400">
+                          {row.id}
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <AvatarText name={row.user.name} className="w-10 h-10" />
+                      <div>
+                        <span className="mb-0.5 block text-theme-sm font-medium text-gray-700 dark:text-gray-400">
+                          {row.user.name}
+                        </span>
+                        <span className="text-gray-500 text-theme-sm dark:text-gray-400">
+                          {row.user.email}
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    <p className="text-gray-700 text-theme-sm dark:text-gray-400">
+                      {row.product.name}
+                    </p>
+                  </TableCell>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    <p className="text-gray-700 text-theme-sm dark:text-gray-400">
+                      {row.product.price}
+                    </p>
+                  </TableCell>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    <p className="text-gray-700 text-theme-sm dark:text-gray-400">
+                      {row.product.purchaseDate}
+                    </p>
+                  </TableCell>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    <Badge
+                      variant="light"
+                      color={
+                        row.status.type === "Complete"
+                          ? "success"
+                          : row.status.type === "Pending"
+                          ? "warning"
+                          : "error"
+                      }
+                      size="sm"
+                    >
+                      {row.status.type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="px-4 sm:px-6 py-3.5">
+                    {row.actions.delete && (
+                      <button>
+                        <TrashBinIcon className="text-gray-700 cursor-pointer hover:text-error-500 dark:text-gray-400 dark:hover:text-error-500" />
+                      </button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );

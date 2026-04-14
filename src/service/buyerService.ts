@@ -6,8 +6,7 @@ import {
   BuyerListResponse,
   BuyerSearchParams,
   SendPushNotificationParams,
-} from "@/components/user-management/types";
-
+} from "@/types/buyer";
 // ====================================================================
 // 🚧 MOCK MODE — HAPUS BLOK INI SEMUA SAAT BE SUDAH SIAP
 // ====================================================================
@@ -207,7 +206,11 @@ export const getBuyerList = async (
       ? MOCK_BUYER_LIST.data.filter(
           (b) =>
             b.username.toLowerCase().includes(q) ||
-            `${b.firstName} ${b.lastName}`.toLowerCase().includes(q),
+            [b.firstName, b.lastName]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase()
+              .includes(q),
         )
       : MOCK_BUYER_LIST.data;
     return Promise.resolve({ ...MOCK_BUYER_LIST, data: filtered });

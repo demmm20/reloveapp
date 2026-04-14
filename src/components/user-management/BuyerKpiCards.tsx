@@ -1,8 +1,7 @@
 // src/components/user-management/BuyerKpiCards.tsx
 "use client";
 
-import { BuyerKpi } from "@/components/user-management/types";
-
+import { BuyerKpi } from "@/types/buyer";
 interface BuyerKpiCardsProps {
   kpis: BuyerKpi;
 }

@@ -1,5 +1,3 @@
-// src/components/user-management/types/index.ts
-
 export interface Buyer {
   _id: string;
   username: string;

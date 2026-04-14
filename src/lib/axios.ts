@@ -17,7 +17,7 @@ export const apiCall = axios.create({
   timeout: 10_000,
 });
 
-//interceptor request
+// interceptor request
 apiCall.interceptors.request.use(
   (config) => {
     devConsole.log("[API REQUEST]", {
@@ -26,13 +26,23 @@ apiCall.interceptors.request.use(
       params: config.params,
       data: config.data,
     });
-
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
+      // ─── ⚠️ MOCK AUTH (DEV ONLY) ─────────────────────────────────────────
+      // TODO: Hapus blok ini & uncomment bagian "REAL AUTH" di bawah
+      //       setelah login flow + token storage sudah siap.
+      //       Ganti MOCK_ADMIN_TOKEN dengan token admin valid dari BE.
+      // ─────────────────────────────────────────────────────────────────────
+      const MOCK_ADMIN_TOKEN =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OTE1NDMyOWU3MTRhNWVlNGQzNTY4MGUiLCJyb2xlcyI6WyJhZG1pbiJdLCJzdHMiOiJhY3RpdmUiLCJpYXQiOjE3NzYxNTQ4NTIsImV4cCI6MTc3NjE1ODQ1Mn0.FVuyBY_DH33bMEEyeoWQMi3FvbgJ8kN7Ovrljxs8K7AI";
+      config.headers.Authorization = `Bearer ${MOCK_ADMIN_TOKEN}`;
+      // ─── ⚠️ END MOCK AUTH ─────────────────────────────────────────────────
 
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
+      // ─── REAL AUTH (uncomment setelah login flow siap) ───────────────────
+      // const token = localStorage.getItem("token");
+      // if (token) {
+      //   config.headers.Authorization = `Bearer ${token}`;
+      // }
+      // ─────────────────────────────────────────────────────────────────────
     }
     return config;
   },

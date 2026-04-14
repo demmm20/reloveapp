@@ -1,9 +1,11 @@
 "use client";
 
+import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { useSidebar } from "@/context/SidebarContext";
 import AppHeader from "@/layout/AppHeader";
-import AppSidebar from "@/layout/AppSidebar";
+import AppSidebar, { menu, others } from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
+import { findTitleByPath } from "@/utils/findTitleByPath";
 import { usePathname } from "next/navigation";
 
 export default function AdminLayout({
@@ -49,7 +51,10 @@ export default function AdminLayout({
         {/* Header */}
         <AppHeader />
         {/* Page Content */}
-        <div className={getRouteSpecificStyles()}>{children}</div>
+        <div className={getRouteSpecificStyles()}>
+          <PageBreadcrumb pageTitle={findTitleByPath(pathname, [...menu, ...others]) || "page"} />
+          {children}
+        </div>
       </div>
     </div>
   );

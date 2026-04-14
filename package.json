@@ -28,7 +28,6 @@
     "clsx": "^2.1.1",
     "flatpickr": "^4.6.13",
     "lucide-react": "^1.8.0",
-    "next": "^16.1.6",
     "prismjs": "^1.30.0",
     "react": "^19.2.0",
     "react-apexcharts": "^1.7.0",
@@ -52,6 +51,7 @@
     "baseline-browser-mapping": "^2.10.7",
     "eslint": "^9.39.1",
     "eslint-config-next": "16.0.7",
+    "next": "^16.2.3",
     "postcss": "^8",
     "typescript": "^5"
   },

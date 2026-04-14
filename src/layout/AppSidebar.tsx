@@ -27,131 +27,58 @@ export const menu: NavItem[] = [
   {
     icon: <GridIcon />,
     name: "Dashboard",
-    path: "/"
+    path: "/",
   },
   {
     name: "Analytics",
     icon: <ChartLine />,
-    // new: true,
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "User Analytics",
-        path: "/user-analytics",
-      },
-      {
-        name: "Seller Analytics",
-        path: "/seller-analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Overview", path: "/analytics" },
+      { name: "Buyer", path: "/analytics/buyer" },
+      { name: "Seller", path: "/analytics/seller" },
+      { name: "Product", path: "/analytics/product" },
+      { name: "Sales", path: "/analytics/sales" },
     ],
   },
   {
-    name: "User",
+    name: "Users",
     icon: <UserIcon />,
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "User Analytics",
-        path: "/user-analytics",
-      },
-      {
-        name: "Seller Analytics",
-        path: "/seller-analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Buyer", path: "/users/buyer" },
+      { name: "Seller", path: "/users/seller" },
+      { name: "Pending Verification", path: "/users/pending-verification" },
     ],
   },
   {
     icon: <MenuIcon />,
     name: "Catalog",
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Products", path: "/catalog/products" },
+      { name: "Categories", path: "/catalog/categories" },
+      { name: "Brands", path: "/catalog/brands" },
     ],
   },
   {
     icon: <Package />,
     name: "Orders",
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Overview", path: "/orders" },
+      { name: "List", path: "/orders/list" },
+      { name: "Issues", path: "/orders/issues" },
     ],
   },
   {
     name: "Marketing",
     icon: <RocketIcon />,
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Vouchers", path: "/marketing/vouchers" },
     ],
   },
   {
     name: "Safety",
     icon: <ShieldIcon />,
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Product Moderation", path: "/safety/product-moderation" },
     ],
   },
 ];
@@ -161,18 +88,7 @@ export const others: NavItem[] = [
     icon: <SettingsIcon />,
     name: "Settings",
     subItems: [
-      {
-        name: "Overview",
-        path: "/analytics",
-      },
-      {
-        name: "Product Analytics",
-        path: "/product-analytics",
-      },
-      {
-        name: "Sales Analytics",
-        path: "/sales-analytics",
-      },
+      { name: "Admin Roles", path: "/settings/admin-roles" },
     ],
   },
 ];

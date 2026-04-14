@@ -90,6 +90,7 @@ const AppHeader: React.FC = () => {
             <Image
               width={154}
               height={32}
+              style={{ height: "auto" }}
               className="dark:hidden"
               src="./images/logo/logo.svg"
               alt="Logo"
@@ -97,6 +98,7 @@ const AppHeader: React.FC = () => {
             <Image
               width={154}
               height={32}
+              style={{ height: "auto" }}
               className="hidden dark:block"
               src="./images/logo/logo-dark.svg"
               alt="Logo"

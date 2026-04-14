@@ -10,11 +10,28 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
-    localPatterns:[
+    localPatterns: [
       {
-        pathname: '/**',
+        pathname: "/**",
       },
-    ]
+    ],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.pexels.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+    ],
   },
   turbopack: {
     rules: {

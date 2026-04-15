@@ -107,3 +107,6 @@ next-env.d.ts
 # ========================
 *.tsbuildinfo
 .eslintcache
+next-env.d.ts
+
+docs/

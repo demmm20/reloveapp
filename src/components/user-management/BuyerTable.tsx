@@ -132,6 +132,7 @@ type BuyerTableProps = {
   isLoading: boolean;
   isError: boolean;
   isFetching: boolean;
+  onSelectBuyer: (id: string) => void;
 };
 
 export const BuyerTable = ({
@@ -144,6 +145,7 @@ export const BuyerTable = ({
   isLoading,
   isError,
   isFetching,
+  onSelectBuyer,
 }: BuyerTableProps) => {
   const handleExport = () => {
     // TODO: implement export CSV
@@ -305,7 +307,10 @@ export const BuyerTable = ({
                   </TableCell>
 
                   <TableCell className="whitespace-nowrap px-5 py-4">
-                    <button className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
+                    <button
+                      onClick={() => onSelectBuyer(buyer._id)}
+                      className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                    >
                       EDIT
                     </button>
                   </TableCell>

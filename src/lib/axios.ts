@@ -82,8 +82,7 @@ apiCall.interceptors.response.use(
         devConsole.error("Refresh token failed");
 
         if (typeof window !== "undefined") {
-          localStorage.removeItem("token");
-          window.location.href = "/login";
+          window.location.replace("/signin");
         }
 
         throw refreshError;

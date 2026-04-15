@@ -1,9 +1,8 @@
-import { devConsole } from "@/utils/devConsole";
 import axios from "axios";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
 
-if (!BASE_URL) {
+if (!BASE_URL && process.env.NODE_ENV === "production") {
   throw new Error("Base Url Required!");
 }
 
@@ -17,22 +16,23 @@ export const apiCall = axios.create({
   timeout: 10_000,
 });
 
-//interceptor request
+// interceptor request
 apiCall.interceptors.request.use(
   (config) => {
-    devConsole.log("[API REQUEST]", {
-      method: config.method?.toUpperCase(),
-      url: `${config.baseURL}${config.url}`,
-      params: config.params,
-      data: config.data,
-    });
-
+    if (process.env.NODE_ENV !== "production")
+      console.log("[API REQUEST]", {
+        method: config.method?.toUpperCase(),
+        url: `${config.baseURL}${config.url}`,
+        params: config.params,
+        data: config.data,
+      });
     if (typeof window !== "undefined") {
+      // ─── REAL AUTH (uncomment setelah login flow siap) ───────────────────
       const token = localStorage.getItem("token");
-
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
+      // ─────────────────────────────────────────────────────────────────────
     }
     return config;
   },
@@ -42,11 +42,12 @@ apiCall.interceptors.request.use(
 //interceptor response
 apiCall.interceptors.response.use(
   (response) => {
-    devConsole.log("[API RESPONSE]", {
-      url: response.config.url,
-      status: response.status,
-      data: response.data,
-    });
+    if (process.env.NODE_ENV !== "production")
+      console.log("[API RESPONSE]", {
+        url: response.config.url,
+        status: response.status,
+        data: response.data,
+      });
 
     return response;
   },
@@ -54,11 +55,12 @@ apiCall.interceptors.response.use(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const originalRequest = error.config as any;
 
-    devConsole.error("[API ERROR]", {
-      url: error.config?.url,
-      status: error.response?.status,
-      data: error.response?.data,
-    });
+    if (process.env.NODE_ENV !== "production")
+      console.error("[API ERROR]", {
+        url: error.config?.url,
+        status: error.response?.status,
+        data: error.response?.data,
+      });
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
@@ -79,8 +81,8 @@ apiCall.interceptors.response.use(
 
         return apiCall(originalRequest);
       } catch (refreshError) {
-        devConsole.error("Refresh token failed");
-
+        if (process.env.NODE_ENV !== "production")
+          console.error("Refresh token failed");
         if (typeof window !== "undefined") {
           localStorage.removeItem("token");
           window.location.href = "/login";

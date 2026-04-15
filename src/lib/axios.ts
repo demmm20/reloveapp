@@ -54,13 +54,11 @@ apiCall.interceptors.response.use(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const originalRequest = error.config as any;
 
-    if (process.env.NODE_ENV !== "production") {
-      devConsole.error("[API ERROR]", {
-        url: error.config?.url,
-        status: error.response?.status,
-        data: error.response?.data,
-      });
-    }
+    devConsole.error("[API ERROR]", {
+      url: error.config?.url,
+      status: error.response?.status,
+      data: error.response?.data,
+    });
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
@@ -81,8 +79,10 @@ apiCall.interceptors.response.use(
 
         return apiCall(originalRequest);
       } catch (refreshError) {
-        if (process.env.NODE_ENV !== "production") {
-          devConsole.error("Refresh token failed");
+        devConsole.error("Refresh token failed");
+
+        if (typeof window !== "undefined") {
+          window.location.replace("/signin");
         }
 
         throw refreshError;

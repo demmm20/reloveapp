@@ -28,7 +28,7 @@ export interface BuyerKpi {
   transactingBuyers: number;
   repeatPurchaseRate: number;
   refundRate: number;
-  trends: BuyerKpiTrends;
+  trends?: BuyerKpiTrends;
 }
 
 export interface BuyerPaging {

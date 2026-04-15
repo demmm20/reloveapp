@@ -1,4 +1,5 @@
-"use client";
+import type { Metadata } from "next";
+import BuyerPageClient from "./BuyerPageClient";
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";

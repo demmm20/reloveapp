@@ -1,16 +1,15 @@
 // src/service/buyerService.ts
 
 import { apiCall } from "@/lib/axios";
+import { devConsole } from "@/utils/devConsole";
 import {
   BuyerDetail,
   BuyerListResponse,
   BuyerSearchParams,
   SendPushNotificationParams,
 } from "@/types/buyer";
-// ====================================================================
-// 🚧 MOCK MODE — HAPUS BLOK INI SEMUA SAAT BE SUDAH SIAP
-// ====================================================================
-const USE_MOCK = true; // ← UBAH KE false SAAT BE SIAP
+
+const USE_MOCK = true;
 
 const MOCK_BUYER_LIST: BuyerListResponse = {
   kpis: {
@@ -187,14 +186,10 @@ const MOCK_BUYER_DETAILS: Record<string, BuyerDetail> = Object.fromEntries(
     ];
   }),
 );
-// ====================================================================
-// 🚧 AKHIR MOCK — SAMPAI SINI YANG DIHAPUS
-// ====================================================================
 
 export const getBuyerList = async (
   params: BuyerSearchParams,
 ): Promise<BuyerListResponse> => {
-  // 🚧 MOCK — HAPUS 8 BARIS INI SAAT BE SIAP ↓
   if (USE_MOCK) {
     const q = params.q?.toLowerCase() ?? "";
     const filtered = q
@@ -209,7 +204,6 @@ export const getBuyerList = async (
         )
       : [...MOCK_BUYER_LIST.data];
 
-    // PAGINATION: potong data sesuai page & limit
     const start = (params.page - 1) * params.limit;
     const end = start + params.limit;
     const paginatedData = filtered.slice(start, end);
@@ -225,7 +219,6 @@ export const getBuyerList = async (
       },
     });
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
 
   try {
     const res = await apiCall.get<BuyerListResponse>("/admin/users/buyers", {
@@ -237,20 +230,17 @@ export const getBuyerList = async (
     });
     return res.data;
   } catch (e) {
-    if (process.env.NODE_ENV !== "production")
-      console.log("[DEBUG] getBuyerList error:", e);
+    devConsole.error("[getBuyerList error]", e);
     throw e;
   }
 };
 
 export const getBuyerDetail = async (id: string): Promise<BuyerDetail> => {
-  // 🚧 MOCK — HAPUS 4 BARIS INI SAAT BE SIAP ↓
   if (USE_MOCK) {
     const detail = MOCK_BUYER_DETAILS[id];
     if (!detail) throw new Error(`Mock: buyer ${id} not found`);
     return Promise.resolve(detail);
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
 
   const res = await apiCall.get<BuyerDetail>(`/admin/users/buyers/${id}`);
   return res.data;
@@ -260,13 +250,10 @@ export const sendBuyerPushNotification = async (
   id: string,
   params: SendPushNotificationParams,
 ): Promise<{ ok: boolean; devicesNotified: number }> => {
-  // 🚧 MOCK — HAPUS 4 BARIS INI SAAT BE SIAP ↓
   if (USE_MOCK) {
-    if (process.env.NODE_ENV !== "production")
-      console.log("[MOCK] sendBuyerPushNotification", { id, params });
+    devConsole.log("[MOCK] sendBuyerPushNotification", { id, params });
     return Promise.resolve({ ok: true, devicesNotified: 1 });
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
 
   const res = await apiCall.post(
     `/admin/users/buyers/${id}/push-notification`,

@@ -1,5 +1,5 @@
 // src/components/user-management/BuyerKpiCards.tsx
-"use client";
+
 
 import { BuyerKpi } from "@/types/buyer";
 interface BuyerKpiCardsProps {
@@ -22,12 +22,15 @@ const KpiCard = ({
   trendInverse,
 }: KpiCardProps) => {
   const showTrend = trend !== undefined && trend !== null;
-  const isPositive = trendInverse ? trend! < 0 : trend! > 0;
-  const trendColor = showTrend
-    ? isPositive
-      ? "text-success-600 dark:text-success-500"
-      : "text-error-600 dark:text-error-500"
-    : "";
+  const isNeutral = showTrend && trend === 0;
+  const isPositive = showTrend && !isNeutral && (trendInverse ? trend! < 0 : trend! > 0);
+  const trendColor = !showTrend
+    ? ""
+    : isNeutral
+      ? "text-gray-500 dark:text-gray-400"
+      : isPositive
+        ? "text-success-600 dark:text-success-500"
+        : "text-error-600 dark:text-error-500";
   const trendLabel = showTrend
     ? `${trend! > 0 ? "+" : ""}${trend!.toFixed(1)}%`
     : null;

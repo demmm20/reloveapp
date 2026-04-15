@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/hooks/useCategories";
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function formatDate(iso: string): string {
@@ -204,6 +203,7 @@ interface CategoryDetailPanelProps {
   hook:       Pick<UseCategoriesReturn, "updateCategory" | "deleteCategory" | "createCategory">;
   onDeleted:  () => void;
   onAddChild: (parentNode: CategoryNode) => void;
+  onSelectById: (id: string) => void;
 }
 
 export default function CategoryDetailPanel({
@@ -212,6 +212,7 @@ export default function CategoryDetailPanel({
   hook,
   onDeleted,
   onAddChild,
+  onSelectById
 }: CategoryDetailPanelProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isEditing, setIsEditing]               = useState(false);
@@ -271,8 +272,13 @@ export default function CategoryDetailPanel({
           <div className="mb-2 flex flex-wrap items-center gap-1 text-xs text-gray-400">
             {node.ancestors.map((a, i) => (
               <span key={a._id} className="flex items-center gap-1">
-                {i > 0 && <span>›</span>}
-                <span>{a.name}</span>
+                {i > 0 && <span className="text-gray-300">›</span>}
+                <button
+                  onClick={() => onSelectById(a._id)}
+                  className="hover:text-brand-500 hover:underline transition-colors"
+                >
+                  {a.name}
+                </button>
               </span>
             ))}
             {node.ancestors.length > 0 && <span>›</span>}

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useCategories, CategoryNode } from "@/hooks/useCategories";
 import CategoryTree from "@/components/catalog/categories/CategoryTree";
 import CategoryDetailPanel from "@/components/catalog/categories/CategoryDetailPanel";
@@ -58,13 +58,26 @@ export default function CategoriesPageClient() {
     setAddChildTarget(parentNode);
   };
 
+  const handleSelectById = useCallback((id: string) => {
+    const found = allCategories.find((c) => c._id === id);
+    if (!found) return;
+    // tree akan expand sendiri karena defaultExpandIds di-derive dari ancestors
+    const asNode: CategoryNode = {
+      ...found,
+      children: [],
+      isSearchMatch: true,
+    };
+    setSelectedNode(asNode);
+    setAddChildTarget(null);
+  }, [allCategories]);
+
   return (
-    <div className="flex h-[calc(100vh-80px)] gap-5 overflow-hidden">
+    <div className="flex flex-col gap-5 lg:flex-row lg:h-[calc(100vh-80px)] lg:overflow-hidden">
 
       {/* ══════════════════════════════════════════════════════════
           LEFT PANEL — Category Tree (25%)
       ══════════════════════════════════════════════════════════ */}
-      <div className="flex w-64 flex-shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="flex w-full flex-shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] lg:w-64 lg:overflow-hidden">
 
         {/* Header */}
         <div className="border-b border-gray-100 px-4 py-4 dark:border-gray-800">
@@ -102,7 +115,7 @@ export default function CategoriesPageClient() {
         </div>
 
         {/* Tree */}
-        <div className="flex-1 overflow-y-auto px-2 py-2">
+        <div className="max-h-80 overflow-y-auto px-2 py-2 lg:flex-1 lg:max-h-none">
           {isLoading && (
             <div className="flex items-center justify-center py-12">
               <svg className="h-5 w-5 animate-spin text-brand-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -129,7 +142,7 @@ export default function CategoriesPageClient() {
       {/* ══════════════════════════════════════════════════════════
           CENTER PANEL — Detail (45%)
       ══════════════════════════════════════════════════════════ */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] lg:flex-1 lg:overflow-hidden">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
@@ -140,7 +153,12 @@ export default function CategoriesPageClient() {
                 {selectedNode.ancestors.map((a, i) => (
                   <span key={a._id} className="flex items-center gap-1">
                     {i > 0 && <span>›</span>}
-                    <span>{a.name}</span>
+                    <button
+                      onClick={() => handleSelectById(a._id)}
+                      className="hover:text-brand-500 hover:underline transition-colors"
+                    >
+                      {a.name}
+                    </button>
                   </span>
                 ))}
                 {selectedNode.ancestors.length > 0 && <span className="text-brand-400">›</span>}
@@ -157,14 +175,14 @@ export default function CategoriesPageClient() {
           hook={hook}
           onDeleted={handleDeleted}
           onAddChild={handleAddChild}
+          onSelectById={handleSelectById}
         />
       </div>
 
       {/* ══════════════════════════════════════════════════════════
           RIGHT PANEL — Add Category Form (30%)
       ══════════════════════════════════════════════════════════ */}
-      <div className="flex w-72 flex-shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-
+      <div className="flex w-full flex-shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] lg:w-72 lg:overflow-hidden">
         {/* Header */}
         <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-800">
           <h2 className="text-base font-semibold text-gray-900 dark:text-white">

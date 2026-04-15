@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CategoryNode } from "@/hooks/useCategories";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
@@ -74,6 +74,12 @@ function CategoryNodeRow({
   const [isOpen, setIsOpen] = useState(
     () => defaultExpandIds.has(node._id) || (isSearchActive && !node.isSearchMatch),
   );
+
+  useEffect(() => {
+    if (defaultExpandIds.has(node._id)) {
+      setIsOpen(true);
+    }
+  }, [defaultExpandIds, node._id]);
 
   // Ancestor konteks (bukan hasil search langsung) — dimunculkan dengan
   // opacity lebih rendah supaya user tahu ini hanya "jalan" ke hasil search.

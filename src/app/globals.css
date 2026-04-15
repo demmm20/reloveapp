@@ -931,30 +931,3 @@ pre[class*="language-"] {
 pre[class*="language-"].line-numbers {
   padding-left: 2.8em !important;
 }
-/* FORCE SCROLL - FIX HORIZONTAL SCROLL */
-html,
-body {
-  overflow-x: auto !important;
-  max-width: 100% !important;
-}
-
-body {
-  overflow-x: auto !important;
-}
-
-/* Pastikan semua container tidak memblokir scroll */
-* {
-  overflow-x: visible;
-}
-
-div[style*="overflowX"] {
-  overflow-x: scroll !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-
-/* Khusus untuk wrapper tabel */
-.overflow-x-auto,
-[style*="overflowX"] {
-  overflow-x: scroll !important;
-  overflow-y: visible !important;
-}

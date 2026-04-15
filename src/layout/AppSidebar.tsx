@@ -309,7 +309,7 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-8 flex  ${!isExpanded && !isHovered ? "xl:justify-center" : "justify-start"
+        className={`py-5 flex  ${!isExpanded && !isHovered ? "xl:justify-center" : "justify-start"
           }`}
       >
         <Link href="/">

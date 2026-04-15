@@ -1,6 +1,6 @@
 import { apiCall } from "@/lib/axios";
 
-type LoginWithPasswordPayload = {
+export type LoginWithPasswordPayload = {
   /**
    * email or phone number
    */
@@ -8,9 +8,10 @@ type LoginWithPasswordPayload = {
   password: string;
 };
 
-type LoginWithPasswordResponse = {
+export type LoginWithPasswordResponse = {
   message: string;
   userId: string;
+  role: string;
   tokens: {
     accessToken: string;
     expiresIn: number;
@@ -19,10 +20,26 @@ type LoginWithPasswordResponse = {
   };
 };
 
+export type ForgetPasswordPayload = {
+  email: string;
+};
+
+export type ForgetPasswordResponse = {
+  // TODO: DEFINE RESPONSE
+};
+
 export const authService = {
   loginWithPassword: async (payload: LoginWithPasswordPayload) => {
     const res = await apiCall.post<LoginWithPasswordResponse>(
-      "/auth/login/password",
+      "/admin/auth/login/password",
+      payload,
+    );
+    return res.data;
+  },
+
+  forgetPassword: async (payload: ForgetPasswordPayload) => {
+    const res = await apiCall.post<ForgetPasswordResponse>(
+      "/admin/auth/forgot-password",
       payload,
     );
     return res.data;

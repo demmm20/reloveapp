@@ -1,8 +1,24 @@
+"use client";
 import Link from "next/link";
 import Label from "../form/Label";
 import Input from "@/components/form/input/InputField";
+import Button from "@/components/ui/button/Button";
+import { useFormForgetPassword } from "@/features/auth/hooks/useFormForgetPassword";
+import { useForgetPassword } from "@/features/auth/hooks/useForgetPassword";
+import { ChevronLeftIcon } from "@/icons";
 
 export default function ResetPasswordForm() {
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useFormForgetPassword();
+
+  const { mutate, isPending } = useForgetPassword();
+
+  const onSubmit = handleSubmit(({ email }) => mutate({ email }));
+
   return (
     <div className="flex flex-col flex-1 lg:w-1/2 w-full">
       <div className="w-full max-w-md pt-10 mx-auto">
@@ -10,22 +26,7 @@ export default function ResetPasswordForm() {
           href="/"
           className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
         >
-          <svg
-            className="stroke-current"
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-          >
-            <path
-              d="M12.7083 5L7.5 10.2083L12.7083 15.4167"
-              stroke=""
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ChevronLeftIcon />
           Back to dashboard
         </Link>
       </div>
@@ -40,26 +41,27 @@ export default function ResetPasswordForm() {
           </p>
         </div>
         <div>
-          <form>
+          <form onSubmit={onSubmit}>
             <div className="space-y-5">
-              {/* <!-- Email --> */}
               <div>
                 <Label>
-                  Email<span className="text-error-500">*</span>
+                  Email <span className="text-error-500">*</span>
                 </Label>
                 <Input
                   type="email"
-                  id="email"
-                  name="email"
                   placeholder="Enter your email"
+                  {...register("email")}
                 />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-error-500">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
-
-              {/* <!-- Button --> */}
               <div>
-                <button className="flex items-center justify-center w-full px-4 py-3 text-sm font-medium text-white transition rounded-lg bg-brand-500 shadow-theme-xs hover:bg-brand-600">
-                  Send Reset Link
-                </button>
+                <Button className="w-full" size="sm" disabled={isPending}>
+                  {isPending ? "Sending..." : "Send Reset Link"}
+                </Button>
               </div>
             </div>
           </form>
@@ -67,7 +69,7 @@ export default function ResetPasswordForm() {
             <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
               Wait, I remember my password...
               <Link
-                href="/"
+                href="/signin"
                 className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
               >
                 Click here

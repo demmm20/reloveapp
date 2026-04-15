@@ -119,7 +119,7 @@ const PushNotifModal = ({
           Push Notification
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-          Kirim notifikasi ke semua device aktif milik{" "}
+          Kirim notifikasi ke semua device aktif milik
           <span className="font-medium text-gray-700 dark:text-gray-300">
             {buyerName}
           </span>
@@ -139,7 +139,7 @@ const PushNotifModal = ({
           {/* Title */}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Judul{" "}
+              Judul
               <span className="text-xs font-normal text-gray-400">
                 (maks. {TITLE_MAX} karakter)
               </span>
@@ -160,7 +160,7 @@ const PushNotifModal = ({
           {/* Body */}
           <div>
             <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Pesan{" "}
+              Pesan
               <span className="text-xs font-normal text-gray-400">
                 (maks. {BODY_MAX} karakter)
               </span>
@@ -297,7 +297,7 @@ export const BuyerDetailPanel = ({
                     />
                   </svg>
                 </button>
-                {/* avatar, nama, username tetap sama */}{" "}
+                {/* avatar, nama, username tetap sama */}
                 {data.avatarUrl ? (
                   <img
                     src={data.avatarUrl}

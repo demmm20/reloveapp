@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { Buyer, BuyerPaging } from "@/types/buyer";
 import {
   formatDateId,
@@ -16,22 +9,22 @@ import {
 
 const PAGE_SIZE = 10;
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
-
+// ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (
-  <TableBody>
+  <tbody>
     {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-      <TableRow key={i} className="animate-pulse">
+      <tr key={i} className="animate-pulse">
         {Array.from({ length: 5 }).map((__, j) => (
-          <TableCell key={j} className="px-5 py-4">
+          <td key={j} className="px-3 py-4 sm:px-5">
             <div className="h-4 rounded bg-gray-100 dark:bg-gray-800" />
-          </TableCell>
+          </td>
         ))}
-      </TableRow>
+      </tr>
     ))}
-  </TableBody>
+  </tbody>
 );
 
+// ─── Pagination Component ─────────────────────────────────────────────────────
 interface PaginationProps {
   page: number;
   total: number;
@@ -73,11 +66,7 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
             height="16"
             viewBox="0 0 20 20"
           >
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M2.58203 9.99868C2.58174 10.1909 2.6549 10.3833 2.80152 10.53L7.9818 15.5301C8.27479 15.8231 8.74967 15.8233 9.04266 15.5305C9.33566 15.2377 9.33583 14.7629 9.04304 14.4699L5.13911 10.7472L16.6665 10.7472C17.0807 10.7472 17.4165 10.4114 17.4165 9.99715C17.4165 9.58294 17.0807 9.24715 16.6665 9.24715L5.14456 9.24715L9.04304 5.53016C9.33583 5.23717 9.33566 4.7623 9.04266 4.4695C8.74967 4.1767 8.27479 4.17685 7.98199 4.46984L2.84069 9.43049C2.68224 9.568 2.58203 9.77087 2.58203 9.99715Z"
-            />
+            <path d="M2.58203 9.99868C2.58174 10.1909 2.6549 10.3833 2.80152 10.53L7.9818 15.5301C8.27479 15.8231 8.74967 15.8233 9.04266 15.5305C9.33566 15.2377 9.33583 14.7629 9.04304 14.4699L5.13911 10.7472L16.6665 10.7472C17.0807 10.7472 17.4165 10.4114 17.4165 9.99715C17.4165 9.58294 17.0807 9.24715 16.6665 9.24715L5.14456 9.24715L9.04304 5.53016C9.33583 5.23717 9.33566 4.7623 9.04266 4.4695C8.74967 4.1767 8.27479 4.17685 7.98199 4.46984L2.84069 9.43049C2.68224 9.568 2.58203 9.77087 2.58203 9.99715Z" />
           </svg>
         </button>
 
@@ -106,11 +95,7 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
             height="16"
             viewBox="0 0 20 20"
           >
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M17.4165 9.9986C17.4168 10.1909 17.3437 10.3832 17.197 10.53L12.2004 15.5301C11.9076 15.8231 11.4327 15.8233 11.1397 15.5305C10.8467 15.2377 10.8465 14.7629 11.1393 14.4699L14.8594 10.7472L3.33203 10.7472C2.91782 10.7472 2.58203 10.4114 2.58203 9.99715C2.58203 9.58294 2.91782 9.24715 3.33203 9.24715L14.854 9.24715L11.1393 5.53016C10.8465 5.23717 10.8467 4.7623 11.1397 4.4695C11.4327 4.1767 11.9075 4.17685 12.2003 4.46984L17.1578 9.43049C17.3163 9.568 17.4165 9.77087 17.4165 9.99715Z"
-            />
+            <path d="M17.4165 9.9986C17.4168 10.1909 17.3437 10.3832 17.197 10.53L12.2004 15.5301C11.9076 15.8231 11.4327 15.8233 11.1397 15.5305C10.8467 15.2377 10.8465 14.7629 11.1393 14.4699L14.8594 10.7472L3.33203 10.7472C2.91782 10.7472 2.58203 10.4114 2.58203 9.99715C2.58203 9.58294 2.91782 9.24715 3.33203 9.24715L14.854 9.24715L11.1393 5.53016C10.8465 5.23717 10.8467 4.7623 11.1397 4.4695C11.4327 4.1767 11.9075 4.17685 12.2003 4.46984L17.1578 9.43049C17.3163 9.568 17.4165 9.77087 17.4165 9.99715Z" />
           </svg>
         </button>
       </div>
@@ -118,17 +103,13 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
   );
 };
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
 type BuyerTableProps = {
   buyers: Buyer[];
   paging: BuyerPaging | null;
   page: number;
   onPageChange: (p: number) => void;
-
   search: string;
   onSearchChange: (val: string) => void;
-
   isLoading: boolean;
   isError: boolean;
   isFetching: boolean;
@@ -152,7 +133,7 @@ export const BuyerTable = ({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center dark:border-gray-800">
         <div>
@@ -165,7 +146,6 @@ export const BuyerTable = ({
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          {/* Search */}
           <div className="relative w-full sm:w-64">
             <span className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400">
               <svg
@@ -174,14 +154,9 @@ export const BuyerTable = ({
                 height="18"
                 viewBox="0 0 20 20"
               >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M3.04199 9.37363C3.04199 5.87693 5.87735 3.04199 9.37533 3.04199C12.8733 3.04199 15.7087 5.87693 15.7087 9.37363C15.7087 12.8703 12.8733 15.7053 9.37533 15.7053C5.87735 15.7053 3.04199 12.8703 3.04199 9.37363ZM9.37533 1.54199C5.04926 1.54199 1.54199 5.04817 1.54199 9.37363C1.54199 13.6991 5.04926 17.2053 9.37533 17.2053C11.2676 17.2053 13.0032 16.5344 14.3572 15.4176L17.1773 18.238C17.4702 18.5309 17.945 18.5309 18.2379 18.238C18.5308 17.9451 18.5309 17.4703 18.238 17.1773L15.4182 14.3573C16.5367 13.0033 17.2087 11.2669 17.2087 9.37363C17.2087 5.04817 13.7014 1.54199 9.37533 1.54199Z"
-                />
+                <path d="M3.04199 9.37363C3.04199 5.87693 5.87735 3.04199 9.37533 3.04199C12.8733 3.04199 15.7087 5.87693 15.7087 9.37363C15.7087 12.8703 12.8733 15.7053 9.37533 15.7053C5.87735 15.7053 3.04199 12.8703 3.04199 9.37363ZM9.37533 1.54199C5.04926 1.54199 1.54199 5.04817 1.54199 9.37363C1.54199 13.6991 5.04926 17.2053 9.37533 17.2053C11.2676 17.2053 13.0032 16.5344 14.3572 15.4176L17.1773 18.238C17.4702 18.5309 17.945 18.5309 18.2379 18.238C18.5308 17.9451 18.5309 17.4703 18.238 17.1773L15.4182 14.3573C16.5367 13.0033 17.2087 11.2669 17.2087 9.37363C17.2087 5.04817 13.7014 1.54199 9.37533 1.54199Z" />
               </svg>
             </span>
-
             <input
               type="text"
               value={search}
@@ -191,7 +166,6 @@ export const BuyerTable = ({
             />
           </div>
 
-          {/* Export */}
           <button
             onClick={handleExport}
             className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
@@ -210,74 +184,64 @@ export const BuyerTable = ({
         </div>
       </div>
 
-      {/* Table Content */}
-      <div
-        className={`overflow-x-auto custom-scrollbar transition-opacity ${
-          isFetching && !isLoading ? "opacity-60" : ""
-        }`}
-      >
-        <Table className="w-full">
-          <TableHeader>
-            <TableRow className="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
-              <TableCell
-                isHeader
-                className="whitespace-nowrap px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
-              >
+      {/* Table Content - pakai HTML table biasa (bukan komponen Table) */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left md:min-w-[560px]">
+          <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
+            <tr>
+              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
+                {" "}
                 Name
-              </TableCell>
-              <TableCell
-                isHeader
-                className="whitespace-nowrap px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
-              >
+              </th>
+              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
+                {" "}
                 Join Date
-              </TableCell>
-              <TableCell
-                isHeader
-                className="whitespace-nowrap px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
-              >
+              </th>
+              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 Total Orders
-              </TableCell>
-              <TableCell
-                isHeader
-                className="whitespace-nowrap px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
-              >
+              </th>
+              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 Last Activity
-              </TableCell>
-              <TableCell
-                isHeader
-                className="px-5 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
-              >
+              </th>
+              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 <span className="sr-only">Actions</span>
-              </TableCell>
-            </TableRow>
-          </TableHeader>
+              </th>
+            </tr>
+          </thead>
 
           {isLoading ? (
             <TableSkeleton />
           ) : isError ? (
-            <TableBody>
-              <TableRow>
-                <TableCell className="px-5 py-10 text-center text-sm text-error-500 dark:text-error-400">
-                  Gagal memuat data. Silakan refresh halaman.
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          ) : buyers.length === 0 ? (
-            <TableBody>
-              <TableRow>
-                <TableCell className="px-5 py-10 text-center text-sm text-gray-400 dark:text-gray-500">
-                  Tidak ada buyer ditemukan.
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          ) : (
-            <TableBody className="divide-y divide-gray-200 dark:divide-gray-800">
-              {buyers.map((buyer) => (
-                <TableRow
-                  key={buyer._id}
-                  className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
+            <tbody>
+              <tr>
+                <td
+                  colSpan={5}
+                  className="px-3 py-10 text-center text-sm text-error-500 sm:px-5"
                 >
-                  <TableCell className="whitespace-nowrap px-5 py-4">
+                  Gagal memuat data. Silakan refresh halaman.
+                </td>
+              </tr>
+            </tbody>
+          ) : buyers.length === 0 ? (
+            <tbody>
+              <tr>
+                <td
+                  colSpan={5}
+                  className="px-3 py-10 text-center text-sm text-gray-400 sm:px-5"
+                >
+                  Tidak ada buyer ditemukan.
+                </td>
+              </tr>
+            </tbody>
+          ) : (
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+              {buyers.map((buyer) => (
+                <tr
+                  key={buyer._id}
+                  onClick={() => onSelectBuyer(buyer._id)}
+                  className="cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-900"
+                >
+                  <td className="whitespace-nowrap px-3 py-4 sm:px-5">
                     <div className="flex flex-col">
                       <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
                         {getBuyerDisplayName(buyer)}
@@ -286,39 +250,26 @@ export const BuyerTable = ({
                         {buyer.username}
                       </span>
                     </div>
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap px-5 py-4">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {formatDateId(buyer.createdAt)}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap px-5 py-4">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {buyer.totalOrders}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap px-5 py-4">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      {formatRelativeTime(buyer.lastActivity)}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap px-5 py-4">
-                    <button
-                      onClick={() => onSelectBuyer(buyer._id)}
-                      className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                    >
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
+                    {formatDateId(buyer.createdAt)}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
+                    {buyer.totalOrders}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
+                    {formatRelativeTime(buyer.lastActivity)}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-4 sm:px-5">
+                    <button className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
                       EDIT
                     </button>
-                  </TableCell>
-                </TableRow>
+                  </td>
+                </tr>
               ))}
-            </TableBody>
+            </tbody>
           )}
-        </Table>
+        </table>
       </div>
 
       {/* Pagination */}

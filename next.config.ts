@@ -21,6 +21,18 @@ const nextConfig: NextConfig = {
         hostname: "images.pexels.com",
         pathname: "/**",
       },
+      { 
+        protocol: "https", 
+        hostname: "preview.thenewsmarket.com" 
+      },
+      { 
+        protocol: "https", 
+        hostname: "upload.wikimedia.org" 
+      },
+      { 
+        protocol: "https", 
+        hostname: "i.redd.it" 
+      },
       {
         protocol: "https",
         hostname: "i.ytimg.com",

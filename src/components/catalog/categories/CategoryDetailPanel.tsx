@@ -269,21 +269,6 @@ export default function CategoryDetailPanel({
 
         {/* ── Header ── */}
         <div className="border-b border-gray-100 px-6 py-5 dark:border-gray-800">
-          <div className="mb-2 flex flex-wrap items-center gap-1 text-xs text-gray-400">
-            {node.ancestors.map((a, i) => (
-              <span key={a._id} className="flex items-center gap-1">
-                {i > 0 && <span className="text-gray-300">›</span>}
-                <button
-                  onClick={() => onSelectById(a._id)}
-                  className="hover:text-brand-500 hover:underline transition-colors"
-                >
-                  {a.name}
-                </button>
-              </span>
-            ))}
-            {node.ancestors.length > 0 && <span>›</span>}
-            <span className="font-semibold text-gray-700 dark:text-gray-200">{node.name}</span>
-          </div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{node.name}</h2>
           <p className="mt-0.5 font-mono text-xs text-gray-400">{node.path}</p>
         </div>

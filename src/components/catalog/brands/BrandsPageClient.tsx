@@ -1,0 +1,113 @@
+"use client";
+import { useState } from "react";
+import { useBrands } from "@/hooks/useBrands";
+import { Brand } from "@/types/Brand";
+import BrandsTable from "@/components/catalog/brands/BrandsTable";
+import AddBrandForm from "@/components/catalog/brands/AddBrandForm";
+import BrandDetailPanel from "@/components/catalog/brands/BrandDetailPanel";
+
+export default function BrandsPageClient() {
+  const hook = useBrands();
+  const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
+  const [showForm, setShowForm] = useState(false);
+
+  return (
+    <>
+      {/* ── Desktop: 3 kolom ── */}
+      <div className="flex items-start gap-6">
+        {/* Kolom 1: Tabel — menyempit saat panel detail terbuka */}
+        <div className="min-w-0 flex-1">
+          <BrandsTable
+            hook={hook}
+            selectedId={selectedBrand?._id ?? null}
+            onRowClick={(brand) =>
+              setSelectedBrand((prev) =>
+                prev?._id === brand._id ? null : brand
+              )
+            }
+          />
+        </div>
+
+        {/* Kolom 2: Detail Panel — muncul saat ada brand dipilih */}
+        {selectedBrand && (
+          <div className="hidden xl:block xl:w-64 xl:flex-shrink-0">
+            <div className="sticky top-6">
+              <BrandDetailPanel
+                brand={selectedBrand}
+                hook={hook}
+                onClose={() => setSelectedBrand(null)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Kolom 3: Add Brand Form — selalu tampil di desktop */}
+        <div className="hidden xl:block xl:w-72 xl:flex-shrink-0">
+          <div className="sticky top-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+            <AddBrandForm onSuccess={() => hook.refresh()} />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Mobile: Add Brand button ── */}
+      <div className="fixed bottom-4 right-4 z-40 xl:hidden">
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-white shadow-lg hover:bg-brand-600"
+        >
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+            <path d="M8 2v12M2 8h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      {/* ── Mobile: Bottom Sheet Detail Panel ── */}
+      {selectedBrand && (
+        <div className="fixed inset-0 z-50 xl:hidden">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setSelectedBrand(null)}
+          />
+          {/* Sheet */}
+          <div className="absolute bottom-0 left-0 right-0 rounded-t-2xl bg-white p-6 dark:bg-gray-900">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                Detail Brand
+              </h3>
+              <button
+                onClick={() => setSelectedBrand(null)}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <BrandDetailPanel
+              brand={selectedBrand}
+              hook={hook}
+              onClose={() => setSelectedBrand(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ── Mobile: Bottom Sheet Add Brand Form ── */}
+      {showForm && (
+        <div className="fixed inset-0 z-50 xl:hidden">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setShowForm(false)}
+          />
+          <div className="absolute bottom-0 left-0 right-0 max-h-[90vh] overflow-y-auto rounded-t-2xl bg-white p-6 dark:bg-gray-900">
+            <AddBrandForm
+              onSuccess={() => { hook.refresh(); setShowForm(false); }}
+              onCancel={() => setShowForm(false)}
+            />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

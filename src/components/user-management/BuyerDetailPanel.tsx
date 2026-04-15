@@ -3,6 +3,7 @@
 
 import { useState, useEffect, type ReactNode } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import Image from "next/image";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
 import {
@@ -10,6 +11,7 @@ import {
   sendBuyerPushNotification,
 } from "@/service/buyerService";
 import { formatDateId, formatRupiah } from "@/utils/format";
+import { devConsole } from "@/utils/devConsole";
 import type { BuyerDetail } from "@/types/buyer";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -234,7 +236,7 @@ const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
 // ─── Main Panel ───────────────────────────────────────────────────────────────
 
 interface BuyerDetailPanelProps {
-  buyerId: string | null;
+  buyerId: string;
   onClose: () => void;
 }
 
@@ -246,8 +248,7 @@ export const BuyerDetailPanel = ({
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["buyer-detail", buyerId],
-    queryFn: () => getBuyerDetail(buyerId!),
-    enabled: !!buyerId,
+    queryFn: () => getBuyerDetail(buyerId),
     staleTime: 60_000,
   });
 
@@ -259,14 +260,13 @@ export const BuyerDetailPanel = ({
     if (isOpen) document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
   }, [isOpen, onClose]);
+
   const displayName = data
     ? [data.firstName, data.lastName].filter(Boolean).join(" ") || data.username
     : "";
 
   return (
     <>
-      {/* Backdrop — mobile only */}
-
       {/* Panel */}
       <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         {/* Panel Body */}
@@ -286,7 +286,8 @@ export const BuyerDetailPanel = ({
               <div className="relative flex flex-col items-center gap-2 px-6 pt-8 pb-4">
                 <button
                   onClick={onClose}
-                  className="absolute top-0 right-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
+                  aria-label="Close panel"
+                  className="absolute top-0 right-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:hover:bg-gray-800"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path
@@ -297,11 +298,13 @@ export const BuyerDetailPanel = ({
                     />
                   </svg>
                 </button>
-                {/* avatar, nama, username tetap sama */}
+
                 {data.avatarUrl ? (
-                  <img
+                  <Image
                     src={data.avatarUrl}
                     alt={displayName}
+                    width={80}
+                    height={80}
                     className="h-20 w-20 rounded-full object-cover"
                   />
                 ) : (
@@ -348,18 +351,17 @@ export const BuyerDetailPanel = ({
               <div className="flex gap-3 px-6 py-5">
                 <button
                   onClick={pushModal.openModal}
-                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+                  disabled={isLoading || isError}
+                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   Push Notification
                 </button>
                 <button
                   onClick={() => {
-                    // TODO: RA-next — navigate to order history page
-                    if (process.env.NODE_ENV !== "production") {
-                      console.log("[DEBUG] Order History clicked:", data._id);
-                    }
+                    devConsole.log("[DEBUG] Order History clicked:", data._id);
                   }}
-                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+                  disabled={isLoading || isError}
+                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   Order History
                 </button>

@@ -8,9 +8,12 @@ import {
   getVerifStatusConfig,
 } from "@/utils/format";
 import type { Seller } from "@/types/seller";
-const getInitials = (seller: Seller): string => {
-  return (seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase(); 
-};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const getInitials = (seller: Seller): string =>
+  (seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase();
+
 // ─── InfoRow ──────────────────────────────────────────────────────────────────
 
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
@@ -34,7 +37,7 @@ const PanelSkeleton = () => (
       <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
     </div>
     <div className="mt-6 space-y-3">
-      {Array.from({ length: 6 }).map((_, i) => (
+      {Array.from({ length: 7 }).map((_, i) => (
         <div key={i} className="flex justify-between">
           <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
           <div className="h-4 w-32 rounded bg-gray-100 dark:bg-gray-800" />
@@ -47,7 +50,7 @@ const PanelSkeleton = () => (
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 interface SellerDetailPanelProps {
-  seller: Seller; // data sudah ada dari list, tidak perlu fetch ulang
+  seller: Seller;
   onClose: () => void;
 }
 
@@ -58,7 +61,6 @@ export const SellerDetailPanel = ({
   const verifConfig = getVerifStatusConfig(seller.verificationStatus);
   const displayName = seller.username ?? seller.email ?? seller._id;
 
-  // Escape key to close
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -85,10 +87,19 @@ export const SellerDetailPanel = ({
           </svg>
         </button>
 
-        {/* Initials avatar */}
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-2xl font-bold text-brand-600 dark:bg-brand-500/20 dark:text-brand-400">
-          {(seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase()}
-        </div>
+        {/* Avatar */}
+        {seller.avatarUrl ? (
+          <img
+            src={seller.avatarUrl}
+            alt={displayName}
+            className="h-20 w-20 rounded-full object-cover"
+          />
+        ) : (
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-2xl font-bold text-brand-600 dark:bg-brand-500/20 dark:text-brand-400">
+            {getInitials(seller)}
+          </div>
+        )}
+
         <h4 className="text-base font-semibold text-gray-800 dark:text-white/90">
           {displayName}
         </h4>
@@ -103,6 +114,7 @@ export const SellerDetailPanel = ({
       <div className="px-6 pb-2">
         <InfoRow label="Username" value={seller.username} />
         <InfoRow label="Email" value={seller.email} />
+        <InfoRow label="Phone Number" value={seller.phone} /> {/* NEW */}
         <InfoRow
           label="Join Date"
           value={formatDateId(seller.sellerRegisteredAt)}
@@ -117,11 +129,12 @@ export const SellerDetailPanel = ({
             </span>
           }
         />
-        <InfoRow label="Total Products" value={seller.productCount} />
+        <InfoRow label="Total Orders" value={seller.totalOrdersCompleted} />
         <InfoRow
-          label="Total Orders Completed"
-          value={seller.totalOrdersCompleted}
-        />
+          label="Cancel Rate"
+          value={formatCancelRate(seller.cancelRate)}
+        />{" "}
+        {/* NEW */}
       </div>
 
       {/* CTA Buttons */}

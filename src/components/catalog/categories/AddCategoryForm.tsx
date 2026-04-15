@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   CategoryFlat,
   CategoryNode,
@@ -64,7 +64,7 @@ export default function AddCategoryForm({
   }, [success]);
 
   const pathPreview    = buildPathPreview(parentId || null, slug, categories);
-  const parentOptions  = buildParentOptions(categories);
+  const parentOptions = useMemo(() => buildParentOptions(categories), [categories]);
   const selectedParentName = parentId
     ? categories.find((c) => c._id === parentId)?.name ?? ""
     : "";

@@ -32,6 +32,18 @@ export default function BrandsPageClient() {
         {selectedBrand && (
           <div className="hidden xl:block xl:w-64 xl:flex-shrink-0">
             <div className="sticky top-6">
+              {/* Tombol close untuk desktop */}
+              <div className="mb-2 flex justify-end">
+                <button
+                  onClick={() => setSelectedBrand(null)}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
+                  aria-label="Tutup detail"
+                >
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                    <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
               <BrandDetailPanel
                 brand={selectedBrand}
                 hook={hook}

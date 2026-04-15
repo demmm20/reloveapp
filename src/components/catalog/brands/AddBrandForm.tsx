@@ -1,7 +1,14 @@
 "use client";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
 import { AddBrandFormData } from "@/types/Brand"; 
+import {
+  useFloating,
+  useClick,
+  useDismiss,
+  useRole,
+  useInteractions,
+} from "@floating-ui/react";
 
 // ── Slug generator ────────────────────────────────────────────────────────────
 
@@ -31,14 +38,29 @@ const PLACEHOLDER_CATEGORIES = [
 // ── Category Multi-Select ─────────────────────────────────────────────────────
 
 interface CategoryMultiSelectProps {
-  selected:  string[];
-  onChange:  (ids: string[]) => void;
+  selected: string[];
+  onChange: (ids: string[]) => void;
 }
 
 function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
-  const [search, setSearch]   = useState("");
-  const [isOpen, setIsOpen]   = useState(false);
-  const ref                   = useRef<HTMLDivElement>(null);
+  const [search, setSearch] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+
+  const { refs, floatingStyles, context } = useFloating({
+    open: isOpen,
+    onOpenChange: setIsOpen,
+    placement: "bottom-start",
+  });
+
+  const click = useClick(context);
+  const dismiss = useDismiss(context);
+  const role = useRole(context, { role: "listbox" });
+
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    click,
+    dismiss,
+    role,
+  ]);
 
   const filtered = PLACEHOLDER_CATEGORIES.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase())
@@ -52,16 +74,17 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
     );
   };
 
-  const selectedNames = PLACEHOLDER_CATEGORIES
-    .filter((c) => selected.includes(c.id))
-    .map((c) => c.name);
+  const selectedNames = PLACEHOLDER_CATEGORIES.filter((c) =>
+    selected.includes(c.id)
+  ).map((c) => c.name);
 
   return (
-    <div ref={ref} className="relative">
-      {/* Trigger */}
+    <div className="relative">
+      {/* Trigger Button */}
       <button
         type="button"
-        onClick={() => setIsOpen((o) => !o)}
+        ref={refs.setReference}
+        {...getReferenceProps()}
         className="flex h-10 w-full items-center justify-between rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 transition-colors focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
       >
         <span className="truncate">
@@ -87,10 +110,15 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
         </svg>
       </button>
 
-      {/* Dropdown */}
+      {/* Dropdown Content */}
       {isOpen && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
-          {/* Search */}
+        <div
+          ref={refs.setFloating}
+          style={floatingStyles}
+          {...getFloatingProps()}
+          className="z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+        >
+          {/* Search Input */}
           <div className="border-b border-gray-100 p-2 dark:border-gray-800">
             <input
               type="text"
@@ -101,10 +129,12 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
             />
           </div>
 
-          {/* Options */}
+          {/* Options List */}
           <div className="max-h-48 overflow-y-auto p-1.5">
             {filtered.length === 0 ? (
-              <p className="py-3 text-center text-xs text-gray-400">Tidak ditemukan</p>
+              <p className="py-3 text-center text-xs text-gray-400">
+                Tidak ditemukan
+              </p>
             ) : (
               filtered.map((cat) => {
                 const checked = selected.includes(cat.id);
@@ -123,7 +153,12 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
                       }`}
                     >
                       {checked && (
-                        <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                        >
                           <path
                             d="M2 6l3 3 5-5"
                             stroke="white"
@@ -134,19 +169,24 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
                         </svg>
                       )}
                     </span>
-                    <span className="text-gray-700 dark:text-gray-300">{cat.name}</span>
+                    <span className="text-gray-700 dark:text-gray-300">
+                      {cat.name}
+                    </span>
                   </button>
                 );
               })
             )}
           </div>
 
-          {/* Footer */}
+          {/* Footer - Clear All */}
           {selected.length > 0 && (
             <div className="border-t border-gray-100 p-2 dark:border-gray-800">
               <button
                 type="button"
-                onClick={() => { onChange([]); setIsOpen(false); }}
+                onClick={() => {
+                  onChange([]);
+                  setIsOpen(false);
+                }}
                 className="w-full rounded-md py-1.5 text-xs text-gray-500 hover:text-red-500 dark:text-gray-400"
               >
                 Hapus semua
@@ -170,20 +210,34 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
   const inputRef  = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
-  const handleFile = useCallback((f: File) => {
-    // Validate: image only, max 5MB
-    if (!f.type.startsWith("image/")) {
-      alert("Hanya file gambar yang diizinkan.");
+const handleFile = useCallback((f: File) => {
+  // Validate: image only, max 5MB
+  if (!f.type.startsWith("image/")) {
+    alert("Hanya file gambar yang diizinkan.");
+    return;
+  }
+  if (f.size > 5 * 1024 * 1024) {
+    alert("Ukuran file maksimal 5MB.");
+    return;
+  }
+  onChange(f);
+  // Preview di-set via useEffect
+}, [onChange]);
+
+  // Tambah useEffect untuk handle preview dan cleanup
+  useEffect(() => {
+    if (!file) {
+      setPreview(null);
       return;
     }
-    if (f.size > 5 * 1024 * 1024) {
-      alert("Ukuran file maksimal 5MB.");
-      return;
-    }
-    onChange(f);
-    const url = URL.createObjectURL(f);
+
+    const url = URL.createObjectURL(file);
     setPreview(url);
-  }, [onChange]);
+
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [file]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import { Brand, UseBrandsReturn } from "@/types/Brand";
 
 const CATEGORY_MAP: Record<string, string> = {
@@ -46,28 +47,18 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
       {/* Logo header */}
       <div className="flex items-center justify-center bg-gray-100 p-6">
         {brand.logoUrl ? (
-          <img
+          <Image
             src={brand.logoUrl}
             alt={brand.name}
-            className="h-20 w-20 object-contain"
+            width={80}
+            height={80}
+            className="object-contain"
           />
         ) : (
           <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gray-700 text-2xl font-bold text-white">
             {brand.name.slice(0, 2).toUpperCase()}
           </div>
         )}
-      </div>
-
-      {/* Close button di pojok kanan atas */}
-      <div className="relative">
-        <button
-          onClick={onClose}
-          className="absolute -top-[88px] right-3 flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-        >
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </button>
       </div>
 
       {/* Info */}

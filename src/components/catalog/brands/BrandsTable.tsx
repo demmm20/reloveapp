@@ -3,16 +3,7 @@ import React from "react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Brand, UseBrandsReturn } from "@/types/Brand";
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
-}
+import { formatDate } from "@/utils";
 
 /**
  * Resolve category ID menjadi nama yang bisa dibaca.

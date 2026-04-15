@@ -23,7 +23,12 @@ export default function BuyerPage() {
     setSearch(val);
     setPage(1);
   };
-
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectedBuyerId && panelRef.current) {
+      panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selectedBuyerId]);
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
     debounceRef.current = window.setTimeout(() => {
@@ -56,7 +61,7 @@ export default function BuyerPage() {
       ) : null}
 
       {/* Tabel + Panel — flex row */}
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start ">
         <div className="flex-1 min-w-0">
           <BuyerTable
             buyers={data?.data ?? []}
@@ -73,7 +78,7 @@ export default function BuyerPage() {
         </div>
 
         {selectedBuyerId && (
-          <div className="w-full xl:w-[320px] xl:shrink-0">
+          <div ref={panelRef} className="w-full xl:w-[320px] xl:shrink-0">
             <BuyerDetailPanel
               buyerId={selectedBuyerId}
               onClose={() => setSelectedBuyerId(null)}

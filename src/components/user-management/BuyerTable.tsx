@@ -238,7 +238,8 @@ export const BuyerTable = ({
               {buyers.map((buyer) => (
                 <tr
                   key={buyer._id}
-                  className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
+                  onClick={() => onSelectBuyer(buyer._id)}
+                  className="cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-900"
                 >
                   <td className="whitespace-nowrap px-3 py-4 sm:px-5">
                     <div className="flex flex-col">

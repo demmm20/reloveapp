@@ -7,7 +7,7 @@ import {
   getBuyerDisplayName,
 } from "@/utils/format";
 
-export const PAGE_SIZE = 10;
+const PAGE_SIZE = 10;
 
 // ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (
@@ -58,8 +58,7 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          aria-label="Previous page"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
         >
           <svg
             className="fill-current"
@@ -75,9 +74,7 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
           <button
             key={n}
             onClick={() => onPageChange(n)}
-            aria-label={`Page ${n}`}
-            aria-current={page === n ? "page" : undefined}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium focus:outline-none focus:ring-3 focus:ring-brand-500/10 ${
+            className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium ${
               page === n
                 ? "bg-brand-500 text-white"
                 : "text-gray-700 hover:bg-brand-500 hover:text-white dark:text-gray-400"
@@ -90,8 +87,7 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages || totalPages === 0}
-          aria-label="Next page"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
         >
           <svg
             className="fill-current"
@@ -116,7 +112,6 @@ type BuyerTableProps = {
   onSearchChange: (val: string) => void;
   isLoading: boolean;
   isError: boolean;
-  isFetching: boolean;
   onSelectBuyer: (id: string) => void;
 };
 
@@ -129,7 +124,6 @@ export const BuyerTable = ({
   onSearchChange,
   isLoading,
   isError,
-  isFetching,
   onSelectBuyer,
 }: BuyerTableProps) => {
   const handleExport = () => {
@@ -137,7 +131,7 @@ export const BuyerTable = ({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center dark:border-gray-800">
         <div>
@@ -165,15 +159,14 @@ export const BuyerTable = ({
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search buyer..."
-              aria-label="Search buyers"
-              className="h-10 w-full rounded-lg border border-gray-300 bg-transparent py-2 pr-4 pl-9 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
+              placeholder="Search..."
+              className="h-10 w-full rounded-lg border border-gray-300 bg-transparent py-2 pr-4 pl-9 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
             />
           </div>
 
           <button
             onClick={handleExport}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
           >
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
               <path
@@ -190,8 +183,8 @@ export const BuyerTable = ({
       </div>
 
       {/* Table Content */}
-      <div className="max-w-full overflow-x-auto">
-        <table className="w-full text-left md:min-w-[560px]">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left">
           <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
             <tr>
               <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
@@ -207,9 +200,7 @@ export const BuyerTable = ({
                 Last Activity
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
-                <div className="relative">
-                  <span className="sr-only">Action</span>
-                </div>              
+                Actions
               </th>
             </tr>
           </thead>
@@ -239,12 +230,11 @@ export const BuyerTable = ({
               </tr>
             </tbody>
           ) : (
-            <tbody className={`divide-y divide-gray-200 dark:divide-gray-800 transition-opacity duration-200 ${isFetching ? "opacity-60" : "opacity-100"}`}>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
               {buyers.map((buyer) => (
                 <tr
                   key={buyer._id}
-                  onClick={() => onSelectBuyer(buyer._id)}
-                  className="cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-900"
+                  className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
                 >
                   <td className="whitespace-nowrap px-3 py-4 sm:px-5">
                     <div className="flex flex-col">
@@ -266,8 +256,14 @@ export const BuyerTable = ({
                     {formatRelativeTime(buyer.lastActivity)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-4 sm:px-5">
-                    <button className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400">
-                      EDIT
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectBuyer(buyer._id);
+                      }}
+                      className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                    >
+                      Detail
                     </button>
                   </td>
                 </tr>

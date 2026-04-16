@@ -1,7 +1,7 @@
 "use client";
 import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
-import { AddBrandFormData } from "@/types/Brand"; 
+import { AddBrandFormData, UpdateBrandPayload } from "@/types/Brand"; 
 import { apiCall } from "@/lib/axios";
 import {
   useFloating,
@@ -10,6 +10,7 @@ import {
   useRole,
   useInteractions,
 } from "@floating-ui/react";
+import { useBrands } from "@/hooks/useBrands";
 
 // ── Slug generator ────────────────────────────────────────────────────────────
 
@@ -213,8 +214,9 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
 
 const handleFile = useCallback((f: File) => {
   // Validate: image only, max 5MB
-  if (!f.type.startsWith("image/")) {
-    alert("Hanya file gambar yang diizinkan.");
+  const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!ALLOWED_MIMES.includes(f.type)) {
+    alert("Logo harus berformat JPEG, PNG, atau WebP");
     return;
   }
   if (f.size > 5 * 1024 * 1024) {
@@ -298,7 +300,7 @@ const handleFile = useCallback((f: File) => {
             <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
               Klik atau drag logo di sini
             </p>
-            <p className="mt-0.5 text-xs text-gray-400">PNG, JPG, SVG · Maks 5MB</p>
+            <p className="mt-0.5 text-xs text-gray-400">PNG, JPG, WebP · Maks 5MB</p>
           </div>
         </div>
       )}
@@ -306,7 +308,7 @@ const handleFile = useCallback((f: File) => {
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg, image/png, image/webp"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -322,15 +324,25 @@ const handleFile = useCallback((f: File) => {
 interface AddBrandFormProps {
   onSuccess?: () => void;
   onCancel?:  () => void;
+  initialData?: {
+    _id: string;
+    name: string;
+    slug: string;
+    website?: string;
+    categoryIds: string[];
+    logoUrl?: string;
+  };
+  isEditing?: boolean;
 }
 
-export default function AddBrandForm({ onSuccess, onCancel }: AddBrandFormProps) {
-  const [form, setForm]       = useState<AddBrandFormData>({
-    name:        "",
-    slug:        "",
-    website:     "",
-    categoryIds: [],
-    logoFile:    null,
+export default function AddBrandForm({ onSuccess, onCancel, initialData, isEditing }: AddBrandFormProps) {
+  const { updateBrand, refresh } = useBrands();
+  const [form, setForm] = useState<AddBrandFormData>({
+    name: initialData?.name || "",
+    slug: initialData?.slug || "",
+    website: initialData?.website || "",
+    categoryIds: initialData?.categoryIds || [],
+    logoFile: null,
   });
   const [slugManual, setSlugManual] = useState(false);
   const [isSubmitting, setSubmitting] = useState(false);
@@ -380,10 +392,22 @@ export default function AddBrandForm({ onSuccess, onCancel }: AddBrandFormProps)
       if (form.logoFile) {
         formData.append("logo", form.logoFile);
       }
-
-      await apiCall.post("/brands/admin", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      
+      if (isEditing && initialData) {
+        const payload: UpdateBrandPayload = {
+          name: form.name,
+          slug: form.slug,
+          website: form.website || undefined,
+          categoryIds: form.categoryIds,
+        };
+        
+        try {
+          await updateBrand(initialData._id, payload, form.logoFile);
+          // refresh() sudah dipanggil di dalam updateBrand, tidak perlu di sini
+        } catch (err) {
+          throw err;
+        }
+      }
 
       // Reset form
       setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
@@ -401,7 +425,7 @@ export default function AddBrandForm({ onSuccess, onCancel }: AddBrandFormProps)
   return (
     <div className="flex flex-col gap-5">
       <h3 className="text-lg font-bold text-gray-900 dark:text-white/90">
-        Add New Brand
+        {isEditing ? "Edit Brand" : "Add New Brand"}
       </h3>
 
       {/* Brand Name */}
@@ -477,7 +501,7 @@ export default function AddBrandForm({ onSuccess, onCancel }: AddBrandFormProps)
               Menyimpan...
             </span>
           ) : (
-            "Create Brand"
+            isEditing ? "Update Brand" : "Create Brand"
           )}
         </button>
 

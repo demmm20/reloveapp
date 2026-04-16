@@ -6,6 +6,7 @@ import {
   BrandFilters,
   BrandsResponse,
   UseBrandsReturn,
+  UpdateBrandPayload,
 } from "@/types/Brand";
 
 // ============================================================
@@ -17,22 +18,37 @@ async function fetchBrands(filters: BrandFilters): Promise<BrandsResponse> {
     page:  filters.page,
     limit: filters.limit,
   };
-  if (filters.search) params.search = filters.search;
+  if (filters.search) params.q = filters.search;
 
   const res = await apiCall.get("/brands/admin", { params });
-  return res.data as BrandsResponse;
+  return res.data.data as BrandsResponse;
 }
 
 /**
- * Disable brand → PATCH /brands/admin/:id  { isActive: false }
+ * Disable brand → DELETE /brands/admin/:id
  * Enable brand  → PATCH /brands/admin/:id/restore
  */
-async function patchBrandActive(id: string, activate: boolean): Promise<void> {
+async function toggleBrandActive(id: string, activate: boolean): Promise<void> {
   if (activate) {
     await apiCall.patch(`/brands/admin/${id}/restore`);
   } else {
-    await apiCall.patch(`/brands/admin/${id}`, { status: "archived" });
+    await apiCall.delete(`/brands/admin/${id}`);
   }
+}
+
+async function updateBrandApi(id: string, payload: UpdateBrandPayload, logoFile?: File | null): Promise<void> {
+  const formData = new FormData();
+  if (payload.name) formData.append("name", payload.name);
+  if (payload.slug) formData.append("slug", payload.slug);
+  if (payload.website) formData.append("website", payload.website);
+  if (payload.categoryIds) {
+    payload.categoryIds.forEach((catId) => formData.append("supportedCategoryIds[]", catId));
+  }
+  if (logoFile) formData.append("logo", logoFile);
+
+  await apiCall.patch(`/brands/admin/${id}`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 }
 
 // ============================================================
@@ -98,23 +114,43 @@ export function useBrands(): UseBrandsReturn {
     setFilters((f) => ({ ...f, page: v })), []);
 
   const toggleActive = useCallback(async (id: string, currentIsActive: boolean) => {
-    // Optimistic update
-    setBrands((prev) =>
-      prev.map((b) => (b._id === id ? { ...b, isActive: !currentIsActive } : b))
-    );
-    try {
-      await patchBrandActive(id, !currentIsActive);
-      setRefreshKey((k) => k + 1);
-    } catch (err) {
-      // Rollback
-      setBrands((prev) =>
-        prev.map((b) => (b._id === id ? { ...b, isActive: currentIsActive } : b))
-      );
-      throw err;
+    const activate = !currentIsActive;
+    
+    if (activate) {
+      try {
+        await toggleBrandActive(id, true);
+        setRefreshKey((k) => k + 1);
+      } catch (err) {
+        console.error("toggleBrandActive (enable) failed", err);
+        throw err;
+      }
+    } else {
+      const previousBrands = [...brands];
+      const previousTotal = total;
+
+      setBrands((prev) => prev.filter((b) => b._id !== id));
+      setTotal((prev) => prev - 1);
+
+      try {
+        await toggleBrandActive(id, false);
+        setRefreshKey((k) => k + 1);
+      } catch (err) {
+        console.error("toggleBrandActive (disable) failed", err);
+        setBrands(previousBrands);
+        setTotal(previousTotal);
+        throw err;
+      }
     }
+  }, [brands, total]);
+
+  const updateBrand = useCallback(async (id: string, payload: UpdateBrandPayload, logoFile?: File | null) => {
+    await updateBrandApi(id, payload, logoFile);
+    setRefreshKey((k) => k + 1);
   }, []);
 
-  const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
+  const refresh = useCallback(() => {
+    setRefreshKey((k) => k + 1);
+  }, []);
 
   return {
     brands,
@@ -126,6 +162,7 @@ export function useBrands(): UseBrandsReturn {
     setSearch,
     setPage,
     toggleActive,
+    updateBrand,
     refresh,
   };
 }

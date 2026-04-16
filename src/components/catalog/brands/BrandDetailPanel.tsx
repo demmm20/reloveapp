@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Brand, UseBrandsReturn } from "@/types/Brand";
+import AddBrandForm from "./AddBrandForm";
 
 interface BrandDetailPanelProps {
   brand:   Brand;
@@ -12,6 +13,7 @@ interface BrandDetailPanelProps {
 export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPanelProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   const MAX_VISIBLE = 20;
   const visibleCategories = showAllCategories
@@ -27,6 +29,31 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
       setIsUpdating(false);
     }
   };
+
+  // Render form edit jika isEditing true
+  if (isEditing) {
+    return (
+      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden p-4">
+        <AddBrandForm
+          initialData={{
+            _id: brand._id,
+            name: brand.name,
+            slug: brand.slug,
+            website: brand.website,
+            categoryIds: brand.categories.map(c => c._id),
+            logoUrl: brand.logoUrl,
+          }}
+          isEditing
+          onSuccess={() => {
+            setIsEditing(false);
+            onClose();
+            hook.refresh();
+          }}
+          onCancel={() => setIsEditing(false)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
@@ -101,7 +128,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
           View Product
         </button>
         <button
-          onClick={() => console.warn("TODO RA-38: Edit Brand")}
+          onClick={() => setIsEditing(true)}
           className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
         >
           Edit Brand

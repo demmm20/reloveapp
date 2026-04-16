@@ -40,19 +40,23 @@ export default function AdminLayout({
       : "xl:ml-[90px]";
 
   return (
-    <div className="min-h-screen xl:flex">
+    <div className="min-h-screen w-full overflow-x-hidden xl:flex">
       {/* Sidebar and Backdrop */}
       <AppSidebar />
       <Backdrop />
       {/* Main Content Area */}
       <div
-        className={`flex-1 transition-all  duration-300 ease-in-out ${mainContentMargin}`}
+        className={`min-w-0 flex-1 overflow-x-hidden transition-all duration-300 ease-in-out ${mainContentMargin}`}
       >
         {/* Header */}
         <AppHeader />
         {/* Page Content */}
         <div className={getRouteSpecificStyles()}>
-          <PageBreadcrumb pageTitle={findTitleByPath(pathname, [...menu, ...others]) || "page"} />
+          <PageBreadcrumb
+            pageTitle={
+              findTitleByPath(pathname, [...menu, ...others]) || "page"
+            }
+          />
           {children}
         </div>
       </div>

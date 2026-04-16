@@ -1,4 +1,5 @@
 import type { Buyer } from "@/types/buyer";
+import type { Seller, SellerVerificationStatus } from "@/types/seller";
 
 export const getBuyerDisplayName = (buyer: Buyer): string => {
   const full = [buyer.firstName, buyer.lastName].filter(Boolean).join(" ");
@@ -28,5 +29,41 @@ export const formatRelativeTime = (iso: string | null | undefined): string => {
 
 export const formatRupiah = (value: number): string =>
   new Intl.NumberFormat("id-ID", {
-    style: "currency", currency: "IDR", maximumFractionDigits: 0,
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
   }).format(value);
+
+export const getSellerDisplayName = (seller: Seller): string => {
+  return seller.username ?? seller.email ?? seller._id;
+};
+
+export const getVerifStatusConfig = (
+  status: SellerVerificationStatus,
+): { label: string; className: string } => {
+  const map: Record<
+    SellerVerificationStatus,
+    { label: string; className: string }
+  > = {
+    active: {
+      label: "Active",
+      className:
+        "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400",
+    },
+    under_review: {
+      label: "Under Review",
+      className:
+        "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400",
+    },
+    suspended: {
+      label: "Suspended",
+      className:
+        "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
+    },
+  };
+  return map[status] ?? map.active;
+};
+export const formatCancelRate = (rate: number | null | undefined): string => {
+  if (rate == null) return "—";
+  return `${(rate * 100).toFixed(0)}%`;
+};

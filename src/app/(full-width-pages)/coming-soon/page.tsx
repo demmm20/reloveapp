@@ -27,6 +27,8 @@ export default function ComingSoon() {
               alt="Logo"
               width={154}
               height={32}
+                            style={{ height: "auto" }}
+
             />
             <Image
               className="hidden dark:block"
@@ -34,6 +36,8 @@ export default function ComingSoon() {
               alt="Logo"
               width={154}
               height={32}
+                            style={{ height: "auto" }}
+
             />
           </Link>
 

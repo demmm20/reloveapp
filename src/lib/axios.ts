@@ -1,7 +1,11 @@
+import { authService } from "@/service/authService";
+import { sessionManager } from "@/service/sessionManager";
+import { AsyncLock } from "@/utils/asyncLock";
+import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
 import { devConsole } from "@/utils/devConsole";
 import axios from "axios";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
+export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
 
 if (!BASE_URL) {
   throw new Error("Base Url Required!");
@@ -14,7 +18,6 @@ export const apiCall = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 10_000,
 });
 
 //interceptor request
@@ -28,16 +31,20 @@ apiCall.interceptors.request.use(
     });
 
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
+      buildDeviceHeaders(config);
 
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+      const accessToken = sessionManager.getAccessToken();
+      if (accessToken) {
+        config.headers["Authorization"] = `Bearer ${accessToken}`;
       }
     }
+
     return config;
   },
   (error) => Promise.reject(error),
 );
+
+const refreshLock = new AsyncLock(); //instance dari asynLock
 
 //interceptor response
 apiCall.interceptors.response.use(
@@ -54,38 +61,27 @@ apiCall.interceptors.response.use(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const originalRequest = error.config as any;
 
-    devConsole.error("[API ERROR]", {
+    devConsole.log("[API ERROR]", {
       url: error.config?.url,
       status: error.response?.status,
       data: error.response?.data,
     });
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      error.response?.data?.message === "jwt expired"
+    ) {
       originalRequest._retry = true;
 
       try {
-        const res = await axios.get(`${BASE_URL}/auth/refresh`, {
-          withCredentials: true,
+        await refreshLock.runExclusive(async () => {
+          const res = await authService.refreshToken();
+          sessionManager.setAccessToken(res.accessToken);
         });
-
-        const newAccessToken = res.data.accessToken;
-
-        if (typeof window !== "undefined") {
-          localStorage.setItem("token", newAccessToken);
-        }
-
-        originalRequest.headers = originalRequest.headers || {};
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
         return apiCall(originalRequest);
       } catch (refreshError) {
-        devConsole.error("Refresh token failed");
-
-        if (typeof window !== "undefined") {
-          localStorage.removeItem("token");
-          window.location.href = "/login";
-        }
-
+        devConsole.log("Refresh token failed", refreshError);
         throw refreshError;
       }
     }

@@ -1,16 +1,11 @@
 // src/components/user-management/SellerDetailPanel.tsx
+
 "use client";
 
-import { type ReactNode, useEffect } from "react";
-import {
-  formatDateId,
-  formatCancelRate,
-  getVerifStatusConfig,
-} from "@/utils/format";
+import { type ReactNode, useEffect, useRef } from "react";
+import { formatDateId, getVerifStatusConfig } from "@/utils/format";
 import type { Seller } from "@/types/seller";
-const getInitials = (seller: Seller): string => {
-  return (seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase(); 
-};
+
 // ─── InfoRow ──────────────────────────────────────────────────────────────────
 
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
@@ -24,30 +19,10 @@ const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
   </div>
 );
 
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
-
-const PanelSkeleton = () => (
-  <div className="animate-pulse px-6 pb-6 pt-8">
-    <div className="flex flex-col items-center gap-4">
-      <div className="h-20 w-20 rounded-full bg-gray-100 dark:bg-gray-800" />
-      <div className="h-5 w-32 rounded bg-gray-100 dark:bg-gray-800" />
-      <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
-    </div>
-    <div className="mt-6 space-y-3">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="flex justify-between">
-          <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
-          <div className="h-4 w-32 rounded bg-gray-100 dark:bg-gray-800" />
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 interface SellerDetailPanelProps {
-  seller: Seller; // data sudah ada dari list, tidak perlu fetch ulang
+  seller: Seller;
   onClose: () => void;
 }
 
@@ -57,15 +32,21 @@ export const SellerDetailPanel = ({
 }: SellerDetailPanelProps) => {
   const verifConfig = getVerifStatusConfig(seller.verificationStatus);
   const displayName = seller.username ?? seller.email ?? seller._id;
+  const onCloseRef = useRef(onClose);
 
-  // Escape key to close
+  // Update ref when onClose changes
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Escape key to close (stable reference)
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
@@ -73,7 +54,8 @@ export const SellerDetailPanel = ({
       <div className="relative flex flex-col items-center gap-2 px-6 pb-4 pt-8">
         <button
           onClick={onClose}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
+          aria-label="Tutup panel"
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:hover:bg-gray-800"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <path
@@ -85,7 +67,6 @@ export const SellerDetailPanel = ({
           </svg>
         </button>
 
-        {/* Initials avatar */}
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-2xl font-bold text-brand-600 dark:bg-brand-500/20 dark:text-brand-400">
           {(seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase()}
         </div>
@@ -131,7 +112,7 @@ export const SellerDetailPanel = ({
             if (process.env.NODE_ENV !== "production")
               console.log("[DEBUG] View Products:", seller._id);
           }}
-          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
         >
           View Products
         </button>
@@ -140,7 +121,7 @@ export const SellerDetailPanel = ({
             if (process.env.NODE_ENV !== "production")
               console.log("[DEBUG] View Orders:", seller._id);
           }}
-          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
         >
           View Orders
         </button>

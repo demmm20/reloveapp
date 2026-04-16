@@ -8,7 +8,8 @@ import {
   getVerifStatusConfig,
 } from "@/utils/format";
 
-const PAGE_SIZE = 10;
+import { SELLER_PAGE_SIZE } from "@/constants/seller";
+const PAGE_SIZE = SELLER_PAGE_SIZE;
 
 // ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (
@@ -162,7 +163,8 @@ export const SellerTable = ({
 
           <button
             onClick={handleExport}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+            disabled={isLoading || sellers.length === 0}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
           >
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
               <path

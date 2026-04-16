@@ -126,7 +126,10 @@ export const getSellerList = async (
   // 🚧 MOCK — SAMPAI SINI ↑
 
   try {
-    const res = await apiCall.get<SellerListResponse>("/admin/sellers", {
+    const res = await apiCall.get<{
+      message: string;
+      data: SellerListResponse;
+    }>("/admin/sellers", {
       params: {
         q: params.q || undefined,
         sort: params.sort,
@@ -134,7 +137,7 @@ export const getSellerList = async (
         limit: params.limit,
       },
     });
-    return res.data;
+    return res.data.data;
   } catch (e) {
     if (process.env.NODE_ENV !== "production")
       console.log("[DEBUG] getSellerList error:", e);
@@ -151,6 +154,8 @@ export const getSellerDetail = async (id: string): Promise<Seller> => {
   }
   // 🚧 MOCK — SAMPAI SINI ↑
 
-  const res = await apiCall.get<Seller>(`/admin/sellers/${id}`);
-  return res.data;
+  const res = await apiCall.get<{ message: string; data: Seller }>(
+    `/admin/sellers/${id}`,
+  );
+  return res.data.data;
 };

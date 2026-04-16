@@ -1,7 +1,7 @@
 // src/components/user-management/SellerDetailPanel.tsx
 "use client";
 
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import {
   formatDateId,
   formatCancelRate,
@@ -9,11 +9,6 @@ import {
 } from "@/utils/format";
 import type { Seller } from "@/types/seller";
 import Image from "next/image";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const getInitials = (seller: Seller): string =>
-  (seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase();
 
 // ─── InfoRow ──────────────────────────────────────────────────────────────────
 
@@ -62,13 +57,19 @@ export const SellerDetailPanel = ({
   const verifConfig = getVerifStatusConfig(seller.verificationStatus);
   const displayName = seller.username ?? seller.email ?? seller._id;
 
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
@@ -76,6 +77,7 @@ export const SellerDetailPanel = ({
       <div className="relative flex flex-col items-center gap-2 px-6 pb-4 pt-8">
         <button
           onClick={onClose}
+          aria-label="Tutup panel"
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -117,7 +119,7 @@ export const SellerDetailPanel = ({
       <div className="px-6 pb-2">
         <InfoRow label="Username" value={seller.username} />
         <InfoRow label="Email" value={seller.email} />
-        <InfoRow label="Phone Number" value={seller.phone} /> {/* NEW */}
+        <InfoRow label="Phone Number" value={seller.phone} />
         <InfoRow
           label="Join Date"
           value={formatDateId(seller.sellerRegisteredAt)}
@@ -135,7 +137,11 @@ export const SellerDetailPanel = ({
         <InfoRow label="Total Orders" value={seller.totalOrdersCompleted} />
         <InfoRow
           label="Cancel Rate"
-          value={formatCancelRate(seller.cancelRate)}
+          value={
+            seller.cancelRate !== null && seller.cancelRate !== undefined
+              ? `${seller.cancelRate}%`
+              : "—"
+          }
         />
       </div>
 

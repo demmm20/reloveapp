@@ -8,6 +8,7 @@ import {
   getVerifStatusConfig,
 } from "@/utils/format";
 import type { Seller } from "@/types/seller";
+import Image from "next/image";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -89,14 +90,16 @@ export const SellerDetailPanel = ({
 
         {/* Avatar */}
         {seller.avatarUrl ? (
-          <img
+          <Image
             src={seller.avatarUrl}
             alt={displayName}
+            width={80}
+            height={80}
             className="h-20 w-20 rounded-full object-cover"
           />
         ) : (
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-2xl font-bold text-brand-600 dark:bg-brand-500/20 dark:text-brand-400">
-            {getInitials(seller)}
+            {(seller.username?.[0] ?? seller.email?.[0] ?? "S").toUpperCase()}
           </div>
         )}
 
@@ -133,8 +136,7 @@ export const SellerDetailPanel = ({
         <InfoRow
           label="Cancel Rate"
           value={formatCancelRate(seller.cancelRate)}
-        />{" "}
-        {/* NEW */}
+        />
       </div>
 
       {/* CTA Buttons */}

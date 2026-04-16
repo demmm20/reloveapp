@@ -113,7 +113,7 @@ const AppSidebar: React.FC = () => {
   const adminRole = me?.adminRole as AdminRole | undefined;
 
   const filterByRole = (items: NavItem[]) => {
-    if (!adminRole) return items;
+    if (!adminRole) return []
     return items.filter((item) =>
       !item.roles || item.roles.includes(adminRole)
     );

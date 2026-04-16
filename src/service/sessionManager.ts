@@ -1,11 +1,7 @@
-type SessionManegerType = {
-  userId: string;
-  accessToken: string;
-  deviceId: string;
-};
 class SessionManager {
   private static instance: SessionManager;
   private accessToken: string | null = null;
+  private deviceId: string | null = null;
   private readonly DEVICE_ID_KEY = "x-device-id";
 
   private constructor() {}
@@ -32,6 +28,8 @@ class SessionManager {
   getDeviceId(): string | null {
     if (typeof window === "undefined") return null;
 
+    if (this.deviceId) return this.deviceId;
+
     let deviceId = localStorage.getItem(this.DEVICE_ID_KEY);
 
     if (!deviceId) {
@@ -39,7 +37,13 @@ class SessionManager {
       localStorage.setItem(this.DEVICE_ID_KEY, deviceId);
     }
 
-    return deviceId;
+    this.deviceId = deviceId;
+    return this.deviceId;
+  }
+
+  setDeviceId(deviceId: string) {
+    this.deviceId = deviceId;
+    localStorage.setItem(this.DEVICE_ID_KEY, deviceId);
   }
 }
 

@@ -38,6 +38,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     useEffect(() => {
         if (isSuccess && data) {
             sessionManager.setAccessToken(data.accessToken)
+            sessionManager.setDeviceId(data.deviceId)
         }
     }, [isSuccess, data])
 

@@ -1,7 +1,7 @@
 import { sessionManager } from "@/service/sessionManager";
 import { InternalAxiosRequestConfig } from "axios";
 
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "1.0.0";
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
 
 export const buildDeviceHeaders = (config: InternalAxiosRequestConfig) => {
   config.headers["x-device-id"] = sessionManager.getDeviceId();
@@ -10,4 +10,9 @@ export const buildDeviceHeaders = (config: InternalAxiosRequestConfig) => {
   config.headers["x-timezone"] =
     Intl.DateTimeFormat().resolvedOptions().timeZone;
   config.headers["x-locale"] = navigator.language;
+
+  const accessToken = sessionManager.getAccessToken();
+  if (accessToken) {
+    config.headers["Authorization"] = `Bearer ${accessToken}`;
+  }
 };

@@ -12,13 +12,17 @@ import {
 } from "../icons/index";
 import { ChartLine, MenuIcon, Package, RocketIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
 import SidebarWidget from "./SidebarWidget";
+import { useGetMe } from "@/features/auth/hooks/useGetMe";
+
+export type AdminRole = "owner" | "admin" | "it" | "marketing" | "cs";
 
 export type NavItem = {
   name: string;
   icon: React.ReactNode;
   path?: string;
   new?: boolean;
-  subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
+  roles?: AdminRole[];
+  subItems?: { name: string; path: string; pro?: boolean; new?: boolean; roles?: AdminRole[] }[];
 };
 
 type MenuType = "menu" | "others"
@@ -32,6 +36,7 @@ export const menu: NavItem[] = [
   {
     name: "Analytics",
     icon: <ChartLine />,
+    roles: ["owner", "admin", "it"],
     subItems: [
       { name: "Overview", path: "/analytics" },
       { name: "Buyer", path: "/analytics/buyer" },
@@ -43,6 +48,7 @@ export const menu: NavItem[] = [
   {
     name: "Users",
     icon: <UserIcon />,
+    roles: ["owner", "admin", "cs"],
     subItems: [
       { name: "Buyer", path: "/users/buyer" },
       { name: "Seller", path: "/users/seller" },
@@ -52,6 +58,7 @@ export const menu: NavItem[] = [
   {
     icon: <MenuIcon />,
     name: "Catalog",
+    roles: ["owner", "admin", "it"],
     subItems: [
       { name: "Products", path: "/catalog/products" },
       { name: "Categories", path: "/catalog/categories" },
@@ -61,6 +68,7 @@ export const menu: NavItem[] = [
   {
     icon: <Package />,
     name: "Orders",
+    roles: ["owner", "admin", "cs"],
     subItems: [
       { name: "Overview", path: "/orders" },
       { name: "List", path: "/orders/list" },
@@ -70,6 +78,7 @@ export const menu: NavItem[] = [
   {
     name: "Marketing",
     icon: <RocketIcon />,
+    roles: ["owner", "admin", "marketing"],
     subItems: [
       { name: "Vouchers", path: "/marketing/vouchers" },
     ],
@@ -77,6 +86,7 @@ export const menu: NavItem[] = [
   {
     name: "Safety",
     icon: <ShieldIcon />,
+    roles: ["owner", "admin", "cs"],
     subItems: [
       { name: "Product Moderation", path: "/safety/product-moderation" },
     ],
@@ -87,6 +97,7 @@ export const others: NavItem[] = [
   {
     icon: <SettingsIcon />,
     name: "Settings",
+    roles: ["owner", "it"],
     subItems: [
       { name: "Admin Roles", path: "/settings/admin-roles" },
     ],
@@ -97,13 +108,23 @@ export const others: NavItem[] = [
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+  const { data: me } = useGetMe();
+
+  const adminRole = me?.adminRole as AdminRole | undefined;
+
+  const filterByRole = (items: NavItem[]) => {
+    if (!adminRole) return items;
+    return items.filter((item) =>
+      !item.roles || item.roles.includes(adminRole)
+    );
+  };
 
   const renderMenuItems = (
     navItems: NavItem[],
     menuType: MenuType
   ) => (
     <ul className="flex flex-col gap-1">
-      {navItems.map((nav, index) => (
+      {filterByRole(navItems).map((nav, index) => (
         <li key={nav.name}>
           {nav.subItems ? (
             <button

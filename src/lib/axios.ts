@@ -1,9 +1,11 @@
+import { authService } from "@/service/authService";
+import { sessionManager } from "@/service/sessionManager";
+import { AsyncLock } from "@/utils/asyncLock";
 import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
 import { devConsole } from "@/utils/devConsole";
-import { getDeviceId } from "@/utils/deviceId";
 import axios from "axios";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
+export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
 
 if (!BASE_URL) {
   throw new Error("Base Url Required!");
@@ -30,12 +32,19 @@ apiCall.interceptors.request.use(
 
     if (typeof window !== "undefined") {
       buildDeviceHeaders(config);
+
+      const accessToken = sessionManager.getAccessToken();
+      if (accessToken) {
+        config.headers["Authorization"] = `Bearer ${accessToken}`;
+      }
     }
 
     return config;
   },
   (error) => Promise.reject(error),
 );
+
+const refreshLock = new AsyncLock(); //instance dari asynLock
 
 //interceptor response
 apiCall.interceptors.response.use(
@@ -66,13 +75,13 @@ apiCall.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        await axios.get(`${BASE_URL}/auth/refresh`, {
-          withCredentials: true,
+        await refreshLock.runExclusive(async () => {
+          const res = await authService.refreshToken();
+          sessionManager.setAccessToken(res.accessToken);
         });
-
         return apiCall(originalRequest);
       } catch (refreshError) {
-        devConsole.log("Refresh token failed");
+        devConsole.log("Refresh token failed", refreshError);
         throw refreshError;
       }
     }

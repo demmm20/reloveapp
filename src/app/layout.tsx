@@ -8,6 +8,7 @@ import { SidebarProvider } from "@/context/SidebarContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import QueryProvider from "@/providers/QueryProvider";
 import { ToastProvider } from "@/context/ToastContex";
+import AuthProvider from "@/providers/AuthProvider";
 
 export const metadata: Metadata = {
   title: {
@@ -33,13 +34,15 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <QueryProvider>
-          <ThemeProvider>
-            <SidebarProvider>
-              <ToastProvider>
-                {children}
-              </ToastProvider>
-            </SidebarProvider>
-          </ThemeProvider>
+          <AuthProvider>
+            <ThemeProvider>
+              <SidebarProvider>
+                <ToastProvider>
+                  {children}
+                </ToastProvider>
+              </SidebarProvider>
+            </ThemeProvider>
+          </AuthProvider>
         </QueryProvider>
       </body>
     </html>

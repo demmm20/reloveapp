@@ -6,6 +6,7 @@ import Button from "@/components/ui/button/Button";
 import { useFormLogin } from "@/features/auth/hooks/useFormLogin";
 import { useLogin } from "@/features/auth/hooks/useLogin";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
+import { Eye, EyeOffIcon } from "lucide-react";
 import Link from "next/link";
 
 
@@ -129,9 +130,9 @@ export default function SignInForm() {
                       className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
                     >
                       {showPassword ? (
-                        <EyeIcon />
+                        <Eye className="dark:text-white" />
                       ) : (
-                        <EyeCloseIcon />
+                        <EyeOffIcon className="dark:text-white" />
                       )}
                     </span>
                   </div>

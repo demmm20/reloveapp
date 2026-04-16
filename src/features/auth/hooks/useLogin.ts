@@ -1,6 +1,7 @@
 import { useToast } from "@/context/ToastContex";
 import { MutationOptionType } from "@/lib/reactQuery";
 import { authService, LoginWithPasswordPayload } from "@/service/authService";
+import { sessionManager } from "@/service/sessionManager";
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useRouter } from "next/navigation";
@@ -22,6 +23,7 @@ export const useLogin = (options: UseLoginOption = {}) => {
         title: data.message,
         variant: "success",
       });
+      sessionManager.setAccessToken(data.tokens.accessToken);
       router.replace("/");
     },
 
@@ -33,7 +35,6 @@ export const useLogin = (options: UseLoginOption = {}) => {
         });
       }
     },
-
     ...options,
   });
 };

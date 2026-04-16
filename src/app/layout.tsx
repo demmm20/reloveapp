@@ -34,15 +34,13 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${outfit.className} dark:bg-gray-900`}>
         <QueryProvider>
-          <AuthProvider>
-            <ThemeProvider>
-              <SidebarProvider>
-                <ToastProvider>
-                  {children}
-                </ToastProvider>
-              </SidebarProvider>
-            </ThemeProvider>
-          </AuthProvider>
+          <ThemeProvider>
+            <SidebarProvider>
+              <ToastProvider>
+                {children}
+              </ToastProvider>
+            </SidebarProvider>
+          </ThemeProvider>
         </QueryProvider>
       </body>
     </html>

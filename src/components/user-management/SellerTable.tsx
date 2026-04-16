@@ -9,12 +9,11 @@ import {
 } from "@/utils/format";
 
 import { SELLER_PAGE_SIZE } from "@/constants/seller";
-const PAGE_SIZE = SELLER_PAGE_SIZE;
 
 // ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (
   <tbody>
-    {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+    {Array.from({ length: SELLER_PAGE_SIZE }).map((_, i) => (
       <tr key={i} className="animate-pulse">
         {Array.from({ length: 7 }).map((__, j) => (
           <td key={j} className="px-3 py-4 sm:px-5">
@@ -34,9 +33,9 @@ interface PaginationProps {
 }
 
 const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
-  const totalPages = Math.ceil(total / PAGE_SIZE);
-  const startItem = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const endItem = Math.min(page * PAGE_SIZE, total);
+  const totalPages = Math.ceil(total / SELLER_PAGE_SIZE);
+  const startItem = total === 0 ? 0 : (page - 1) * SELLER_PAGE_SIZE + 1;
+  const endItem = Math.min(page * SELLER_PAGE_SIZE, total);
 
   const pageNumbers = Array.from(
     { length: Math.min(5, totalPages) },
@@ -264,10 +263,10 @@ export const SellerTable = ({
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             seller.verificationStatus === "active"
-                              ? "bg-green-500"
+                              ? "bg-success-500 dark:bg-success-400"
                               : seller.verificationStatus === "under_review"
-                                ? "bg-yellow-500"
-                                : "bg-red-500"
+                                ? "bg-warning-500 dark:bg-warning-400"
+                                : "bg-error-500 dark:bg-error-400"
                           }`}
                         ></span>
                         {statusConfig.label}

@@ -9,6 +9,7 @@ import {
 } from "@/utils/format";
 import type { Seller } from "@/types/seller";
 import Image from "next/image";
+import { devConsole } from "@/utils/devConsole";
 
 // ─── InfoRow ──────────────────────────────────────────────────────────────────
 
@@ -34,7 +35,7 @@ const PanelSkeleton = () => (
     </div>
     <div className="mt-6 space-y-3">
       {Array.from({ length: 7 }).map((_, i) => (
-        <div key={i} className="flex justify-between">
+        <div key={`skeleton-row-${i}`} className="flex justify-between">
           <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
           <div className="h-4 w-32 rounded bg-gray-100 dark:bg-gray-800" />
         </div>
@@ -135,32 +136,21 @@ export const SellerDetailPanel = ({
           }
         />
         <InfoRow label="Total Orders" value={seller.totalOrdersCompleted} />
-        <InfoRow
-          label="Cancel Rate"
-          value={
-            seller.cancelRate !== null && seller.cancelRate !== undefined
-              ? `${seller.cancelRate}%`
-              : "—"
-          }
-        />
+        <InfoRow label="Cancel Rate" value={formatCancelRate(seller.cancelRate)} />
       </div>
 
       {/* CTA Buttons */}
       <div className="flex gap-3 px-6 py-5">
+        {/* TODO RA-22: navigate to seller products page */}
         <button
-          onClick={() => {
-            if (process.env.NODE_ENV !== "production")
-              console.log("[DEBUG] View Products:", seller._id);
-          }}
+          onClick={() => devConsole.log("[DEBUG] View Products:", seller._id)}
           className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
         >
           View Products
         </button>
+        {/* TODO RA-22: navigate to seller orders page */}
         <button
-          onClick={() => {
-            if (process.env.NODE_ENV !== "production")
-              console.log("[DEBUG] View Orders:", seller._id);
-          }}
+          onClick={() => devConsole.log("[DEBUG] View Orders:", seller._id)}
           className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
         >
           View Orders

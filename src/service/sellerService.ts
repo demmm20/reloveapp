@@ -1,6 +1,7 @@
 // src/service/sellerService.ts
 
 import { apiCall } from "@/lib/axios";
+import { devConsole } from "@/utils/devConsole";
 import type {
   Seller,
   SellerListResponse,
@@ -139,8 +140,7 @@ export const getSellerList = async (
     });
     return res.data.data;
   } catch (e) {
-    if (process.env.NODE_ENV !== "production")
-      console.log("[DEBUG] getSellerList error:", e);
+    devConsole.error("[getSellerList error]", e);
     throw e;
   }
 };

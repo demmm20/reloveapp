@@ -42,7 +42,7 @@ export default function BuyerPageClient() {
     };
   }, [search]);
 
-  const { data, isLoading, isError, isFetching } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["buyer-list", debouncedSearch, page, PAGE_SIZE],
     queryFn: () =>
       getBuyerList({
@@ -74,7 +74,6 @@ export default function BuyerPageClient() {
             onSearchChange={handleSearchChange}
             isLoading={isLoading}
             isError={isError}
-            isFetching={isFetching}
             onSelectBuyer={setSelectedBuyerId}
           />
         </div>

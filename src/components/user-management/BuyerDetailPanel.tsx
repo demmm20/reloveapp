@@ -252,14 +252,13 @@ export const BuyerDetailPanel = ({
     staleTime: 60_000,
   });
 
-  const isOpen = !!buyerId;
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    if (isOpen) document.addEventListener("keydown", handleEsc);
+    document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
-  }, [isOpen, onClose]);
+  }, [onClose]);
 
   const displayName = data
     ? [data.firstName, data.lastName].filter(Boolean).join(" ") || data.username

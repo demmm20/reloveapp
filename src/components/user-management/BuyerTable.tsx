@@ -112,7 +112,6 @@ type BuyerTableProps = {
   onSearchChange: (val: string) => void;
   isLoading: boolean;
   isError: boolean;
-  isFetching: boolean;
   onSelectBuyer: (id: string) => void;
 };
 
@@ -125,7 +124,6 @@ export const BuyerTable = ({
   onSearchChange,
   isLoading,
   isError,
-  isFetching,
   onSelectBuyer,
 }: BuyerTableProps) => {
   const handleExport = () => {

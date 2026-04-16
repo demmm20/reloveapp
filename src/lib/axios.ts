@@ -1,4 +1,3 @@
-import { devConsole } from "@/utils/devConsole";
 import axios from "axios";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
@@ -6,6 +5,15 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
 if (!BASE_URL) {
   throw new Error("Base Url Required!");
 }
+
+// Helper untuk log hanya di development
+const isDev = process.env.NODE_ENV === "development";
+const log = (...args: any[]) => {
+  if (isDev) console.log(...args);
+};
+const logError = (...args: any[]) => {
+  if (isDev) console.error(...args);
+};
 
 //create instance
 export const apiCall = axios.create({
@@ -20,7 +28,7 @@ export const apiCall = axios.create({
 //interceptor request
 apiCall.interceptors.request.use(
   (config) => {
-    devConsole.log("[API REQUEST]", {
+    log("[API REQUEST]", {
       method: config.method?.toUpperCase(),
       url: `${config.baseURL}${config.url}`,
       params: config.params,
@@ -42,7 +50,7 @@ apiCall.interceptors.request.use(
 //interceptor response
 apiCall.interceptors.response.use(
   (response) => {
-    devConsole.log("[API RESPONSE]", {
+    log("[API RESPONSE]", {
       url: response.config.url,
       status: response.status,
       data: response.data,
@@ -51,10 +59,9 @@ apiCall.interceptors.response.use(
     return response;
   },
   async (error) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const originalRequest = error.config as any;
 
-    devConsole.error("[API ERROR]", {
+    logError("[API ERROR]", {
       url: error.config?.url,
       status: error.response?.status,
       data: error.response?.data,
@@ -79,7 +86,7 @@ apiCall.interceptors.response.use(
 
         return apiCall(originalRequest);
       } catch (refreshError) {
-        devConsole.error("Refresh token failed");
+        logError("Refresh token failed");
 
         if (typeof window !== "undefined") {
           localStorage.removeItem("token");

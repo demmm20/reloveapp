@@ -10,7 +10,12 @@ export interface Brand {
   heroUrl:              string;
   website:              string;
   isActive:             boolean;
-  supportedCategoryIds: string[];
+  totalProducts:        number;  
+  categories:           Array<{  
+    _id:   string;  
+    name:  string;
+    slug:  string;
+  }>;
   excludedCategoryIds?: string[];
   deletedAt?:           string | null;
   createdAt:            string;
@@ -47,9 +52,9 @@ export interface UseBrandsReturn {
 // ── Add Brand Form ────────────────────────────────────────────────────────────
 
 export interface AddBrandFormData {
-  name:       string;
-  slug:       string;
-  website:    string;
+  name:        string;
+  slug:        string;
+  website:     string;
   categoryIds: string[];
-  logoFile:   File | null;
+  logoFile:    File | null;
 }

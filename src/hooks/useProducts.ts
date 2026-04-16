@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { apiCall } from "@/lib/axios";
 
 // TODO RA-33 & RA-34: set USE_MOCK = false setelah BE ready
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // ============================================================
 // TYPES
@@ -141,7 +141,7 @@ async function fetchProducts(filters: ProductFilters): Promise<{ data: AdminProd
   if (from)                     params.dateFrom = from;
   if (to)                       params.dateTo   = to;
 
-  const res = await apiCall.get("/admin/catalog/products", { params });
+  const res = await apiCall.get("/admin/catalogue/products", { params })
   return { data: res.data.data, total: res.data.total };
 }
 
@@ -154,7 +154,7 @@ async function patchVisibility(id: string, status: ProductStatus): Promise<void>
   }
 
   // ── REAL API (RA-34) ────────────────────────────────────
-  await apiCall.patch(`/admin/catalog/products/${id}/visibility`, { status });
+  await apiCall.patch(`/admin/catalogue/products/${id}/visibility`, { status });
 }
 
 // ============================================================
@@ -193,7 +193,10 @@ export function useProducts(): UseProductsReturn {
     setError(null);
     fetchProducts({ ...filters, search: debouncedSearch })
       .then(({ data, total }) => { if (!cancelled) { setProducts(data); setTotal(total); } })
-      .catch((err: unknown)   => { if (!cancelled) setError(err instanceof Error ? err.message : "Gagal memuat produk"); })
+      .catch((err: unknown) => {
+        console.error("[useProducts] Fetch failed:", err);
+        if (!cancelled) setError(err instanceof Error ? err.message : "Gagal memuat produk");
+      })
       .finally(()             => { if (!cancelled) setIsLoading(false); });
     return () => { cancelled = true; };
   }, [debouncedSearch, filters.status, filters.datePreset, filters.dateFrom, filters.dateTo, filters.page, refreshKey]);

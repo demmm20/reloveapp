@@ -3,21 +3,6 @@ import { useState } from "react";
 import Image from "next/image";
 import { Brand, UseBrandsReturn } from "@/types/Brand";
 
-const CATEGORY_MAP: Record<string, string> = {
-  "68c2470a64d533cd1e295553": "Fashion Pria",
-  "68c2434b64d533cd1e2954c4": "Fashion Wanita",
-  "68c1002335d2d30a787fc683": "Atasan",
-  "68c23ce7ef3367561b94631f": "Bawahan",
-  "68c2403f64d533cd1e295373": "Sepatu",
-  "68c2434d64d533cd1e2954c8": "Aksesoris",
-  "68c2417d64d533cd1e2953d1": "Tas",
-  "6916953b57d73e1a7833e7f5": "Dress",
-};
-
-function resolveCategoryName(id: string): string {
-  return CATEGORY_MAP[id] ?? `cat-${id.slice(-6)}`;
-}
-
 interface BrandDetailPanelProps {
   brand:   Brand;
   hook:    UseBrandsReturn;
@@ -28,9 +13,10 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
   const [isUpdating, setIsUpdating] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
 
+  const MAX_VISIBLE = 20;
   const visibleCategories = showAllCategories
-    ? brand.supportedCategoryIds
-    : brand.supportedCategoryIds.slice(0, 2);
+    ? brand.categories.slice(0, MAX_VISIBLE)
+    : brand.categories.slice(0, 2);
 
   const handleToggle = async () => {
     setIsUpdating(true);
@@ -79,19 +65,16 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
         <div className="flex items-start justify-between gap-2">
           <span className="text-xs text-gray-400 dark:text-gray-500 w-16 flex-shrink-0">Category</span>
           <div className="flex flex-col items-end gap-1">
-            {visibleCategories.map((id) => (
-              <span key={id} className="text-xs text-gray-800 dark:text-white/80">
-                {resolveCategoryName(id)}
+            {visibleCategories.map((cat) => (
+              <span key={cat._id} className="text-xs text-gray-800 dark:text-white/80">
+                {cat.name}
               </span>
             ))}
-            {brand.supportedCategoryIds.length > 2 && (
-              <button
-                onClick={() => setShowAllCategories((v) => !v)}
-                className="text-xs text-brand-500 hover:underline"
-              >
+            {brand.categories.length > 2 && (
+              <button onClick={() => setShowAllCategories((v) => !v)} className="text-xs text-brand-500 hover:underline">
                 {showAllCategories
                   ? "Sembunyikan"
-                  : `See More (${brand.supportedCategoryIds.length - 2} lainnya)`}
+                  : `See More (${brand.categories.length - 2} lainnya)`}
               </button>
             )}
           </div>

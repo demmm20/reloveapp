@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   webpack(config) {
     config.module.rules.push({
       test: /\.svg$/,
@@ -10,39 +9,19 @@ const nextConfig: NextConfig = {
     return config;
   },
   images: {
-    localPatterns: [
-      {
-        pathname: "/**",
-      },
-    ],
+    localPatterns: [{ pathname: "/**" }],
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.pexels.com",
-        pathname: "/**",
-      },
-      { 
-        protocol: "https", 
-        hostname: "preview.thenewsmarket.com" 
-      },
-      { 
-        protocol: "https", 
-        hostname: "upload.wikimedia.org" 
-      },
-      { 
-        protocol: "https", 
-        hostname: "i.redd.it" 
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "/**",
-      },
+      { protocol: "https", hostname: "images.pexels.com", pathname: "/**" },
+      { protocol: "https", hostname: "preview.thenewsmarket.com", pathname: "/**" },
+      { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/**" },
+      { protocol: "https", hostname: "i.redd.it", pathname: "/**" },
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/**" },
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
+      { protocol: "https", hostname: "static.nike.com", pathname: "/**" },
+      { protocol: "https", hostname: "media.relove.co.id", pathname: "/**" },
+      { protocol: "https", hostname: "picsum.photos", pathname: "/**" },
+      { protocol: "https", hostname: "static.zara.net", pathname: "/**" },
+      { protocol: "https", hostname: "image.femaledaily.com", pathname: "/**" },
     ],
   },
   turbopack: {

@@ -2,6 +2,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
 import { AddBrandFormData } from "@/types/Brand"; 
+import { apiCall } from "@/lib/axios";
 import {
   useFloating,
   useClick,
@@ -365,25 +366,32 @@ export default function AddBrandForm({ onSuccess, onCancel }: AddBrandFormProps)
     setSubmitError(null);
 
     try {
-      // TODO RA-40: ganti dengan real API call ke POST /brands/admin (multipart/form-data)
-      // Contoh:
-      // const formData = new FormData();
-      // formData.append("name", form.name);
-      // formData.append("slug", form.slug);
-      // formData.append("website", form.website);
-      // form.categoryIds.forEach((id) => formData.append("supportedCategoryIds[]", id));
-      // if (form.logoFile) formData.append("logo", form.logoFile);
-      // await apiCall.post("/brands/admin", formData);
+      const formData = new FormData();
+      formData.append("name", form.name);
+      formData.append("slug", form.slug);
+      if (form.website) formData.append("website", form.website);
+      
+      // Append category IDs
+      form.categoryIds.forEach((id) => {
+        formData.append("supportedCategoryIds[]", id);
+      });
+      
+      // Append logo file if exists
+      if (form.logoFile) {
+        formData.append("logo", form.logoFile);
+      }
 
-      await new Promise((r) => setTimeout(r, 800)); // mock delay
+      await apiCall.post("/brands/admin", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
       // Reset form
       setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
       setSlugManual(false);
       onSuccess?.();
-    } catch (err) {
+    } catch (err: any) {
       setSubmitError(
-        err instanceof Error ? err.message : "Gagal membuat brand. Coba lagi."
+        err?.response?.data?.message || err.message || "Gagal membuat brand. Coba lagi."
       );
     } finally {
       setSubmitting(false);

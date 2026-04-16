@@ -5,24 +5,14 @@ import Image from "next/image";
 import { Brand, UseBrandsReturn } from "@/types/Brand";
 import { formatDate } from "@/utils";
 
-/**
- * Resolve category ID menjadi nama yang bisa dibaca.
- * Gap: BE hanya return IDs, bukan populated objects.
- * TODO RA-39: setelah BE /categories/admin siap, fetch & build ID→name map.
- * Sementara ini, tampilkan ID terakhir 8 karakter sebagai label.
- */
-function resolveCategoryName(id: string): string {
-  return `cat-${id.slice(-6)}`;
-}
-
 // ── Category Badge with +N More Tooltip ──────────────────────────────────────
 
 interface CategoryBadgesProps {
-  ids:         string[];
+  categories:  Array<{ _id: string; name: string; slug: string }>;
   maxVisible?: number;
 }
 
-function CategoryBadges({ ids, maxVisible = 1 }: CategoryBadgesProps) {
+function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {  // ✅ categories
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
@@ -37,19 +27,18 @@ function CategoryBadges({ ids, maxVisible = 1 }: CategoryBadgesProps) {
     return () => document.removeEventListener("mousedown", handler);
   }, [tooltipOpen]);
 
-  if (!ids || ids.length === 0) return <span className="text-xs text-gray-400">—</span>;
+  if (!categories || categories.length === 0) return <span className="text-xs text-gray-400">—</span>;  // ✅ categories
 
-  const visible = ids.slice(0, maxVisible);
-  const rest    = ids.slice(maxVisible);
-
+  const visible = categories.slice(0, maxVisible);
+  const rest    = categories.slice(maxVisible);     
   return (
     <div className="flex flex-wrap items-center gap-1">
-      {visible.map((id) => (
+      {visible.map((cat) => (  
         <span
-          key={id}
+          key={cat._id} 
           className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
         >
-          {resolveCategoryName(id)}
+          {cat.name} 
         </span>
       ))}
 
@@ -67,17 +56,22 @@ function CategoryBadges({ ids, maxVisible = 1 }: CategoryBadgesProps) {
           {tooltipOpen && (
             <div className="absolute bottom-full left-0 z-50 mb-2 w-max max-w-[220px] rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-900">
               <p className="mb-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                Semua Kategori ({ids.length})
+                Semua Kategori ({categories.length})
               </p>
               <div className="flex flex-wrap gap-1">
-                {ids.map((id) => (
+                {categories.slice(0, 20).map((cat) => (
                   <span
-                    key={id}
+                    key={cat._id}
                     className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
                   >
-                    {resolveCategoryName(id)}
+                    {cat.name}
                   </span>
                 ))}
+                {categories.length > 20 && (
+                  <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                    +{categories.length - 20} lainnya
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -300,14 +294,13 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
                         </span>
                     </td>
 
-                    {/* Total Products — placeholder karena belum ada di BE */}
-                    <td className="px-4 py-4 text-sm text-gray-400 dark:text-gray-500">
-                        —
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
+                      {brand.totalProducts ?? 0}
                     </td>
 
                     {/* Category */}
                     <td className="px-4 py-4">
-                        <CategoryBadges ids={brand.supportedCategoryIds} maxVisible={1} />
+                      <CategoryBadges categories={brand.categories} maxVisible={1} />
                     </td>
 
                     {/* Verification */}

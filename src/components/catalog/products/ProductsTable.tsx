@@ -248,9 +248,9 @@ export default function ProductsTable({
               <th className="w-12 px-6 py-4">
                 <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
               </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[200px]">
-                Product Name
-              </th>
+                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[200px] max-w-[250px]">
+                  Product Name
+                </th>
               {/*
                 FIX: Seller & Category columns hidden when panel is open to reclaim space.
                      These fields are already visible in the detail panel, so no info loss.
@@ -313,7 +313,7 @@ export default function ProductsTable({
                   </td>
 
                   {/* Product Name + Brand + Thumbnail */}
-                  <td className="px-4 py-4">
+                  <td className="px-4 py-4 max-w-[480px] w-[480px]">
                     <div className="flex items-center gap-4">
                       <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800">
                         <Image
@@ -324,11 +324,11 @@ export default function ProductsTable({
                           className="object-contain p-1"
                         />
                       </div>
-                      <div className="flex min-w-0 flex-col justify-center">
-                        <span className="truncate text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
+                      <div className="flex min-w-0 flex-1 flex-col justify-center">
+                        <span className="line-clamp-2 break-words text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
                           {product.name}
                         </span>
-                        <span className="mt-0.5 truncate text-sm text-gray-500">
+                        <span className="mt-0.5 line-clamp-1 break-words text-sm text-gray-500">
                           {product.brand}
                         </span>
                       </div>

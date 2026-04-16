@@ -8,7 +8,8 @@ import {
   getVerifStatusConfig,
 } from "@/utils/format";
 
-const PAGE_SIZE = 10;
+import { SELLER_PAGE_SIZE } from "@/constants/seller";
+const PAGE_SIZE = SELLER_PAGE_SIZE;
 
 // ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (

@@ -10,8 +10,7 @@ import { SellerTable } from "@/components/user-management/SellerTable";
 import { SellerDetailPanel } from "@/components/user-management/SellerDetailPanel";
 import { getSellerList } from "@/service/sellerService";
 import type { Seller } from "@/types/seller";
-
-const PAGE_SIZE = 10;
+import { SELLER_PAGE_SIZE } from "@/constants/seller";
 
 export default function SellerContent() {
   const [search, setSearch] = useState("");
@@ -43,12 +42,12 @@ export default function SellerContent() {
   }, [search]);
 
   const { data, isLoading, isError, isFetching } = useQuery({
-    queryKey: ["seller-list", debouncedSearch, page, PAGE_SIZE],
+    queryKey: ["seller-list", debouncedSearch, page, SELLER_PAGE_SIZE],
     queryFn: () =>
       getSellerList({
         q: debouncedSearch || undefined,
         page,
-        limit: PAGE_SIZE,
+        limit: SELLER_PAGE_SIZE,
       }),
     staleTime: 30_000,
   });

@@ -3,6 +3,7 @@ import { EcommerceMetrics } from "@/components/ecommerce/EcommerceMetrics";
 import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
 import StatisticsChart from "@/components/ecommerce/StatisticsChart";
 
+
 export const metadata: Metadata = {
   title:
     "Relove Admin | Dashboard",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function Ecommerce() {
+
   return (
     <div className="grid grid-cols-1 gap-4 md:gap-6 h-full">
       <div className="col-span-12">

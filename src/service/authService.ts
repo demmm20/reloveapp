@@ -1,6 +1,12 @@
-import { apiCall } from "@/lib/axios";
+import { apiCall, BASE_URL } from "@/lib/axios";
+import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
+import { PromiseDedup } from "@/utils/asyncLock";
+import { AdminRole, isValidRole } from "@/config/roles";
+import axios, { AxiosHeaders } from "axios";
 
-type LoginWithPasswordPayload = {
+const refreshDedup = new PromiseDedup();
+
+export type LoginWithPasswordPayload = {
   /**
    * email or phone number
    */
@@ -8,23 +14,84 @@ type LoginWithPasswordPayload = {
   password: string;
 };
 
-type LoginWithPasswordResponse = {
+export type LoginWithPasswordResponse = {
   message: string;
   userId: string;
   tokens: {
     accessToken: string;
     expiresIn: number;
-    refreshToken: string;
     deviceId: string;
   };
 };
 
+export type ForgetPasswordPayload = {
+  email: string;
+};
+
+export type ForgetPasswordResponse = {
+  // TODO RA-XX: define response shape once endpoint is finalised
+};
+
+export type RefreshTokenResponse = {
+  accessToken: string;
+  expiresIn: number;
+  // deviceId is returned by the BE but intentionally ignored — device ID is
+  // client-generated and must never be overwritten from a server response.
+};
+
+/** Raw shape returned by GET /admin/auth/me — adminRole is an unvalidated string. */
+export type GetMeResponse = {
+  userId: string;
+  email: string;
+  roles: string[];
+  adminRole: string;
+  status: string;
+  lastLoginAt: string;
+};
+
+/** Validated profile — adminRole has been checked against ADMIN_ROLES. */
+export type MeProfile = Omit<GetMeResponse, "adminRole"> & {
+  adminRole: AdminRole;
+};
+
+export function parseMeProfile(raw: GetMeResponse): MeProfile | null {
+  if (!isValidRole(raw.adminRole)) return null;
+  return { ...raw, adminRole: raw.adminRole };
+}
+
 export const authService = {
   loginWithPassword: async (payload: LoginWithPasswordPayload) => {
     const res = await apiCall.post<LoginWithPasswordResponse>(
-      "/auth/login/password",
+      "/admin/auth/login",
       payload,
     );
+    return res.data;
+  },
+
+  refreshToken: () => {
+    return refreshDedup.run("refreshToken", async () => {
+      const headers = new AxiosHeaders();
+      buildDeviceHeaders({ headers }, false);
+
+      const res = await axios.post<RefreshTokenResponse>(
+        `${BASE_URL}/admin/auth/refresh`,
+        {},
+        { withCredentials: true, headers },
+      );
+      return res.data;
+    });
+  },
+
+  forgetPassword: async (payload: ForgetPasswordPayload) => {
+    const res = await apiCall.post<ForgetPasswordResponse>(
+      "/admin/auth/forgot-password",
+      payload,
+    );
+    return res.data;
+  },
+
+  getMe: async () => {
+    const res = await apiCall.get<GetMeResponse>("/admin/auth/me");
     return res.data;
   },
 };

@@ -29,7 +29,7 @@ export default function ProductsPageClient() {
      *
      * overflow-hidden clips everything inside the card boundary (no bleed).
      */
-    <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] h-full">
 
       {/* Table — hidden on mobile when panel is open */}
       <div className={`min-w-0 flex-1 ${panelOpen ? "hidden md:block" : "block"}`}>

@@ -64,10 +64,10 @@ function DateRangePicker({ value, dateFrom, dateTo, onChange }: DateRangePickerP
   const presets: DateRangePreset[] = ["7d", "30d", "90d", "custom"];
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative w-full sm:w-auto">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+        className="inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 sm:w-auto sm:justify-start"
       >
         {PRESET_LABELS[value]}
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`transition-transform ${open ? "rotate-180" : ""}`}>
@@ -76,7 +76,7 @@ function DateRangePicker({ value, dateFrom, dateTo, onChange }: DateRangePickerP
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+        <div className="absolute left-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900 sm:left-auto sm:right-0">
           <div className="p-1.5">
             {presets.map((preset) => (
               <button
@@ -162,9 +162,6 @@ export default function ProductsTable({
   const startItem = total === 0 ? 0 : (filters.page - 1) * filters.limit + 1;
   const endItem = Math.min(filters.page * filters.limit, total);
 
-  // FIX: When panel is open, hide lower-priority columns to prevent layout overflow.
-  // Columns hidden when panel active: Seller, Category, Stock (these are visible in the panel itself).
-  // Essential columns always shown: Product Name, Status, Price.
   const panelOpen = selectedProduct !== null;
 
   return (
@@ -178,9 +175,9 @@ export default function ProductsTable({
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {/* Search */}
-          <div className="relative min-w-[200px]">
+          <div className="relative w-full sm:min-w-[200px] sm:w-auto">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
                 <path fillRule="evenodd" clipRule="evenodd" d="M3.042 9.374C3.042 5.877 5.877 3.042 9.375 3.042c3.498 0 6.333 2.835 6.333 6.332 0 3.497-2.835 6.332-6.333 6.332-3.498 0-6.333-2.835-6.333-6.332zm6.333-7.832C5.049 1.542 1.542 5.048 1.542 9.374c0 4.325 3.507 7.832 7.833 7.832 1.892 0 3.628-.671 4.982-1.788l2.82 2.82a.75.75 0 001.06-1.06l-2.817-2.818A7.795 7.795 0 0017.208 9.374c0-4.326-3.507-7.832-7.833-7.832z" fill="currentColor" />
@@ -195,12 +192,11 @@ export default function ProductsTable({
             />
           </div>
 
-          {/* Status */}
-          <div className="relative hidden sm:block">
+          <div className="relative w-full sm:w-auto">
             <select
               value={filters.status}
               onChange={(e) => setStatus(e.target.value as ProductStatus | "all")}
-              className="h-10 appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-sm font-medium text-gray-700 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+              className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-sm font-medium text-gray-700 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -225,7 +221,7 @@ export default function ProductsTable({
           <button
             disabled
             title="Export (coming soon)"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 cursor-not-allowed dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 cursor-not-allowed dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600 sm:w-auto"
           >
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
               <path d="M10 3v10m0 0l-3-3m3 3l3-3M4 17h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -237,24 +233,16 @@ export default function ProductsTable({
 
       {/* ── Table ── */}
       <div className="overflow-x-auto">
-        {/*
-          FIX: Added min-w-[560px] so columns don't squeeze to unreadable widths on small screens.
-               The overflow-x-auto wrapper above handles horizontal scroll gracefully.
-        */}
         <table className="w-full min-w-[560px] text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-transparent">
-              {/* FIX: readOnly on header checkbox — no select-all state yet, suppresses React warning */}
-              <th className="w-12 px-6 py-4">
+              <th className="w-12 px-3 py-4 sm:px-6">
                 <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
               </th>
-                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[200px] max-w-[250px]">
-                  Product Name
-                </th>
-              {/*
-                FIX: Seller & Category columns hidden when panel is open to reclaim space.
-                     These fields are already visible in the detail panel, so no info loss.
-              */}
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[180px] max-w-[280px] w-full">
+                Product Name
+              </th>
+
               {!panelOpen && (
                 <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[120px]">
                   Seller
@@ -307,13 +295,11 @@ export default function ProductsTable({
                     isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
                   }`}
                 >
-                  {/* Checkbox */}
-                  <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                  <td className="px-3 py-4 sm:px-6" onClick={(e) => e.stopPropagation()}>
                     <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
                   </td>
 
-                  {/* Product Name + Brand + Thumbnail */}
-                  <td className="px-4 py-4 max-w-[480px] w-[480px]">
+                  <td className="px-4 py-4 min-w-[180px] max-w-[280px]">
                     <div className="flex items-center gap-4">
                       <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800">
                         <Image
@@ -385,7 +371,7 @@ export default function ProductsTable({
           <button
             onClick={() => setPage(filters.page - 1)}
             disabled={filters.page === 1}
-            className="flex h-8 w-8 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
           >
             <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
@@ -406,12 +392,12 @@ export default function ProductsTable({
             }
             return pages.map((p, i) =>
               p === "…" ? (
-                <span key={`e-${i}`} className="flex h-8 w-8 items-center justify-center text-sm text-gray-400">…</span>
+                <span key={`e-${i}`} className="flex min-h-[44px] min-w-[44px] items-center justify-center text-sm text-gray-400 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0">…</span>
               ) : (
                 <button
                   key={p}
                   onClick={() => setPage(p as number)}
-                  className={`flex h-8 w-8 items-center justify-center rounded text-sm font-medium transition-colors ${
+                  className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-sm font-medium transition-colors sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 ${
                     filters.page === p
                       ? "bg-brand-500 text-white"
                       : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
@@ -426,7 +412,7 @@ export default function ProductsTable({
           <button
             onClick={() => setPage(filters.page + 1)}
             disabled={filters.page === totalPages || totalPages === 0}
-            className="flex h-8 w-8 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
           >
             <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" clipRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />

@@ -27,6 +27,7 @@ export default function ProductDetailPanel({
   onUpdateVisibility,
 }: ProductDetailPanelProps) {
   const [isUpdating, setIsUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!product) return null;
 
@@ -34,36 +35,30 @@ export default function ProductDetailPanel({
 
   const handleToggleVisibility = async () => {
     setIsUpdating(true);
+    setError(null); // reset error sebelumnya
     try {
       await onUpdateVisibility(product._id, isActive ? "archived" : "active");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Gagal mengubah status produk";
+      setError(errorMessage);
+      // Optional: log error ke console untuk debugging
+      console.error("[ProductDetailPanel] Update visibility failed:", err);
     } finally {
       setIsUpdating(false);
     }
   };
 
   return (
-    /**
-     * FIX 1: Added overflow-hidden so image/content cannot bleed outside panel boundary
-     * FIX 2: Panel stays w-80 (320px) on md+. On mobile it takes full width
-     *        (handled by parent ProductsPageClient hiding table on mobile)
-     */
-    <div className="flex w-80 flex-shrink-0 flex-col border-l border-gray-200 bg-white overflow-hidden dark:border-gray-800 dark:bg-gray-900">
-
+    <div className="flex w-80 flex-shrink-0 flex-col border-l border-gray-200 bg-white overflow-hidden dark:border-gray-800 dark:bg-gray-900 h-full">
       {/* ── Thumbnail + close ── */}
       <div className="relative">
-        {/*
-          FIX 3: h-50 → h-48 (h-50 is not a valid Tailwind class, causes 0-height container
-                  which means the image has no space to render)
-          FIX 4: sizes="1440px" → sizes="320px" (panel is 320px wide;
-                  sending 1440px tells Next.js to download full-res image unnecessarily)
-        */}
-        <div className="relative h-48 w-full overflow-hidden bg-gray-100 dark:bg-gray-800">
+        <div className="relative h-48 w-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
           <Image
             src={product.image}
             alt={product.name}
             fill
             sizes="320px"
-            className="object-contain"
+            className="object-contain object-center"
             priority
           />
         </div>
@@ -103,20 +98,18 @@ export default function ProductDetailPanel({
         />
         <InfoRow label="Seller"       value={product.seller} />
         <InfoRow label="Stock"        value={String(product.stock)} />
-        {/*
-          FIX 5: was product.lastUpdated passed directly as value — which would render
-                  as a raw timestamp number (e.g. "Rp500.000.000" if misformatted elsewhere).
-                  Ensure we always go through formatDate().
-        */}
         <InfoRow label="Last Updated" value={formatDate(product.lastUpdated)} />
       </div>
 
+      {/* ── Error message ── */}
+      {error && (
+        <div className="mx-5 mb-2 rounded-lg bg-red-50 px-4 py-2 dark:bg-red-500/10">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        </div>
+      )}
+
       {/* ── Footer CTAs ── */}
       <div className="flex gap-2 border-t border-gray-200 px-5 py-4 dark:border-gray-800">
-        {/* View Product
-            FIX 6: Replaced alert() with console.warn — alert() in production is jarring.
-                   Keep disabled state visually until URL is wired up.
-        */}
         <button
           onClick={() => console.warn("TODO RA-32: sambungkan ke URL produk seller")}
           className="flex flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"

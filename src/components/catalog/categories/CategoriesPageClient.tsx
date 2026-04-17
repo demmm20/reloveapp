@@ -28,10 +28,14 @@ export default function CategoriesPageClient() {
     if (!updated) return;
     // Hanya update jika ada field yang berubah (shallow compare key fields)
     if (
-      updated.name      !== selectedNode.name      ||
-      updated.slug      !== selectedNode.slug      ||
+      updated.name       !== selectedNode.name       ||
+      updated.slug       !== selectedNode.slug       ||
       updated.childCount !== selectedNode.childCount ||
-      updated.isActive  !== selectedNode.isActive
+      updated.isActive   !== selectedNode.isActive   ||
+      updated.parentId   !== selectedNode.parentId   ||
+      updated.depth      !== selectedNode.depth      ||
+      updated.path       !== selectedNode.path       ||
+      JSON.stringify(updated.ancestors) !== JSON.stringify(selectedNode.ancestors)
     ) {
       setSelectedNode((prev) => prev ? { ...prev, ...updated } : null);
     }
@@ -170,6 +174,7 @@ export default function CategoriesPageClient() {
 
         {/* Content */}
         <CategoryDetailPanel
+          key={selectedNode?._id ?? 'empty'}  // reset state internal panel saat ganti node
           node={selectedNode}
           categories={categories}
           hook={hook}

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
-import { AddBrandFormData, UpdateBrandPayload } from "@/types/Brand"; 
+import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/Brand";
 import { apiCall } from "@/lib/axios";
 import {
   useFloating,
@@ -24,27 +24,16 @@ function generateSlug(name: string): string {
     .replace(/^-|-$/g, "");     // trim dash di awal/akhir
 }
 
-// ── Placeholder categories — TODO RA-39: fetch dari GET /categories/admin ────
-
-const PLACEHOLDER_CATEGORIES = [
-  { id: "68c2470a64d533cd1e295553", name: "Fashion Pria" },
-  { id: "68c2434b64d533cd1e2954c4", name: "Fashion Wanita" },
-  { id: "68c1002335d2d30a787fc683", name: "Atasan" },
-  { id: "68c23ce7ef3367561b94631f", name: "Bawahan" },
-  { id: "68c2403f64d533cd1e295373", name: "Sepatu" },
-  { id: "68c2434d64d533cd1e2954c8", name: "Aksesoris" },
-  { id: "68c2417d64d533cd1e2953d1", name: "Tas" },
-  { id: "6916953b57d73e1a7833e7f5", name: "Dress" },
-];
-
 // ── Category Multi-Select ─────────────────────────────────────────────────────
 
 interface CategoryMultiSelectProps {
   selected: string[];
   onChange: (ids: string[]) => void;
+  categories: CategoryOption[];
+  isLoading?: boolean;
 }
 
-function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
+function CategoryMultiSelect({ selected, onChange, categories, isLoading }: CategoryMultiSelectProps) {
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -64,7 +53,8 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
     role,
   ]);
 
-  const filtered = PLACEHOLDER_CATEGORIES.filter((c) =>
+  // Filter berdasarkan search (pakai categories dari props)
+  const filtered = categories.filter((c: CategoryOption) =>
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -76,9 +66,10 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
     );
   };
 
-  const selectedNames = PLACEHOLDER_CATEGORIES.filter((c) =>
-    selected.includes(c.id)
-  ).map((c) => c.name);
+  // Ambil nama kategori yang dipilih dari categories (bukan PLACEHOLDER)
+  const selectedNames = categories
+    .filter((c: CategoryOption) => selected.includes(c._id))
+    .map((c: CategoryOption) => c.name);
 
   return (
     <div className="relative">
@@ -120,68 +111,79 @@ function CategoryMultiSelect({ selected, onChange }: CategoryMultiSelectProps) {
           {...getFloatingProps()}
           className="z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
         >
+          {/* Loading State */}
+          {isLoading && (
+            <div className="p-4 text-center text-sm text-gray-400">
+              Memuat kategori...
+            </div>
+          )}
+
           {/* Search Input */}
-          <div className="border-b border-gray-100 p-2 dark:border-gray-800">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari kategori..."
-              className="h-8 w-full rounded-md border border-gray-200 px-3 text-sm focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-            />
-          </div>
+          {!isLoading && (
+            <div className="border-b border-gray-100 p-2 dark:border-gray-800">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari kategori..."
+                className="h-8 w-full rounded-md border border-gray-200 px-3 text-sm focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+              />
+            </div>
+          )}
 
           {/* Options List */}
-          <div className="max-h-48 overflow-y-auto p-1.5">
-            {filtered.length === 0 ? (
-              <p className="py-3 text-center text-xs text-gray-400">
-                Tidak ditemukan
-              </p>
-            ) : (
-              filtered.map((cat) => {
-                const checked = selected.includes(cat.id);
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => toggle(cat.id)}
-                    className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
-                  >
-                    <span
-                      className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors ${
-                        checked
-                          ? "border-brand-500 bg-brand-500"
-                          : "border-gray-300 dark:border-gray-600"
-                      }`}
+          {!isLoading && (
+            <div className="max-h-48 overflow-y-auto p-1.5">
+              {filtered.length === 0 ? (
+                <p className="py-3 text-center text-xs text-gray-400">
+                  {search ? "Tidak ditemukan" : "Tidak ada kategori"}
+                </p>
+              ) : (
+                filtered.map((cat: CategoryOption) => {
+                  const checked = selected.includes(cat._id);
+                  return (
+                    <button
+                      key={cat._id}
+                      type="button"
+                      onClick={() => toggle(cat._id)}
+                      className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
                     >
-                      {checked && (
-                        <svg
-                          width="10"
-                          height="10"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                        >
-                          <path
-                            d="M2 6l3 3 5-5"
-                            stroke="white"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </span>
-                    <span className="text-gray-700 dark:text-gray-300">
-                      {cat.name}
-                    </span>
-                  </button>
-                );
-              })
-            )}
-          </div>
+                      <span
+                        className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors ${
+                          checked
+                            ? "border-brand-500 bg-brand-500"
+                            : "border-gray-300 dark:border-gray-600"
+                        }`}
+                      >
+                        {checked && (
+                          <svg
+                            width="10"
+                            height="10"
+                            viewBox="0 0 12 12"
+                            fill="none"
+                          >
+                            <path
+                              d="M2 6l3 3 5-5"
+                              stroke="white"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="text-gray-700 dark:text-gray-300">
+                        {cat.name}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
 
           {/* Footer - Clear All */}
-          {selected.length > 0 && (
+          {!isLoading && selected.length > 0 && (
             <div className="border-t border-gray-100 p-2 dark:border-gray-800">
               <button
                 type="button"
@@ -333,9 +335,15 @@ interface AddBrandFormProps {
     logoUrl?: string;
   };
   isEditing?: boolean;
+  categories?: CategoryOption[]; 
+  isLoadingCategories?: boolean; 
 }
 
-export default function AddBrandForm({ onSuccess, onCancel, initialData, isEditing }: AddBrandFormProps) {
+export default function AddBrandForm({
+  onSuccess, onCancel, initialData, isEditing,
+  categories = [],                      
+  isLoadingCategories = false,          
+}: AddBrandFormProps) {
   const { updateBrand, refresh } = useBrands();
   const [form, setForm] = useState<AddBrandFormData>({
     name: initialData?.name || "",
@@ -378,21 +386,6 @@ export default function AddBrandForm({ onSuccess, onCancel, initialData, isEditi
     setSubmitError(null);
 
     try {
-      const formData = new FormData();
-      formData.append("name", form.name);
-      formData.append("slug", form.slug);
-      if (form.website) formData.append("website", form.website);
-      
-      // Append category IDs
-      form.categoryIds.forEach((id) => {
-        formData.append("supportedCategoryIds[]", id);
-      });
-      
-      // Append logo file if exists
-      if (form.logoFile) {
-        formData.append("logo", form.logoFile);
-      }
-      
       if (isEditing && initialData) {
         const payload: UpdateBrandPayload = {
           name: form.name,
@@ -400,16 +393,22 @@ export default function AddBrandForm({ onSuccess, onCancel, initialData, isEditi
           website: form.website || undefined,
           categoryIds: form.categoryIds,
         };
-        
-        try {
-          await updateBrand(initialData._id, payload, form.logoFile);
-          // refresh() sudah dipanggil di dalam updateBrand, tidak perlu di sini
-        } catch (err) {
-          throw err;
+        await updateBrand(initialData._id, payload, form.logoFile);
+      } else {
+        const formData = new FormData();
+        formData.append("name", form.name);
+        formData.append("slug", form.slug);
+        if (form.website?.trim()) formData.append("website", form.website.trim()); // ← fix website juga
+        if (form.categoryIds.length > 0) {
+          formData.append("supportedCategoryIds", JSON.stringify(form.categoryIds));
         }
+        if (form.logoFile) formData.append("logo", form.logoFile);
+
+        await apiCall.post("/brands/admin", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
       }
 
-      // Reset form
       setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
       setSlugManual(false);
       onSuccess?.();
@@ -466,6 +465,8 @@ export default function AddBrandForm({ onSuccess, onCancel, initialData, isEditi
         <CategoryMultiSelect
           selected={form.categoryIds}
           onChange={(ids) => setForm((f) => ({ ...f, categoryIds: ids }))}
+          categories={categories}
+          isLoading={isLoadingCategories}
         />
       </FormField>
 

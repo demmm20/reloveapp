@@ -75,8 +75,8 @@ export default function AddCategoryForm({
     setError(null);
     try {
       await onSubmit({
-        name:     name.trim(),
-        slug:     slug.trim(),
+        name: name.trim(),
+        slug: slug.trim(),
         parentId: parentId || null,
       });
       // Reset form setelah sukses, pertahankan defaultParent
@@ -88,7 +88,9 @@ export default function AddCategoryForm({
     } catch (err: unknown) {
       const axiosErr = err as { response?: { status: number; data?: { message?: string } } };
       if (axiosErr?.response?.status === 409) {
-        setError("Slug sudah digunakan, coba slug lain");
+        // Tampilkan pesan dari BE, fallback ke pesan default
+        const msg = axiosErr.response.data?.message;
+        setError(msg ?? "Data sudah digunakan, coba nilai lain");
       } else {
         setError(err instanceof Error ? err.message : "Gagal membuat kategori");
       }

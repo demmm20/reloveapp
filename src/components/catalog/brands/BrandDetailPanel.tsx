@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Brand, UseBrandsReturn } from "@/types/Brand";
+import { Brand, UseBrandsReturn, CategoryOption } from "@/types/Brand";
 import AddBrandForm from "./AddBrandForm";
+import { apiCall } from "@/lib/axios";
 
 interface BrandDetailPanelProps {
   brand:   Brand;
@@ -12,8 +13,29 @@ interface BrandDetailPanelProps {
 
 export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPanelProps) {
   const [isUpdating, setIsUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoadingCategories(true);
+    apiCall.get("/categories/admin")
+      .then((res) => {
+        if (!cancelled) {
+          const flatten = (nodes: any[]): CategoryOption[] =>
+            nodes.flatMap((n) => [
+              { _id: n._id, name: n.name, path: n.path },
+              ...flatten(n.children ?? []),
+            ]);
+          setCategories(flatten(res.data.data ?? []));
+        }
+      })
+      .finally(() => { if (!cancelled) setIsLoadingCategories(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   const MAX_VISIBLE = 20;
   const visibleCategories = showAllCategories
@@ -22,9 +44,14 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
 
   const handleToggle = async () => {
     setIsUpdating(true);
+    setError(null);
     try {
       await hook.toggleActive(brand._id, brand.isActive);
       onClose();
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Gagal mengubah status brand";
+      setError(errorMessage);
+      console.error("[BrandDetailPanel] Toggle failed:", err);
     } finally {
       setIsUpdating(false);
     }
@@ -44,6 +71,8 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
             logoUrl: brand.logoUrl,
           }}
           isEditing
+          categories={categories}
+          isLoadingCategories={isLoadingCategories}
           onSuccess={() => {
             setIsEditing(false);
             onClose();
@@ -118,6 +147,13 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
           </span>
         </div>
       </div>
+
+      {/* Error message */}
+      {error && (
+        <div className="mx-4 mb-2 rounded-lg bg-red-50 px-4 py-2 dark:bg-red-500/10">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        </div>
+      )}
 
       {/* Actions */}
       <div className="flex flex-col gap-2 border-t border-gray-100 p-4 dark:border-gray-800">

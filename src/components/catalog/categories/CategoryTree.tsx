@@ -81,6 +81,14 @@ function CategoryNodeRow({
     }
   }, [defaultExpandIds, node._id]);
 
+  useEffect(() => {
+  // Saat search aktif dan node ini adalah ancestor konteks (bukan hasil match),
+  // maka harus di-expand agar user bisa melihat hasil search di dalamnya
+  if (isSearchActive && !node.isSearchMatch) {
+    setIsOpen(true);
+  }
+}, [isSearchActive, node.isSearchMatch]);
+
   // Ancestor konteks (bukan hasil search langsung) — dimunculkan dengan
   // opacity lebih rendah supaya user tahu ini hanya "jalan" ke hasil search.
   const isContextOnly = isSearchActive && !node.isSearchMatch;

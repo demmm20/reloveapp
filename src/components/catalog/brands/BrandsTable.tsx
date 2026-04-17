@@ -366,7 +366,7 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
             <button
               onClick={() => setPage(filters.page - 1)}
               disabled={filters.page === 1}
-              className="flex h-8 w-8 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 gray-900 dark:hover:bg-gray-800"
             >
               <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                 <path

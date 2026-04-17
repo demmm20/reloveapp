@@ -34,6 +34,7 @@ export interface BrandFilters {
   search: string;
   page:   number;
   limit:  number;
+  categoryId?: string; 
 }
 
 export interface UpdateBrandPayload {
@@ -65,4 +66,10 @@ export interface AddBrandFormData {
   website:     string;
   categoryIds: string[];
   logoFile:    File | null;
+}
+
+export interface CategoryOption {
+  _id: string;
+  name: string;
+  path: string;
 }

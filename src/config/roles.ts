@@ -1,9 +1,11 @@
 export const ROLE_PERMISSIONS = {
-  OWNER: ["*"],
+  owner: ["*"],
 
-  IT: ["system.manage", "catalog.manage", "users.view"],
+  admin: [],
 
-  MARKETING: ["marketing.view", "voucher.manage", "analytics.view"],
+  it: [],
 
-  CS: ["orders.view", "orders.manage", "users.view"],
+  marketing: [],
+
+  cs: [],
 } as const;

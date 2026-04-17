@@ -1,9 +1,11 @@
 "use client"
+import { AdminRole, ROLE_PERMISSIONS } from "@/config/roles";
 import { useGetMe } from "@/features/auth/hooks/useGetMe";
 import { useInitAuth } from "@/features/auth/hooks/useInitAuth";
 import { sessionManager } from "@/service/sessionManager";
+import { isAxiosError } from "axios";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const AuthLoader = () => (
@@ -29,9 +31,10 @@ const AuthLoader = () => (
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
-    const { isSuccess, isLoading, isError, data } = useInitAuth()
+    const { isSuccess, isLoading, isError, data, error: initError } = useInitAuth()
+    const pathname = usePathname()
 
-    useGetMe({
+    const { data: meData } = useGetMe({
         enabled: isSuccess
     })
 
@@ -41,11 +44,28 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [isSuccess, data])
 
+
     useEffect(() => {
-        if (isError) {
-            router.replace("/signin")
+        if (isAxiosError(initError) || isError) {
+            router.replace('/signin')
         }
-    }, [isError, router])
+    }, [initError, router, isError])
+
+    //Role access control
+
+    useEffect(() => {
+        if (meData) {
+            const adminRole = "it"
+            const perms = ROLE_PERMISSIONS[adminRole] as readonly string[];
+            const canAccess =
+                perms.includes("*") ||
+                perms.some((p) => pathname === p || pathname.startsWith(p + "/"));
+
+            if (!canAccess) {
+                router.replace("/error-403")
+            }
+        }
+    }, [meData, pathname, router])
 
     if (isLoading) return <AuthLoader />
 

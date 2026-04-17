@@ -39,10 +39,7 @@ export const ROUTE_PERMISSION_MAP: Record<string, Permission> = {
   "/support": "support",
 };
 
-export const ROLE_PERMISSIONS: Record<
-  AdminRole,
-  readonly (Permission | "*")[]
-> = {
+export const ROLE_PERMISSIONS = {
   owner: ["*"],
   admin: [
     "dashboard",
@@ -64,7 +61,7 @@ export const ROLE_PERMISSIONS: Record<
   it: ["dashboard", "logistics", "payment-methods", "settings"],
   marketing: ["dashboard", "marketing", "vouchers", "referrals"],
   cs: ["dashboard", "users", "orders", "moderation", "support"],
-};
+} as const satisfies Record<AdminRole, readonly (Permission | "*")[]>;
 
 export const isValidRole = (role: string): role is AdminRole =>
   ADMIN_ROLES.includes(role as AdminRole);

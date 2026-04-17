@@ -1,8 +1,9 @@
 "use client"
-import { AdminRole, isValidRole, ROLE_PERMISSIONS } from "@/config/roles";
+import { ROLE_PERMISSIONS } from "@/config/roles";
 import { useToast } from "@/context/ToastContex";
 import { useGetMe } from "@/features/auth/hooks/useGetMe";
 import { useInitAuth } from "@/features/auth/hooks/useInitAuth";
+import { parseMeProfile } from "@/service/authService";
 import { sessionManager } from "@/service/sessionManager";
 import { getPermissionFromPath } from "@/utils/getPermissionFromPath";
 import { isAxiosError } from "axios";
@@ -39,7 +40,6 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const {
         isSuccess: initSuccess,
         isLoading: initLoading,
-        isError: initIsError,
         error: initError,
         data: initData
     } = useInitAuth();
@@ -63,17 +63,15 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             });
             router.replace('/signin');
         }
-    }, [initError, initIsError, router, showToast]);
+    }, [initError, router, showToast]);
 
     useEffect(() => {
         if (!meData) return;
         if (pathname === "/error-403" || pathname === "/signin") return;
 
-        const rawRole = meData.adminRole;
+        const profile = parseMeProfile(meData);
 
-        const adminRole: AdminRole | null = isValidRole(rawRole) ? rawRole : null;
-
-        if (!adminRole) {
+        if (!profile) {
             showToast({
                 title: "You don't have permission to access this page",
                 variant: "error",
@@ -82,13 +80,14 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
 
-        const perms = ROLE_PERMISSIONS[adminRole];
+        const perms = ROLE_PERMISSIONS[profile.adminRole];
         const requiredPermission = getPermissionFromPath(pathname);
 
         if (!requiredPermission) return;
 
+        const permsWide = perms as readonly string[];
         const canAccess =
-            perms.includes("*") || perms.includes(requiredPermission);
+            permsWide.includes("*") || permsWide.includes(requiredPermission);
 
         if (!canAccess) {
             showToast({

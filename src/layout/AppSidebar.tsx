@@ -13,7 +13,8 @@ import {
 import { ChartLine, MenuIcon, Package, RocketIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
 import SidebarWidget from "./SidebarWidget";
 import { useGetMe } from "@/features/auth/hooks/useGetMe";
-import { AdminRole, ROLE_PERMISSIONS } from "@/config/roles";
+import { ROLE_PERMISSIONS } from "@/config/roles";
+import { parseMeProfile } from "@/service/authService";
 
 
 export type NavItem = {
@@ -109,17 +110,16 @@ export const others: NavItem[] = [
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
-  const { data: me } = useGetMe();
-
-  const adminRole = "admin"
+  const { data: meData } = useGetMe();
+  const profile = meData ? parseMeProfile(meData) : null;
 
   const filterByRole = useCallback((items: NavItem[]) => {
-    if (!adminRole) return [];
-    const perms = ROLE_PERMISSIONS[adminRole] as readonly string[];
+    if (!profile) return items.filter((item) => !item.permission);
+    const perms = ROLE_PERMISSIONS[profile.adminRole] as readonly string[];
     return items.filter((item) =>
       !item.permission || perms.includes("*") || perms.includes(item.permission)
     );
-  }, [adminRole])
+  }, [profile])
 
 
 
@@ -259,8 +259,6 @@ const AppSidebar: React.FC = () => {
     {}
   );
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-  // const isActive = (path: string) => path === pathname;
 
   const isActive = useCallback((path: string) => path === pathname, [pathname]);
 

@@ -1,18 +1,20 @@
 import { QueryOptionType } from "@/lib/reactQuery";
 import { authService, RefreshTokenResponse } from "@/service/authService";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 type UseInitAuthOption = QueryOptionType<
   typeof authService.refreshToken,
   RefreshTokenResponse
 >;
 
-export const getUseGetInitAuth = () => ["init-auth"];
+export const getInitAuthQueryKey = () => ["init-auth"];
 
-export const useInitAuth = (queryConfig: UseInitAuthOption = {}) => {
+export const useInitAuth = (queryConfig: UseInitAuthOption = {}): UseQueryResult<RefreshTokenResponse> => {
   return useQuery({
-    queryKey: getUseGetInitAuth(),
+    queryKey: getInitAuthQueryKey(),
     queryFn: authService.refreshToken,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     ...queryConfig,
   });
 };

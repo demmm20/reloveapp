@@ -1,7 +1,7 @@
 class SessionManager {
   private static instance: SessionManager;
   private accessToken: string | null = null;
-  private deviceId: string | null = null;
+  private deviceId: string | null = null; // null only before first call; never null after
   private readonly DEVICE_ID_KEY = "x-device-id";
 
   private constructor() {}
@@ -25,8 +25,8 @@ class SessionManager {
     this.accessToken = null;
   }
 
-  getDeviceId(): string | null {
-    if (typeof window === "undefined") return null;
+  getDeviceId(): string {
+    if (typeof window === "undefined") return "ssr";
 
     if (this.deviceId) return this.deviceId;
 

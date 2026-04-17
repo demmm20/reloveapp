@@ -1,14 +1,14 @@
 import { QueryOptionType } from "@/lib/reactQuery";
 import { authService, GetMeResponse } from "@/service/authService";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 type UseGetMeOption = QueryOptionType<typeof authService.getMe, GetMeResponse>;
 
-export const getUseMeQueryKey = () => ["me"];
+export const getMeQueryKey = () => ["me"];
 
-export const useGetMe = (queryConfig: UseGetMeOption = {}) => {
+export const useGetMe = (queryConfig: UseGetMeOption = {}): UseQueryResult<GetMeResponse> => {
   return useQuery({
-    queryKey: getUseMeQueryKey(),
+    queryKey: getMeQueryKey(),
     queryFn: authService.getMe,
     ...queryConfig,
   });

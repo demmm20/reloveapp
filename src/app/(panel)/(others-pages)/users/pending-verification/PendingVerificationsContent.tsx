@@ -17,9 +17,9 @@ import {
 } from "@/constants/sellerVerification";
 import type { DateRangeValue } from "@/constants/sellerVerification";
 import type { SellerRegistration } from "@/types/sellerVerification";
-
-// NEW: RA-26 — modal identity akan diimport di sini nanti
-// import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
+// NEW: RA-26
+import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
+import { useModal } from "@/hooks/useModal";
 
 export default function PendingVerificationsContent() {
   const queryClient = useQueryClient();
@@ -33,8 +33,8 @@ export default function PendingVerificationsContent() {
   );
 
   // NEW: RA-26 — state untuk identity modal
-  // const [identityUserId, setIdentityUserId] = useState<string | null>(null);
-  // const identityModal = useModal();
+  const [identityUserId, setIdentityUserId] = useState<string | null>(null);
+  const identityModal = useModal();
 
   const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -54,7 +54,12 @@ export default function PendingVerificationsContent() {
   // Scroll ke panel saat item dipilih (mobile)
   useEffect(() => {
     if (selectedItem && panelRef.current) {
-      panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        panelRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
     }
   }, [selectedItem]);
 
@@ -89,7 +94,8 @@ export default function PendingVerificationsContent() {
 
   // NEW: reject/decline mutation
   const declineMutation = useMutation({
-    mutationFn: (userId: string) => rejectSellerRegistration(userId),
+    mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
+      rejectSellerRegistration(userId, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["seller-verification-list"] });
       setSelectedItem(null);
@@ -103,8 +109,8 @@ export default function PendingVerificationsContent() {
 
   const handleViewIdentity = (userId: string) => {
     // NEW: RA-26 — buka identity modal
-    // setIdentityUserId(userId);
-    // identityModal.openModal();
+    setIdentityUserId(userId);
+    identityModal.openModal();
     if (process.env.NODE_ENV !== "production") {
       console.log("[DEBUG] View Identity:", userId);
     }
@@ -145,7 +151,9 @@ export default function PendingVerificationsContent() {
             onSelectItem={handleSelectItem}
             onViewIdentity={handleViewIdentity}
             onApprove={(userId) => approveMutation.mutate(userId)}
-            onDecline={(userId) => declineMutation.mutate(userId)}
+            onDecline={(userId, reason) =>
+              declineMutation.mutate({ userId, reason })
+            }
           />
         </div>
 
@@ -156,14 +164,25 @@ export default function PendingVerificationsContent() {
               item={selectedItem}
               onClose={() => setSelectedItem(null)}
               onViewIdentity={handleViewIdentity}
-              onApprove={(userId) => approveMutation.mutate(userId)}
-              onDecline={(userId) => declineMutation.mutate(userId)}
+              // onApprove dan onDecline dihapus
             />
           </div>
         )}
       </div>
 
-      {/* NEW: RA-26 — Identity Modal akan ditambah di sini */}
+      {/* NEW: RA-26 — Identity Modal */}
+      <SellerIdentityModal
+        isOpen={identityModal.isOpen}
+        onClose={() => {
+          identityModal.closeModal();
+          setIdentityUserId(null);
+        }}
+        userId={identityUserId}
+        onApprove={(userId) => approveMutation.mutate(userId)}
+        onDecline={(userId, reason) =>
+          declineMutation.mutate({ userId, reason })
+        }
+      />
     </div>
   );
 }

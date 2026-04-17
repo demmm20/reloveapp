@@ -120,7 +120,7 @@ type SellerVerificationTableProps = {
   onSelectItem: (userId: string) => void;
   onViewIdentity: (userId: string) => void;
   onApprove: (userId: string) => void;
-  onDecline: (userId: string) => void;
+  onDecline: (userId: string, reason: string) => void;
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -276,19 +276,21 @@ export const SellerVerificationTable = ({
                 return (
                   <tr
                     key={item.userId}
-                    onClick={() => onSelectItem(item.userId)}
-                    className="cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-900"
+                    className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
                   >
                     {/* Name */}
                     <td className="whitespace-nowrap px-3 py-4 sm:px-5">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                      <button
+                        onClick={() => onSelectItem(item.userId)}
+                        className="text-left cursor-pointer focus:outline-none group"
+                      >
+                        <div className="text-sm font-semibold text-gray-800 dark:text-white/90 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                           {item.name}
-                        </span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors">
                           {item.username}
-                        </span>
-                      </div>
+                        </div>
+                      </button>
                     </td>
 
                     {/* Identity */}
@@ -333,20 +335,27 @@ export const SellerVerificationTable = ({
                     </td>
 
                     {/* Actions */}
-                    <td
-                      className="whitespace-nowrap px-3 py-4 sm:px-5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="whitespace-nowrap px-3 py-4 sm:px-5">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => onApprove(item.userId)}
-                          className="rounded-lg border border-success-300 px-3 py-1.5 text-xs font-medium text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
+                          disabled={item.verifStatus !== "pending"}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                            item.verifStatus === "pending"
+                              ? "border-success-300 text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
+                              : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
+                          }`}
                         >
                           Approve
                         </button>
                         <button
-                          onClick={() => onDecline(item.userId)}
-                          className="rounded-lg border border-error-300 px-3 py-1.5 text-xs font-medium text-error-600 hover:bg-error-50 dark:border-error-700 dark:text-error-400 dark:hover:bg-error-500/10"
+                          onClick={() => onDecline(item.userId, "")}
+                          disabled={item.verifStatus !== "pending"}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                            item.verifStatus === "pending"
+                              ? "border-error-300 text-error-600 hover:bg-error-50 dark:border-error-700 dark:text-error-400 dark:hover:bg-error-500/10"
+                              : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
+                          }`}
                         >
                           Decline
                         </button>

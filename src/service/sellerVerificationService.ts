@@ -153,6 +153,14 @@ const generateMockRegistrations = (): SellerRegistration[] => {
       accountStatus: i % 5 === 0 ? "suspended" : "active",
       totalOrders: Math.floor(Math.random() * 100),
       totalSpent: Math.floor(Math.random() * 10) * 100_000_000,
+      rejectionReason:
+        statuses[i % statuses.length] === "rejected"
+          ? "KTP blurry, please upload clear photo"
+          : undefined,
+      rejectedAt:
+        statuses[i % statuses.length] === "rejected"
+          ? new Date().toISOString()
+          : undefined,
     });
   }
 
@@ -174,6 +182,9 @@ const MOCK_IDENTITY: SellerRegistrationIdentity = {
   email: "jessicanjay@gmail.com",
   phone: "+6285804782539",
   nameMatchesAccount: true,
+  verifStatus: "rejected",
+  rejectionReason: "KTP blurry, please upload clear photo",
+  rejectedAt: new Date().toISOString(),
 };
 // ====================================================================
 // 🚧 AKHIR MOCK — SAMPAI SINI YANG DIHAPUS
@@ -217,6 +228,9 @@ export const getSellerRegistrationList = async (
 
       filtered = filtered.filter((r) => new Date(r.submittedAt) >= cutoffDate);
     }
+    filtered = filtered.filter(
+      (r) => r.verifStatus === "pending" || r.verifStatus === "rejected",
+    );
 
     // 3. Pagination
     const start = (params.page - 1) * params.limit;
@@ -294,15 +308,20 @@ export const approveSellerRegistration = async (
 
 export const rejectSellerRegistration = async (
   userId: string,
+  reason: string,
 ): Promise<void> => {
   // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
   if (USE_MOCK) {
-    return Promise.resolve();
+    console.log(`[MOCK] Rejected seller ${userId} with reason: ${reason}`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return;
   }
   // 🚧 MOCK — SAMPAI SINI ↑
 
   try {
-    await apiCall.post(`/seller/admin/registration/${userId}/reject`);
+    await apiCall.post(`/seller/admin/registration/${userId}/reject`, {
+      reason,
+    });
   } catch (e) {
     devConsole.error("[rejectSellerRegistration error]", e);
     throw e;

@@ -1,7 +1,7 @@
 // src/components/user-management/SellerVerificationDetailPanel.tsx
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   formatDateId,
@@ -9,28 +9,15 @@ import {
   getRegistrationStatusConfig,
 } from "@/utils/format";
 import type { SellerRegistration } from "@/types/sellerVerification";
-
-// ─── InfoRow ──────────────────────────────────────────────────────────────────
-
-const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div className="flex items-start justify-between gap-4 border-b border-gray-100 py-3 last:border-0 dark:border-gray-800">
-    <span className="shrink-0 text-sm text-gray-500 dark:text-gray-400">
-      {label}
-    </span>
-    <span className="break-all text-right text-sm font-medium text-gray-800 dark:text-white/90">
-      {value ?? "—"}
-    </span>
-  </div>
-);
-
+import { InfoRow } from "@/components/user-management/InfoRow";
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface SellerVerificationDetailPanelProps {
   item: SellerRegistration;
   onClose: () => void;
   onViewIdentity: (userId: string) => void;
-  onApprove: (userId: string) => void;
-  onDecline: (userId: string) => void;
+  //   onApprove: (userId: string) => void;
+  //   onDecline: (userId: string) => void;
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -39,8 +26,8 @@ export const SellerVerificationDetailPanel = ({
   item,
   onClose,
   onViewIdentity,
-  onApprove,
-  onDecline,
+  //   onApprove,
+  //   onDecline,
 }: SellerVerificationDetailPanelProps) => {
   const verifConfig = getRegistrationStatusConfig(item.verifStatus);
   const onCloseRef = useRef(onClose);
@@ -132,6 +119,42 @@ export const SellerVerificationDetailPanel = ({
         />
         <InfoRow label="Total Orders" value={item.totalOrders} />
         <InfoRow label="Total Spent" value={formatRupiah(item.totalSpent)} />
+        {/* Rejection Reason - hanya tampil jika status rejected */}
+        {item.verifStatus === "rejected" && item.rejectionReason && (
+          <div className="mt-3 rounded-lg border border-error-200 bg-error-50 p-3 dark:border-error-500/20 dark:bg-error-500/10">
+            <p className="text-xs font-medium text-error-700 dark:text-error-400">
+              Rejection Reason
+            </p>
+            <p className="text-sm text-error-600 dark:text-error-300">
+              {item.rejectionReason}
+            </p>
+            {item.rejectedAt && (
+              <p className="mt-1 text-xs text-error-500">
+                Rejected on: {formatDateId(item.rejectedAt)}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Previous Rejection History - tampil jika status pending tapi pernah ditolak */}
+        {item.verifStatus === "pending" && item.rejectionReason && (
+          <div className="mt-3 rounded-lg border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/20 dark:bg-warning-500/10">
+            <p className="text-xs font-medium text-warning-700 dark:text-warning-400">
+              ⚠️ Previous Rejection History
+            </p>
+            <p className="text-sm text-warning-600 dark:text-warning-300">
+              Reason: {item.rejectionReason}
+            </p>
+            {item.rejectedAt && (
+              <p className="mt-1 text-xs text-warning-500">
+                Rejected on: {formatDateId(item.rejectedAt)}
+              </p>
+            )}
+            <p className="mt-1 text-xs text-warning-500">
+              Seller has re-uploaded documents, pending review again
+            </p>
+          </div>
+        )}
       </div>
 
       {/* CTA */}
@@ -142,7 +165,7 @@ export const SellerVerificationDetailPanel = ({
         >
           View Identity Details
         </button>
-        <div className="flex gap-3">
+        {/* <div className="flex gap-3">
           <button
             onClick={() => onApprove(item.userId)}
             className="flex h-10 flex-1 items-center justify-center rounded-lg border border-success-300 text-sm font-medium text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
@@ -155,7 +178,7 @@ export const SellerVerificationDetailPanel = ({
           >
             Decline
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );

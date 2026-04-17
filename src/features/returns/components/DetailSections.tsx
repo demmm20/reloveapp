@@ -1,0 +1,404 @@
+"use client";
+
+import ReturnStatusBadge from "./ReturnStatusBadge";
+import type {
+  ReturnEvidenceEntry,
+  ReturnRequest,
+  ReturnTimelineEntry,
+} from "../types";
+import { RETURN_STATUS_META } from "../constants";
+
+const formatDate = (iso?: string) => {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso;
+  }
+};
+
+const formatCurrency = (n: number | undefined, currency = "IDR") => {
+  if (n == null) return "—";
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(n);
+};
+
+function SectionCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <h3 className="text-theme-sm font-semibold text-gray-800 dark:text-white/90">
+        {title}
+      </h3>
+      <div className="mt-4">{children}</div>
+    </div>
+  );
+}
+
+export function ReturnHeader({ data }: { data: ReturnRequest }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-4 dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div>
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-semibold text-gray-800 dark:text-white/90">
+            {data.returnNumber}
+          </h2>
+          <ReturnStatusBadge status={data.status} size="md" />
+        </div>
+        <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
+          {RETURN_STATUS_META[data.status]?.description}
+        </p>
+      </div>
+      <div className="text-right">
+        <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+          Created
+        </p>
+        <p className="text-theme-sm text-gray-800 dark:text-white/90">
+          {formatDate(data.createdAt)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function PartiesSection({ data }: { data: ReturnRequest }) {
+  return (
+    <SectionCard title="Parties & Order">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <p className="text-theme-xs text-gray-500">Order</p>
+          <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+            {data.order.orderNumber}
+          </p>
+          <p className="text-theme-xs text-gray-400">{data.order.orderId}</p>
+        </div>
+        <div>
+          <p className="text-theme-xs text-gray-500">Buyer</p>
+          <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+            {data.buyer.name}
+          </p>
+          <p className="text-theme-xs text-gray-400">{data.buyer.userId}</p>
+        </div>
+        <div>
+          <p className="text-theme-xs text-gray-500">Seller</p>
+          <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+            {data.seller.name}
+          </p>
+          <p className="text-theme-xs text-gray-400">{data.seller.sellerId}</p>
+        </div>
+      </div>
+    </SectionCard>
+  );
+}
+
+export function ClaimSection({ data }: { data: ReturnRequest }) {
+  return (
+    <SectionCard title="Buyer Claim">
+      <div className="space-y-3">
+        <div>
+          <p className="text-theme-xs text-gray-500">Reason</p>
+          <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+            {data.claim.reason}
+          </p>
+        </div>
+        <div>
+          <p className="text-theme-xs text-gray-500">Description</p>
+          <p className="whitespace-pre-wrap text-theme-sm text-gray-700 dark:text-gray-300">
+            {data.claim.description || "—"}
+          </p>
+        </div>
+        {(data.claim.photos.length > 0 || data.claim.videos.length > 0) && (
+          <div>
+            <p className="text-theme-xs text-gray-500">Evidence</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {data.claim.photos.map((url, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <a
+                  key={`p-${i}`}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block h-20 w-20 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
+                >
+                  <img
+                    src={url}
+                    alt={`claim-${i}`}
+                    className="h-full w-full object-cover"
+                  />
+                </a>
+              ))}
+              {data.claim.videos.map((url, i) => (
+                <a
+                  key={`v-${i}`}
+                  href={url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-20 w-20 items-center justify-center rounded-lg border border-gray-200 text-xs text-brand-500 dark:border-white/[0.05]"
+                >
+                  Video {i + 1}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+export function ItemsSection({ data }: { data: ReturnRequest }) {
+  return (
+    <SectionCard title="Items">
+      <div className="space-y-3">
+        {data.items.map((it) => (
+          <div
+            key={it.productId}
+            className="flex items-center justify-between rounded-lg border border-gray-100 p-3 dark:border-white/[0.05]"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              {it.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={it.image}
+                  alt={it.name}
+                  className="h-12 w-12 rounded object-cover"
+                />
+              ) : (
+                <div className="h-12 w-12 rounded bg-gray-100 dark:bg-gray-800" />
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                  {it.name}
+                </p>
+                <p className="text-theme-xs text-gray-500">
+                  Ordered {it.originalQuantity} · Claim {it.returnQuantity}
+                  {it.approvedQuantity != null
+                    ? ` · Approved ${it.approvedQuantity}`
+                    : ""}
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                {formatCurrency(it.unitPrice)}
+              </p>
+              <p className="text-theme-xs text-gray-400">
+                Net {formatCurrency(it.unitNetAmount)}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </SectionCard>
+  );
+}
+
+export function RefundSection({ data }: { data: ReturnRequest }) {
+  const r = data.refundSummary;
+  if (!r) return null;
+  const currency = r.currency ?? "IDR";
+  const row = (label: string, value: number | undefined, strong = false) => (
+    <div className="flex items-center justify-between py-1">
+      <span className="text-theme-xs text-gray-500">{label}</span>
+      <span
+        className={
+          strong
+            ? "text-theme-sm font-semibold text-gray-800 dark:text-white/90"
+            : "text-theme-sm text-gray-700 dark:text-gray-300"
+        }
+      >
+        {formatCurrency(value, currency)}
+      </span>
+    </div>
+  );
+  return (
+    <SectionCard title="Refund Summary">
+      <div className="space-y-1">
+        {row("Items refund", r.totalItemsRefund)}
+        {row("Shipping refund", r.shippingRefund)}
+        {row("Gateway refund", r.gatewayRefund)}
+        <div className="my-2 border-t border-gray-100 dark:border-white/[0.05]" />
+        {row("Total refund", r.totalRefund, true)}
+        {typeof r.sellerPenalty === "number" && r.sellerPenalty > 0 && (
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-theme-xs text-gray-500">Seller penalty</span>
+            <span className="text-theme-sm text-error-500">
+              {formatCurrency(r.sellerPenalty, currency)}
+            </span>
+          </div>
+        )}
+        {r.type && (
+          <p className="mt-2 text-theme-xs text-gray-400">Type: {r.type}</p>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+export function AdminReviewSection({ data }: { data: ReturnRequest }) {
+  if (!data.adminReview && !data.sellerResponse && !data.sellerDispute)
+    return null;
+  return (
+    <SectionCard title="Review Metadata">
+      <div className="space-y-3 text-theme-sm">
+        {data.adminReview && (
+          <div>
+            <p className="text-theme-xs text-gray-500">Admin review</p>
+            <p className="text-gray-800 dark:text-white/90">
+              Fault party: {data.adminReview.faultParty ?? "—"}
+            </p>
+            <p className="text-theme-xs text-gray-400">
+              {formatDate(data.adminReview.reviewedAt)}
+            </p>
+          </div>
+        )}
+        {data.sellerResponse && (
+          <div>
+            <p className="text-theme-xs text-gray-500">Seller response</p>
+            <p className="text-gray-800 dark:text-white/90">
+              Action: {data.sellerResponse.action}
+              {data.sellerResponse.reason
+                ? ` — ${data.sellerResponse.reason}`
+                : ""}
+            </p>
+            <p className="text-theme-xs text-gray-400">
+              {formatDate(data.sellerResponse.respondedAt)}
+            </p>
+          </div>
+        )}
+        {data.sellerDispute && (
+          <div>
+            <p className="text-theme-xs text-gray-500">Seller dispute</p>
+            <p className="text-gray-800 dark:text-white/90">
+              {data.sellerDispute.reason}
+            </p>
+            <p className="text-theme-xs text-gray-400">
+              Fault claim: {data.sellerDispute.faultParty ?? "—"} ·{" "}
+              {formatDate(data.sellerDispute.disputedAt)}
+            </p>
+          </div>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
+export function EvidenceHistorySection({
+  entries,
+}: {
+  entries: ReturnEvidenceEntry[];
+}) {
+  if (!entries.length) return null;
+  return (
+    <SectionCard title="Evidence History">
+      <div className="space-y-4">
+        {entries.map((e, idx) => (
+          <div
+            key={`${e.timestamp}-${idx}`}
+            className="rounded-lg border border-gray-100 p-3 dark:border-white/[0.05]"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                {e.context}
+                {e.revisionNumber ? ` · rev ${e.revisionNumber}` : ""}
+              </p>
+              <p className="text-theme-xs text-gray-400">
+                {e.actorRole} · {formatDate(e.timestamp)}
+              </p>
+            </div>
+            {e.description && (
+              <p className="mt-1 whitespace-pre-wrap text-theme-sm text-gray-600 dark:text-gray-400">
+                {e.description}
+              </p>
+            )}
+            {(e.photos.length > 0 || e.videos.length > 0) && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {e.photos.map((url, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <a
+                    key={`p-${i}`}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="h-16 w-16 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
+                  >
+                    <img
+                      src={url}
+                      alt={`evidence-${i}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </a>
+                ))}
+                {e.videos.map((url, i) => (
+                  <a
+                    key={`v-${i}`}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-16 w-16 items-center justify-center rounded-lg border border-gray-200 text-xs text-brand-500 dark:border-white/[0.05]"
+                  >
+                    Video {i + 1}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </SectionCard>
+  );
+}
+
+export function TimelineSection({
+  entries,
+}: {
+  entries: ReturnTimelineEntry[];
+}) {
+  if (!entries.length) return null;
+  const sorted = [...entries].sort(
+    (a, b) =>
+      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+  );
+  return (
+    <SectionCard title="Timeline">
+      <ol className="relative space-y-4 border-l border-gray-200 pl-4 dark:border-white/[0.05]">
+        {sorted.map((t, idx) => (
+          <li key={idx}>
+            <div className="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-brand-500" />
+            <div className="flex flex-wrap items-center gap-2">
+              <ReturnStatusBadge status={t.status} />
+              <span className="text-theme-xs text-gray-400">
+                {formatDate(t.timestamp)} · {t.actorRole}
+              </span>
+            </div>
+            {t.message && (
+              <p className="mt-1 text-theme-sm text-gray-700 dark:text-gray-300">
+                {t.message}
+              </p>
+            )}
+            {t.notes && (
+              <p className="mt-1 text-theme-xs italic text-gray-500">
+                internal: {t.notes}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </SectionCard>
+  );
+}
+

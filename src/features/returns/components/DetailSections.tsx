@@ -228,9 +228,9 @@ export function RefundSection({ data }: { data: ReturnRequest }) {
   return (
     <SectionCard title="Refund Summary">
       <div className="space-y-1">
-        {row("Items refund", r.totalItemsRefund)}
+        {row("Items refund", r.itemsRefund)}
         {row("Shipping refund", r.shippingRefund)}
-        {row("Gateway refund", r.gatewayRefund)}
+        {row("Gateway refund", r.gatewayFeeRefund)}
         <div className="my-2 border-t border-gray-100 dark:border-white/[0.05]" />
         {row("Total refund", r.totalRefund, true)}
         {typeof r.sellerPenalty === "number" && r.sellerPenalty > 0 && (

@@ -18,6 +18,7 @@ export const ROLE_PERMISSIONS = {
     "catalog",
     "users",
     "orders",
+    "returns",
     "marketing",
     "vouchers",
     "referrals",
@@ -36,5 +37,5 @@ export const ROLE_PERMISSIONS = {
   marketing: ["dashboard", "marketing", "vouchers", "referrals"],
 
   // Customer-facing ops: users, orders, and content moderation
-  cs: ["dashboard", "users", "orders", "moderation"],
+  cs: ["dashboard", "users", "orders", "returns", "moderation"],
 } as const;

@@ -79,9 +79,9 @@ export const menu: NavItem[] = [
   {
     icon: <RotateCcw />,
     name: "Returns",
-    roles: ["owner", "admin", "cs"],
+    permission: "returns",
     subItems: [
-      { name: "Queue", path: "/returns" },
+      { name: "Return Queue", path: "/returns" },
     ],
   },
   {

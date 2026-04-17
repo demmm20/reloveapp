@@ -72,9 +72,9 @@ export interface ReturnClaim {
 }
 
 export interface RefundSummary {
-  totalItemsRefund: number;
+  itemsRefund: number;
   shippingRefund: number;
-  gatewayRefund: number;
+  gatewayFeeRefund: number;
   totalRefund: number;
   sellerPenalty?: number;
   currency?: string;

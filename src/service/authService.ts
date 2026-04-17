@@ -16,7 +16,6 @@ export type LoginWithPasswordPayload = {
 export type LoginWithPasswordResponse = {
   message: string;
   userId: string;
-  role: string;
   tokens: {
     accessToken: string;
     expiresIn: number;
@@ -58,9 +57,9 @@ export const authService = {
 
   refreshToken: () => {
     //Mutex untuk refreshToken
-    return refreshLock.runExclusive(async () => {
+    return refreshLock.runExclusive("refreshToken", async () => {
       const headers = new AxiosHeaders();
-      buildDeviceHeaders({ headers } as any);
+      buildDeviceHeaders({ headers }, false);
 
       const res = await axios.post<RefreshTokenResponse>(
         `${BASE_URL}/admin/auth/refresh`,

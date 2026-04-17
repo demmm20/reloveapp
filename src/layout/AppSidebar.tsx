@@ -12,12 +12,17 @@ import {
 } from "../icons/index";
 import { ChartLine, MenuIcon, Package, RocketIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
 import SidebarWidget from "./SidebarWidget";
+import { useGetMe } from "@/features/auth/hooks/useGetMe";
+import { ROLE_PERMISSIONS } from "@/config/roles";
+import { parseMeProfile } from "@/service/authService";
+
 
 export type NavItem = {
   name: string;
   icon: React.ReactNode;
   path?: string;
   new?: boolean;
+  permission?: string;
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
@@ -28,10 +33,12 @@ export const menu: NavItem[] = [
     icon: <GridIcon />,
     name: "Dashboard",
     path: "/",
+    permission: "dashboard",
   },
   {
     name: "Analytics",
     icon: <ChartLine />,
+    permission: "analytics",
     subItems: [
       { name: "Overview", path: "/analytics" },
       { name: "Buyer", path: "/analytics/buyer" },
@@ -43,6 +50,7 @@ export const menu: NavItem[] = [
   {
     name: "Users",
     icon: <UserIcon />,
+    permission: "users",
     subItems: [
       { name: "Buyer", path: "/users/buyer" },
       { name: "Seller", path: "/users/seller" },
@@ -52,6 +60,7 @@ export const menu: NavItem[] = [
   {
     icon: <MenuIcon />,
     name: "Catalog",
+    permission: "catalog",
     subItems: [
       { name: "Products", path: "/catalog/products" },
       { name: "Categories", path: "/catalog/categories" },
@@ -61,6 +70,7 @@ export const menu: NavItem[] = [
   {
     icon: <Package />,
     name: "Orders",
+    permission: "orders",
     subItems: [
       { name: "Overview", path: "/orders" },
       { name: "List", path: "/orders/list" },
@@ -70,6 +80,7 @@ export const menu: NavItem[] = [
   {
     name: "Marketing",
     icon: <RocketIcon />,
+    permission: "marketing",
     subItems: [
       { name: "Vouchers", path: "/marketing/vouchers" },
     ],
@@ -77,6 +88,7 @@ export const menu: NavItem[] = [
   {
     name: "Safety",
     icon: <ShieldIcon />,
+    permission: "moderation",
     subItems: [
       { name: "Product Moderation", path: "/safety/product-moderation" },
     ],
@@ -87,6 +99,7 @@ export const others: NavItem[] = [
   {
     icon: <SettingsIcon />,
     name: "Settings",
+    permission: "settings",
     subItems: [
       { name: "Admin Roles", path: "/settings/admin-roles" },
     ],
@@ -210,13 +223,25 @@ export const tailadmin: NavItem[] = [
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+  const { data: meData } = useGetMe();
+  const profile = meData ? parseMeProfile(meData) : null;
+
+  const filterByRole = useCallback((items: NavItem[]) => {
+    if (!profile) return items.filter((item) => !item.permission);
+    const perms = ROLE_PERMISSIONS[profile.adminRole] as readonly string[];
+    return items.filter((item) =>
+      !item.permission || perms.includes("*") || perms.includes(item.permission)
+    );
+  }, [profile])
+
+
 
   const renderMenuItems = (
     navItems: NavItem[],
     menuType: MenuType
   ) => (
     <ul className="flex flex-col gap-1">
-      {navItems.map((nav, index) => (
+      {filterByRole(navItems).map((nav, index) => (
         <li key={nav.name}>
           {nav.subItems ? (
             <button
@@ -348,8 +373,6 @@ const AppSidebar: React.FC = () => {
   );
   const subMenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // const isActive = (path: string) => path === pathname;
-
   const isActive = useCallback((path: string) => path === pathname, [pathname]);
 
   useEffect(() => {
@@ -423,7 +446,7 @@ const AppSidebar: React.FC = () => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div
-        className={`py-8 flex  ${!isExpanded && !isHovered ? "xl:justify-center" : "justify-start"
+        className={`py-5 flex  ${!isExpanded && !isHovered ? "xl:justify-center" : "justify-start"
           }`}
       >
         <Link href="/">

@@ -42,7 +42,10 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         data: initData
     } = useInitAuth()
 
-    const { isLoading: meLoading, data: meData } = useGetMe({
+    const {
+        isLoading: meLoading,
+        data: meData
+    } = useGetMe({
         enabled: initSuccess,
     })
 
@@ -60,10 +63,9 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, [initError, router, initIsError])
 
     //Role access control
-
     useEffect(() => {
         if (meData) {
-            const adminRole = "it"
+            const adminRole = meData.adminRole as AdminRole
             const perms = ROLE_PERMISSIONS[adminRole] as readonly string[];
             const canAccess =
                 perms.includes("*") ||

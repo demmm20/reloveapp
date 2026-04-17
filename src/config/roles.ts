@@ -9,6 +9,7 @@ export type AdminRole = "owner" | "admin" | "it" | "marketing" | "cs";
  * the `permission` prop on NavItem in AppSidebar.tsx.
  */
 export const ROLE_PERMISSIONS = {
+  owner: ["*"],
   // Full access except role management — add keys as new sections are built
   admin: [
     "dashboard",

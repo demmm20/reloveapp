@@ -25,6 +25,8 @@ export default function AuthLayout({
                     height={48}
                     src="./images/logo/auth-logo.svg"
                     alt="Logo"
+                    style={{ height: "auto" }}
+
                   />
                 </Link>
                 <p className="text-center text-gray-400 dark:text-white/60">

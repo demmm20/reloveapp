@@ -39,14 +39,14 @@ export type RefreshTokenResponse = {
   // client-generated and must never be overwritten from a server response.
 };
 
-/** Raw shape returned by GET /admin/auth/me — adminRole is an unvalidated string. */
+/** Raw shape returned by GET /admin/auth/me — adminRole is an unvalidated string and may be null. */
 export type GetMeResponse = {
   userId: string;
   email: string;
   roles: string[];
-  adminRole: string;
+  adminRole: string | null;
   status: string;
-  lastLoginAt: string;
+  lastLoginAt: string | null;
 };
 
 /** Validated profile — adminRole has been checked against ADMIN_ROLES. */
@@ -55,7 +55,7 @@ export type MeProfile = Omit<GetMeResponse, "adminRole"> & {
 };
 
 export function parseMeProfile(raw: GetMeResponse): MeProfile | null {
-  if (!isValidRole(raw.adminRole)) return null;
+  if (!raw.adminRole || !isValidRole(raw.adminRole)) return null;
   return { ...raw, adminRole: raw.adminRole };
 }
 
@@ -91,7 +91,9 @@ export const authService = {
   },
 
   getMe: async () => {
-    const res = await apiCall.get<GetMeResponse>("/admin/auth/me");
-    return res.data;
+    const res = await apiCall.get<{ message: string; data: GetMeResponse }>(
+      "/admin/auth/me",
+    );
+    return res.data.data;
   },
 };

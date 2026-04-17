@@ -40,11 +40,6 @@ class SessionManager {
     this.deviceId = deviceId;
     return this.deviceId;
   }
-
-  setDeviceId(deviceId: string) {
-    this.deviceId = deviceId;
-    localStorage.setItem(this.DEVICE_ID_KEY, deviceId);
-  }
 }
 
 export const sessionManager = SessionManager.getInstance();

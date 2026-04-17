@@ -29,18 +29,22 @@ const AuthLoader = () => (
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
-    const { isSuccess, isLoading, isError, data } = useInitAuth()
+    const {
+        isSuccess: initSuccess,
+        isLoading: initLoading,
+        isError,
+        data: initData
+    } = useInitAuth()
 
-    useGetMe({
-        enabled: isSuccess
+    const { isLoading: meLoading } = useGetMe({
+        enabled: initSuccess,
     })
 
     useEffect(() => {
-        if (isSuccess && data) {
-            sessionManager.setAccessToken(data.accessToken)
-            sessionManager.setDeviceId(data.deviceId)
+        if (initSuccess && initData) {
+            sessionManager.setAccessToken(initData.accessToken)
         }
-    }, [isSuccess, data])
+    }, [initSuccess, initData])
 
     useEffect(() => {
         if (isError) {
@@ -48,7 +52,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [isError, router])
 
-    if (isLoading) return <AuthLoader />
+    if (initLoading || meLoading) return <AuthLoader />
 
     return (
         <>

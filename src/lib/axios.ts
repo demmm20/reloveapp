@@ -30,7 +30,7 @@ apiCall.interceptors.request.use(
     });
 
     if (typeof window !== "undefined") {
-      buildDeviceHeaders(config);
+      buildDeviceHeaders(config, true);
     }
 
     return config;
@@ -69,7 +69,6 @@ apiCall.interceptors.response.use(
       try {
         const res = await authService.refreshToken();
         sessionManager.setAccessToken(res.accessToken);
-        sessionManager.setDeviceId(res.deviceId);
         return apiCall(originalRequest);
       } catch (refreshError) {
         devConsole.log("Refresh token failed", refreshError);

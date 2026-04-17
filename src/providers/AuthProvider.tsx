@@ -31,25 +31,33 @@ const AuthLoader = () => (
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
-    const { isSuccess, isLoading, isError, data, error: initError } = useInitAuth()
     const pathname = usePathname()
 
-    const { data: meData } = useGetMe({
-        enabled: isSuccess
+
+    const {
+        isSuccess: initSuccess,
+        isLoading: initLoading,
+        isError: initIsError,
+        error: initError,
+        data: initData
+    } = useInitAuth()
+
+    const { isLoading: meLoading, data: meData } = useGetMe({
+        enabled: initSuccess,
     })
 
     useEffect(() => {
-        if (isSuccess && data) {
-            sessionManager.setAccessToken(data.accessToken)
+        if (initSuccess && initData) {
+            sessionManager.setAccessToken(initData.accessToken)
         }
-    }, [isSuccess, data])
+    }, [initSuccess, initData])
 
 
     useEffect(() => {
-        if (isAxiosError(initError) || isError) {
+        if (isAxiosError(initError) || initIsError) {
             router.replace('/signin')
         }
-    }, [initError, router, isError])
+    }, [initError, router, initIsError])
 
     //Role access control
 
@@ -67,7 +75,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [meData, pathname, router])
 
-    if (isLoading) return <AuthLoader />
+    if (initLoading || meLoading) return <AuthLoader />
 
     return (
         <>

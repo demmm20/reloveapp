@@ -5,6 +5,9 @@ const REFRESH_TOKEN_COOKIE =
   process.env.NEXT_PUBLIC_REFRESH_TOKEN_COOKIE ?? "refreshToken";
 
 export const proxy = async (req: NextRequest) => {
+  /**
+   * TODO: bagusnya sih validasi dari server frontend, bair gak ada flicker (JWT RS256 biar bisa share public key)
+   */
   const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
 
   devConsole.log("[MIDDLEWARE]", {

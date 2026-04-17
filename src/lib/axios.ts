@@ -1,6 +1,5 @@
 import { authService } from "@/service/authService";
 import { sessionManager } from "@/service/sessionManager";
-import { AsyncLock } from "@/utils/asyncLock";
 import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
 import { devConsole } from "@/utils/devConsole";
 import axios from "axios";
@@ -31,20 +30,13 @@ apiCall.interceptors.request.use(
     });
 
     if (typeof window !== "undefined") {
-      buildDeviceHeaders(config);
-
-      const accessToken = sessionManager.getAccessToken();
-      if (accessToken) {
-        config.headers["Authorization"] = `Bearer ${accessToken}`;
-      }
+      buildDeviceHeaders(config, true);
     }
 
     return config;
   },
   (error) => Promise.reject(error),
 );
-
-const refreshLock = new AsyncLock(); //instance dari asynLock
 
 //interceptor response
 apiCall.interceptors.response.use(
@@ -75,10 +67,8 @@ apiCall.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        await refreshLock.runExclusive(async () => {
-          const res = await authService.refreshToken();
-          sessionManager.setAccessToken(res.accessToken);
-        });
+        const res = await authService.refreshToken();
+        sessionManager.setAccessToken(res.accessToken);
         return apiCall(originalRequest);
       } catch (refreshError) {
         devConsole.log("Refresh token failed", refreshError);

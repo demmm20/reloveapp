@@ -11,7 +11,7 @@ export const getUseGetInitAuth = () => ["init-auth"];
 
 export const useInitAuth = (queryConfig: UseInitAuthOption = {}) => {
   return useQuery({
-    queryKey: ["init-auth"],
+    queryKey: getUseGetInitAuth(),
     queryFn: authService.refreshToken,
     ...queryConfig,
   });

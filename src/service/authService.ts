@@ -1,6 +1,9 @@
 import { apiCall, BASE_URL } from "@/lib/axios";
 import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
+import { AsyncLock } from "@/utils/asyncLock";
 import axios, { AxiosHeaders } from "axios";
+
+const refreshLock = new AsyncLock();
 
 export type LoginWithPasswordPayload = {
   /**
@@ -13,7 +16,6 @@ export type LoginWithPasswordPayload = {
 export type LoginWithPasswordResponse = {
   message: string;
   userId: string;
-  role: string;
   tokens: {
     accessToken: string;
     expiresIn: number;
@@ -53,16 +55,19 @@ export const authService = {
     return res.data;
   },
 
-  refreshToken: async () => {
-    const headers = new AxiosHeaders();
-    buildDeviceHeaders({ headers } as any);
+  refreshToken: () => {
+    //Mutex untuk refreshToken
+    return refreshLock.runExclusive("refreshToken", async () => {
+      const headers = new AxiosHeaders();
+      buildDeviceHeaders({ headers }, false);
 
-    const res = await axios.post<RefreshTokenResponse>(
-      `${BASE_URL}/admin/auth/refresh`,
-      {},
-      { withCredentials: true, headers },
-    );
-    return res.data;
+      const res = await axios.post<RefreshTokenResponse>(
+        `${BASE_URL}/admin/auth/refresh`,
+        {},
+        { withCredentials: true, headers },
+      );
+      return res.data;
+    });
   },
 
   forgetPassword: async (payload: ForgetPasswordPayload) => {

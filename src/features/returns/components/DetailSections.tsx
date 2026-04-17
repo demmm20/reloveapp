@@ -363,6 +363,124 @@ export function EvidenceHistorySection({
   );
 }
 
+type AddressSnapshot = {
+  recipientName?: string;
+  fullAddress?: string;
+  city?: string;
+  postalCode?: string;
+};
+
+type ShipmentSnapshot = {
+  courier?: string;
+  service?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  estimatedDelivery?: string;
+};
+
+function AddressCard({
+  label,
+  addr,
+}: {
+  label: string;
+  addr: AddressSnapshot;
+}) {
+  return (
+    <div>
+      <p className="text-theme-xs font-medium text-gray-500 dark:text-gray-400">
+        {label}
+      </p>
+      <p className="mt-1 text-theme-sm text-gray-800 dark:text-white/90">
+        {addr.recipientName ?? "—"}
+      </p>
+      <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+        {addr.fullAddress ?? "—"}
+      </p>
+      {addr.city && (
+        <p className="text-theme-xs text-gray-400">
+          {addr.city}, {addr.postalCode}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ShippingSection({ data }: { data: ReturnRequest }) {
+  const s = data.shipping;
+  if (!s) return null;
+
+  const shipment = s.shipment as ShipmentSnapshot | null | undefined;
+  const buyerAddr = s.buyerAddress as AddressSnapshot | null | undefined;
+  const sellerAddr = s.sellerAddress as AddressSnapshot | null | undefined;
+  const hasShipment = !!shipment?.trackingNumber;
+
+  return (
+    <SectionCard title="Return Shipping">
+      <div className="space-y-4">
+        {/* Addresses */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {buyerAddr && <AddressCard label="Pickup (Buyer)" addr={buyerAddr} />}
+          {sellerAddr && (
+            <AddressCard label="Destination (Seller)" addr={sellerAddr} />
+          )}
+        </div>
+
+        {/* Shipment info */}
+        {hasShipment ? (
+          <div className="rounded-lg border border-gray-100 p-3 dark:border-white/[0.05]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                  Courier
+                </p>
+                <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                  {shipment?.courier ?? "—"}{" "}
+                  <span className="font-normal text-gray-500">
+                    {shipment?.service}
+                  </span>
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                  Tracking #
+                </p>
+                {shipment?.trackingUrl ? (
+                  <a
+                    href={shipment.trackingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-theme-sm font-medium text-brand-500 hover:text-brand-600"
+                  >
+                    {shipment.trackingNumber}
+                  </a>
+                ) : (
+                  <p className="text-theme-sm font-medium text-gray-800 dark:text-white/90">
+                    {shipment?.trackingNumber}
+                  </p>
+                )}
+              </div>
+              {shipment?.estimatedDelivery && (
+                <div>
+                  <p className="text-theme-xs text-gray-500 dark:text-gray-400">
+                    Est. Delivery
+                  </p>
+                  <p className="text-theme-sm text-gray-800 dark:text-white/90">
+                    {shipment.estimatedDelivery}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="text-theme-sm text-gray-400 dark:text-gray-500">
+            Shipment not yet booked.
+          </p>
+        )}
+      </div>
+    </SectionCard>
+  );
+}
+
 export function TimelineSection({
   entries,
 }: {

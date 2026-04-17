@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { devConsole } from "./utils/devConsole";
 
-// TODO: Guard middleware nextjs perlu
 const REFRESH_TOKEN_COOKIE =
   process.env.NEXT_PUBLIC_REFRESH_TOKEN_COOKIE ?? "refreshToken";
 

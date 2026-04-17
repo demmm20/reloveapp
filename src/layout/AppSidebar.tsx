@@ -26,7 +26,7 @@ export type NavItem = {
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-type MenuType = "menu" | "others"
+type MenuType = "menu" | "others" | "tailadmin"
 
 export const menu: NavItem[] = [
   {
@@ -102,6 +102,119 @@ export const others: NavItem[] = [
     permission: "settings",
     subItems: [
       { name: "Admin Roles", path: "/settings/admin-roles" },
+    ],
+  },
+];
+
+export const tailadmin: NavItem[] = [
+  {
+    icon: <GridIcon />,
+    name: "UI Elements",
+    subItems: [
+      { name: "Alerts",        path: "/alerts" },
+      { name: "Avatars",       path: "/avatars" },
+      { name: "Badge",         path: "/badge" },
+      { name: "Breadcrumb",    path: "/breadcrumb" },
+      { name: "Buttons",       path: "/buttons" },
+      { name: "Buttons Group", path: "/buttons-group" },
+      { name: "Cards",         path: "/cards" },
+      { name: "Carousel",      path: "/carousel" },
+      { name: "Dropdowns",     path: "/dropdowns" },
+      { name: "Images",        path: "/images" },
+      { name: "Links",         path: "/links" },
+      { name: "List",          path: "/list" },
+      { name: "Modals",        path: "/modals" },
+      { name: "Notifications", path: "/notifications" },
+      { name: "Pagination",    path: "/pagination" },
+      { name: "Popovers",      path: "/popovers" },
+      { name: "Progress Bar",  path: "/progress-bar" },
+      { name: "Ribbons",       path: "/ribbons" },
+      { name: "Spinners",      path: "/spinners" },
+      { name: "Tabs",          path: "/tabs" },
+      { name: "Tooltips",      path: "/tooltips" },
+      { name: "Videos",        path: "/videos" },
+    ],
+  },
+  {
+    icon: <ChartLine />,
+    name: "Charts",
+    subItems: [
+      { name: "Bar Chart",  path: "/bar-chart" },
+      { name: "Line Chart", path: "/line-chart" },
+      { name: "Pie Chart",  path: "/pie-chart" },
+    ],
+  },
+  {
+    icon: <MenuIcon />,
+    name: "Forms",
+    subItems: [
+      { name: "Form Elements", path: "/form-elements" },
+      { name: "Form Layout",   path: "/form-layout" },
+    ],
+  },
+  {
+    icon: <Package />,
+    name: "Tables",
+    subItems: [
+      { name: "Basic Tables", path: "/basic-tables" },
+      { name: "Data Tables",  path: "/data-tables" },
+    ],
+  },
+  {
+    icon: <RocketIcon />,
+    name: "AI",
+    subItems: [
+      { name: "Code Generator",  path: "/code-generator" },
+      { name: "Image Generator", path: "/image-generator" },
+      { name: "Text Generator",  path: "/text-generator" },
+      { name: "Video Generator", path: "/video-generator" },
+    ],
+  },
+  {
+    icon: <Package />,
+    name: "E-commerce",
+    subItems: [
+      { name: "Add Product",         path: "/add-product" },
+      { name: "Billing",             path: "/billing" },
+      { name: "Create Invoice",      path: "/create-invoice" },
+      { name: "Invoices",            path: "/invoices" },
+      { name: "Products List",       path: "/products-list" },
+      { name: "Single Invoice",      path: "/single-invoice" },
+      { name: "Single Transaction",  path: "/single-transaction" },
+      { name: "Transactions",        path: "/transactions" },
+    ],
+  },
+  {
+    icon: <UserIcon />,
+    name: "Pages",
+    subItems: [
+      { name: "Blank",           path: "/blank" },
+      { name: "Calendar",        path: "/calendar" },
+      { name: "Chat",            path: "/chat" },
+      { name: "FAQ",             path: "/faq" },
+      { name: "File Manager",    path: "/file-manager" },
+      { name: "Integrations",    path: "/integrations" },
+      { name: "Pricing Tables",  path: "/pricing-tables" },
+      { name: "Profile",         path: "/profile" },
+      { name: "API Keys",        path: "/api-keys" },
+    ],
+  },
+  {
+    icon: <MenuIcon />,
+    name: "Email & Support",
+    subItems: [
+      { name: "Inbox",                  path: "/inbox" },
+      { name: "Inbox Details",          path: "/inbox-details" },
+      { name: "Support Tickets",        path: "/support-tickets" },
+      { name: "Support Ticket Reply",   path: "/support-ticket-reply" },
+    ],
+  },
+  {
+    icon: <ShieldIcon />,
+    name: "Task",
+    subItems: [
+      { name: "Task Kanban", path: "/task-kanban" },
+      { name: "Task List",   path: "/task-list" },
     ],
   },
 ];
@@ -268,6 +381,7 @@ const AppSidebar: React.FC = () => {
     const sections: { type: MenuType; items: NavItem[] }[] = [
       { type: "menu", items: menu },
       { type: "others", items: others },
+      { type: "tailadmin", items: tailadmin },
     ];
     sections.forEach(({ type, items }) => {
       items.forEach((nav, index) => {
@@ -398,6 +512,21 @@ const AppSidebar: React.FC = () => {
                 )}
               </h2>
               {renderMenuItems(others, "others")}
+            </div>
+            <div>
+              <h2
+                className={`mb-4 text-xs uppercase flex leading-5 text-gray-400 ${!isExpanded && !isHovered
+                  ? "xl:justify-center"
+                  : "justify-start"
+                  }`}
+              >
+                {isExpanded || isHovered || isMobileOpen ? (
+                  "TailAdmin Components"
+                ) : (
+                  <HorizontaLDots />
+                )}
+              </h2>
+              {renderMenuItems(tailadmin, "tailadmin")}
             </div>
           </div>
         </nav>

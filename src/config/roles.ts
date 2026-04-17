@@ -1,17 +1,49 @@
-export type AdminRole = "owner" | "admin" | "it" | "marketing" | "cs";
+export const ADMIN_ROLES = ["owner", "admin", "it", "marketing", "cs"] as const;
+export type AdminRole = (typeof ADMIN_ROLES)[number];
 
-/**
- * UI-level permission keys for each admin role.
- * Used to gate sidebar items and buttons — add keys as needed.
- *
- * "owner" uses wildcard "*" (all access).
- * All other roles list explicit permission keys that must match
- * the `permission` prop on NavItem in AppSidebar.tsx.
- */
-export const ROLE_PERMISSIONS = {
+export const PERMISSIONS = [
+  "dashboard",
+  "analytics",
+  "catalog",
+  "users",
+  "orders",
+  "marketing",
+  "vouchers",
+  "referrals",
+  "safety",
+  "logistics",
+  "payment-methods",
+  "settings",
+  "moderation",
+  "invoices",
+  "support",
+] as const;
+
+export type Permission = (typeof PERMISSIONS)[number];
+
+export const ROUTE_PERMISSION_MAP: Record<string, Permission> = {
+  "/": "dashboard",
+  "/analytics": "analytics",
+  "/users": "users",
+  "/catalog": "catalog",
+  "/orders": "orders",
+  "/marketing": "marketing",
+  "/vouchers": "vouchers",
+  "/referrals": "referrals",
+  "/safety": "safety",
+  "/logistics": "logistics",
+  "/payment-methods": "payment-methods",
+  "/settings": "settings",
+  "/moderation": "moderation",
+  "/invoices": "invoices",
+  "/support": "support",
+};
+
+export const ROLE_PERMISSIONS: Record<
+  AdminRole,
+  readonly (Permission | "*")[]
+> = {
   owner: ["*"],
-
-  // Full access except role management — add keys as new sections are built
   admin: [
     "dashboard",
     "analytics",
@@ -21,6 +53,7 @@ export const ROLE_PERMISSIONS = {
     "marketing",
     "vouchers",
     "referrals",
+    "safety",
     "logistics",
     "payment-methods",
     "settings",
@@ -28,13 +61,10 @@ export const ROLE_PERMISSIONS = {
     "invoices",
     "support",
   ],
-
-  // JNE, payment methods, and app settings
   it: ["dashboard", "logistics", "payment-methods", "settings"],
-
-  // Promotions and referral programs
   marketing: ["dashboard", "marketing", "vouchers", "referrals"],
+  cs: ["dashboard", "users", "orders", "moderation", "support"],
+};
 
-  // Customer-facing ops: users, orders, and content moderation
-  cs: ["dashboard", "users", "orders", "moderation"],
-} as const;
+export const isValidRole = (role: string): role is AdminRole =>
+  ADMIN_ROLES.includes(role as AdminRole);

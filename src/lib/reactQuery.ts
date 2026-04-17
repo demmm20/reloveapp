@@ -52,7 +52,7 @@ export type ApiFnReturnType<FnType extends AsyncFn> = Awaited<
 export type MutationOptionType<
   FnType extends AsyncFn,
   PayloadType,
-  ContextType,
+  ContextType = unknown,
 > = UseMutationOptions<
   ApiFnReturnType<FnType>,
   Error,

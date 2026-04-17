@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Notification from "../components/ui/notification/Notification";
 import { setToast } from "@/utils/toast";
 
@@ -41,7 +41,7 @@ export const ToastProvider = ({
 }) => {
     const [toasts, setToasts] = useState<ToastOptionType[]>([]);
 
-    const showToast = (toast: CreateToast) => {
+    const showToast = useCallback((toast: CreateToast) => {
         const id = Date.now();
 
         setToasts((prev) => [
@@ -56,12 +56,11 @@ export const ToastProvider = ({
         setTimeout(() => {
             setToasts((prev) => prev.filter((t) => t.id !== id));
         }, 3000);
-    };
+    }, [defaultPosition]);
 
-    // inject ke global
     useEffect(() => {
         setToast(showToast);
-    }, []);
+    }, [showToast]);
 
     const positionClasses: Record<ToastPosition, string> = {
         "top-right": "top-5 right-5",

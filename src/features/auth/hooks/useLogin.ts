@@ -30,7 +30,7 @@ export const useLogin = (options: UseLoginOption = {}) => {
     onError: (error) => {
       if (isAxiosError(error)) {
         showToast({
-          title: error.response?.data.message,
+          title: error.response?.data.message ?? "Internal Server Error",
           variant: "error",
         });
       }

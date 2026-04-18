@@ -96,8 +96,11 @@ export const authService = {
   },
 
   getMe: async () => {
+    // Goes through the Next.js proxy to avoid a direct browser→ngrok request
+    // which can hang indefinitely due to cross-origin network issues.
     const res = await apiCall.get<{ message: string; data: GetMeResponse }>(
-      "/admin/auth/me",
+      "/api/auth/me",
+      { baseURL: "" },
     );
     return res.data.data;
   },

@@ -14,13 +14,12 @@ if (!BASE_URL) {
 export const apiCall = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
-    // Only sent in local dev where the backend may be tunnelled through ngrok.
-    // Omitting it in production avoids an unnecessary CORS preflight header.
-    ...(process.env.NODE_ENV !== "production" && {
-      "ngrok-skip-browser-warning": "1",
-    }),
+    // Required to bypass ngrok's browser interstitial page.
+    // Harmless when the backend is not behind ngrok.
+    "ngrok-skip-browser-warning": "1",
   },
 });
 

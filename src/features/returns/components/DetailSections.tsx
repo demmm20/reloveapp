@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import ReturnStatusBadge from "./ReturnStatusBadge";
+import { MediaLightbox } from "./MediaLightbox";
 import type {
   AddressSnapshot,
   ReturnEvidenceEntry,
@@ -89,6 +91,12 @@ export function PartiesSection({ data }: { data: ReturnRequest }) {
 }
 
 export function ClaimSection({ data }: { data: ReturnRequest }) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const mediaItems = [
+    ...data.claim.photos.map((url) => ({ type: "photo" as const, url })),
+    ...data.claim.videos.map((url) => ({ type: "video" as const, url })),
+  ];
+
   return (
     <SectionCard title="Buyer Claim">
       <div className="space-y-3">
@@ -104,16 +112,14 @@ export function ClaimSection({ data }: { data: ReturnRequest }) {
             {data.claim.description || "—"}
           </p>
         </div>
-        {(data.claim.photos.length > 0 || data.claim.videos.length > 0) && (
+        {mediaItems.length > 0 && (
           <div>
             <p className="text-theme-xs text-gray-500">Evidence</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {data.claim.photos.map((url, i) => (
-                <a
+                <button
                   key={url}
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() => setLightboxIndex(i)}
                   className="relative block h-20 w-20 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
                 >
                   <Image
@@ -123,23 +129,31 @@ export function ClaimSection({ data }: { data: ReturnRequest }) {
                     sizes="80px"
                     className="object-cover"
                   />
-                </a>
+                </button>
               ))}
               {data.claim.videos.map((url, i) => (
-                <a
+                <button
                   key={url}
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() =>
+                    setLightboxIndex(data.claim.photos.length + i)
+                  }
                   className="flex h-20 w-20 items-center justify-center rounded-lg border border-gray-200 text-xs text-brand-500 dark:border-white/[0.05]"
                 >
                   Video {i + 1}
-                </a>
+                </button>
               ))}
             </div>
           </div>
         )}
       </div>
+      {lightboxIndex !== null && (
+        <MediaLightbox
+          items={mediaItems}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onNavigate={setLightboxIndex}
+        />
+      )}
     </SectionCard>
   );
 }
@@ -284,6 +298,54 @@ export function AdminReviewSection({ data }: { data: ReturnRequest }) {
   );
 }
 
+function EvidenceEntryMedia({ entry }: { entry: ReturnEvidenceEntry }) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const mediaItems = [
+    ...entry.photos.map((url) => ({ type: "photo" as const, url })),
+    ...entry.videos.map((url) => ({ type: "video" as const, url })),
+  ];
+  if (!mediaItems.length) return null;
+
+  return (
+    <>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {entry.photos.map((url, i) => (
+          <button
+            key={url}
+            onClick={() => setLightboxIndex(i)}
+            className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
+          >
+            <Image
+              src={url}
+              alt={`evidence photo ${i + 1}`}
+              fill
+              sizes="64px"
+              className="object-cover"
+            />
+          </button>
+        ))}
+        {entry.videos.map((url, i) => (
+          <button
+            key={url}
+            onClick={() => setLightboxIndex(entry.photos.length + i)}
+            className="flex h-16 w-16 items-center justify-center rounded-lg border border-gray-200 text-xs text-brand-500 dark:border-white/[0.05]"
+          >
+            Video {i + 1}
+          </button>
+        ))}
+      </div>
+      {lightboxIndex !== null && (
+        <MediaLightbox
+          items={mediaItems}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onNavigate={setLightboxIndex}
+        />
+      )}
+    </>
+  );
+}
+
 export function EvidenceHistorySection({
   entries,
 }: {
@@ -312,38 +374,7 @@ export function EvidenceHistorySection({
                 {e.description}
               </p>
             )}
-            {(e.photos.length > 0 || e.videos.length > 0) && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {e.photos.map((url, i) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
-                  >
-                    <Image
-                      src={url}
-                      alt={`evidence photo ${i + 1}`}
-                      fill
-                      sizes="64px"
-                      className="object-cover"
-                    />
-                  </a>
-                ))}
-                {e.videos.map((url, i) => (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex h-16 w-16 items-center justify-center rounded-lg border border-gray-200 text-xs text-brand-500 dark:border-white/[0.05]"
-                  >
-                    Video {i + 1}
-                  </a>
-                ))}
-              </div>
-            )}
+            <EvidenceEntryMedia entry={e} />
           </div>
         ))}
       </div>

@@ -72,7 +72,7 @@ export default function ActionDialog({
       <div className="mt-6 space-y-4">
         <div>
           <Label>
-            Pesan ke buyer/seller
+            Pesan
             {requireMessage && <span className="text-error-500"> *</span>}
           </Label>
           <TextArea

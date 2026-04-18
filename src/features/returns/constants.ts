@@ -1,4 +1,4 @@
-import { ReturnStatus, ReturnStatusValue } from "./types";
+import { ReturnStatus, type ReturnStatusValue } from "./types";
 
 type BadgeColor =
   | "primary"

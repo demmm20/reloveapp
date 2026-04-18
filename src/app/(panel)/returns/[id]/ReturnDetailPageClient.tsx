@@ -41,7 +41,7 @@ export default function ReturnDetailPageClient() {
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-error-200 bg-error-50 p-6 text-center text-sm text-error-600">
+        <div className="rounded-xl border border-error-200 bg-error-50 p-6 text-center text-sm text-error-600 dark:border-error-500/30 dark:bg-error-500/10 dark:text-error-400">
           Failed to load return.
         </div>
       )}

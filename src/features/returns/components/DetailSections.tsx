@@ -10,30 +10,10 @@ import type {
   ShipmentSnapshot,
 } from "../types";
 import { RETURN_STATUS_META } from "../constants";
+import { formatReturnDate, formatReturnCurrency } from "../utils";
 
-const formatDate = (iso?: string) => {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return iso;
-  }
-};
-
-const formatCurrency = (n: number | undefined, currency = "IDR") => {
-  if (n == null) return "—";
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(n);
-};
+const formatDate = formatReturnDate;
+const formatCurrency = formatReturnCurrency;
 
 function SectionCard({
   title,
@@ -130,7 +110,7 @@ export function ClaimSection({ data }: { data: ReturnRequest }) {
             <div className="mt-2 flex flex-wrap gap-2">
               {data.claim.photos.map((url, i) => (
                 <a
-                  key={`p-${i}`}
+                  key={url}
                   href={url}
                   target="_blank"
                   rel="noreferrer"
@@ -147,7 +127,7 @@ export function ClaimSection({ data }: { data: ReturnRequest }) {
               ))}
               {data.claim.videos.map((url, i) => (
                 <a
-                  key={`v-${i}`}
+                  key={url}
                   href={url}
                   target="_blank"
                   rel="noreferrer"
@@ -336,7 +316,7 @@ export function EvidenceHistorySection({
               <div className="mt-2 flex flex-wrap gap-2">
                 {e.photos.map((url, i) => (
                   <a
-                    key={`p-${i}`}
+                    key={url}
                     href={url}
                     target="_blank"
                     rel="noreferrer"
@@ -353,7 +333,7 @@ export function EvidenceHistorySection({
                 ))}
                 {e.videos.map((url, i) => (
                   <a
-                    key={`v-${i}`}
+                    key={url}
                     href={url}
                     target="_blank"
                     rel="noreferrer"

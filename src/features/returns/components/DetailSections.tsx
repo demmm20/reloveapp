@@ -44,6 +44,9 @@ export function ReturnHeader({ data }: { data: ReturnRequest }) {
           </h2>
           <ReturnStatusBadge status={data.status} size="md" />
         </div>
+        <p className="mt-0.5 text-theme-xs text-gray-400 dark:text-gray-500">
+          {data._id}
+        </p>
         <p className="mt-1 text-theme-xs text-gray-500 dark:text-gray-400">
           {RETURN_STATUS_META[data.status]?.description}
         </p>

@@ -61,9 +61,12 @@ export function parseMeProfile(raw: GetMeResponse): MeProfile | null {
 
 export const authService = {
   loginWithPassword: async (payload: LoginWithPasswordPayload) => {
+    // Goes through the Next.js proxy so the refreshToken cookie is set on the
+    // frontend domain (Vercel) rather than the backend domain (ngrok / Cloud Run).
     const res = await apiCall.post<LoginWithPasswordResponse>(
-      "/admin/auth/login",
+      "/api/auth/login",
       payload,
+      { baseURL: "" },
     );
     return res.data;
   },
@@ -73,8 +76,10 @@ export const authService = {
       const headers = new AxiosHeaders();
       buildDeviceHeaders({ headers }, false);
 
+      // Goes through the Next.js proxy so the cookie is forwarded server-side
+      // and the rotated cookie is re-set on the frontend domain.
       const res = await axios.post<RefreshTokenResponse>(
-        `${BASE_URL}/admin/auth/refresh`,
+        "/api/auth/refresh",
         {},
         { withCredentials: true, headers },
       );

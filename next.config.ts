@@ -18,22 +18,17 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "images.pexels.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
         hostname: "res.cloudinary.com",
         pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "media.relove.co.id",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.relove.id",
         pathname: "/**",
       },
     ],

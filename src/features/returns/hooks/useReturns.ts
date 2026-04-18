@@ -1,10 +1,19 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  type UseQueryResult,
+  type UseMutationResult,
+} from "@tanstack/react-query";
 import { returnsService } from "@/service/returnsService";
 import type {
   AdminReturnActionPayload,
   AdminSetApprovedItemsPayload,
   BookReturnShippingPayload,
   ReturnQueueQuery,
+  ReturnQueueResponse,
+  ReturnRequest,
+  ShippingRateOption,
 } from "../types";
 
 export const returnsKeys = {
@@ -16,13 +25,17 @@ export const returnsKeys = {
     [...returnsKeys.all, "shipping-rates", id] as const,
 };
 
-export const useReturnQueue = (query: ReturnQueueQuery) =>
+export const useReturnQueue = (
+  query: ReturnQueueQuery,
+): UseQueryResult<ReturnQueueResponse> =>
   useQuery({
     queryKey: returnsKeys.queue(query),
     queryFn: () => returnsService.getQueue(query),
   });
 
-export const useReturnDetail = (id: string | undefined) =>
+export const useReturnDetail = (
+  id: string | undefined,
+): UseQueryResult<ReturnRequest> =>
   useQuery({
     queryKey: returnsKeys.detail(id ?? ""),
     queryFn: () => returnsService.getById(id as string),
@@ -32,7 +45,7 @@ export const useReturnDetail = (id: string | undefined) =>
 export const useReturnShippingRates = (
   id: string | undefined,
   enabled = false,
-) =>
+): UseQueryResult<ShippingRateOption[]> =>
   useQuery({
     queryKey: returnsKeys.shippingRates(id ?? ""),
     queryFn: () => returnsService.getShippingRates(id as string),
@@ -47,7 +60,9 @@ const useReturnMutationInvalidator = (id: string) => {
   };
 };
 
-export const useForwardReturn = (id: string) => {
+export const useForwardReturn = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -56,7 +71,9 @@ export const useForwardReturn = (id: string) => {
   });
 };
 
-export const useRejectReturn = (id: string) => {
+export const useRejectReturn = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -65,7 +82,9 @@ export const useRejectReturn = (id: string) => {
   });
 };
 
-export const useRequestBuyerRevision = (id: string) => {
+export const useRequestBuyerRevision = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -74,7 +93,9 @@ export const useRequestBuyerRevision = (id: string) => {
   });
 };
 
-export const useRequestSellerRevision = (id: string) => {
+export const useRequestSellerRevision = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -83,7 +104,9 @@ export const useRequestSellerRevision = (id: string) => {
   });
 };
 
-export const useFinalApproveReturn = (id: string) => {
+export const useFinalApproveReturn = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -92,7 +115,9 @@ export const useFinalApproveReturn = (id: string) => {
   });
 };
 
-export const useFinalRejectReturn = (id: string) => {
+export const useFinalRejectReturn = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -101,7 +126,9 @@ export const useFinalRejectReturn = (id: string) => {
   });
 };
 
-export const useBookReturnShipping = (id: string) => {
+export const useBookReturnShipping = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, BookReturnShippingPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: BookReturnShippingPayload) =>
@@ -110,7 +137,9 @@ export const useBookReturnShipping = (id: string) => {
   });
 };
 
-export const useDisputeBuyerFault = (id: string) => {
+export const useDisputeBuyerFault = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -119,7 +148,9 @@ export const useDisputeBuyerFault = (id: string) => {
   });
 };
 
-export const useDisputeSellerFault = (id: string) => {
+export const useDisputeSellerFault = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>
@@ -128,7 +159,9 @@ export const useDisputeSellerFault = (id: string) => {
   });
 };
 
-export const useSetApprovedItems = (id: string) => {
+export const useSetApprovedItems = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminSetApprovedItemsPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminSetApprovedItemsPayload) =>
@@ -137,7 +170,9 @@ export const useSetApprovedItems = (id: string) => {
   });
 };
 
-export const useRequestBuyerDisputeEvidence = (id: string) => {
+export const useRequestBuyerDisputeEvidence = (
+  id: string,
+): UseMutationResult<ReturnRequest, Error, AdminReturnActionPayload> => {
   const invalidate = useReturnMutationInvalidator(id);
   return useMutation({
     mutationFn: (payload: AdminReturnActionPayload) =>

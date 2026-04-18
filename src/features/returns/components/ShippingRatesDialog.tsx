@@ -91,13 +91,13 @@ export default function ShippingRatesDialog({
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-                {data.map((r: ShippingRateOption, idx: number) => {
+                {data.map((r: ShippingRateOption) => {
                   const isSelected =
                     selected?.courier === r.courier &&
                     selected?.service === r.service;
                   return (
                     <TableRow
-                      key={`${r.courier}-${r.service}-${idx}`}
+                      key={`${r.courier}-${r.service}-${r.price}`}
                       className={
                         isSelected
                           ? "bg-brand-50 dark:bg-brand-500/10 cursor-pointer"

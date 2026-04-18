@@ -14,35 +14,38 @@ import type {
   ReturnQueueQuery,
   ReturnStatusValue,
 } from "@/features/returns/types";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+
+const STATUS_OPTIONS = [
+  { value: "", label: "Actionable queue (default)" },
+  ...RETURN_STATUS_FILTER_OPTIONS.map((s) => ({
+    value: s,
+    label: RETURN_STATUS_META[s].label,
+  })),
+];
+
+const REASON_OPTIONS = [
+  { value: "", label: "All reasons" },
+  ...RETURN_REASON_OPTIONS,
+];
 
 export default function ReturnsPageClient() {
   const [filters, setFilters] = useState<ReturnQueueQuery>({ limit: 20 });
   const [search, setSearch] = useState("");
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
 
+  const debouncedSearch = useDebouncedValue(search, 300);
+
   const query = useMemo<ReturnQueueQuery>(
     () => ({
       ...filters,
-      search: search.trim() || undefined,
+      search: debouncedSearch.trim() || undefined,
       cursor: cursorStack[cursorStack.length - 1] || undefined,
     }),
-    [filters, search, cursorStack],
+    [filters, debouncedSearch, cursorStack],
   );
 
   const { data, isLoading, isFetching, refetch } = useReturnQueue(query);
-
-  const statusOptions = [
-    { value: "", label: "Actionable queue (default)" },
-    ...RETURN_STATUS_FILTER_OPTIONS.map((s) => ({
-      value: s,
-      label: RETURN_STATUS_META[s].label,
-    })),
-  ];
-
-  const reasonOptions = [
-    { value: "", label: "All reasons" },
-    ...RETURN_REASON_OPTIONS,
-  ];
 
   return (
     <div>
@@ -61,7 +64,7 @@ export default function ReturnsPageClient() {
             />
           </div>
           <Select
-            options={statusOptions}
+            options={STATUS_OPTIONS}
             defaultValue={filters.status ?? ""}
             placeholder="Status"
             onChange={(v) => {
@@ -73,7 +76,7 @@ export default function ReturnsPageClient() {
             }}
           />
           <Select
-            options={reasonOptions}
+            options={REASON_OPTIONS}
             defaultValue={filters.reason ?? ""}
             placeholder="Reason"
             onChange={(v) => {

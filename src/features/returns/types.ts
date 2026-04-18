@@ -1,9 +1,3 @@
-/**
- * Shared types for Admin Returns feature.
- * Mirrors the shape returned by `toReturnResponse` in the backend
- * (see relove-be/src/returns/returns.service.ts).
- */
-
 export const ReturnStatus = {
   PENDING_ADMIN_REVIEW: "pending_admin_review",
   NEEDS_REVISION: "needs_revision",
@@ -101,11 +95,26 @@ export interface ReturnEvidenceEntry {
   videos: string[];
 }
 
+export interface AddressSnapshot {
+  recipientName?: string;
+  fullAddress?: string;
+  city?: string;
+  postalCode?: string;
+}
+
+export interface ShipmentSnapshot {
+  courier?: string;
+  service?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  estimatedDelivery?: string;
+}
+
 export interface ReturnShipping {
   shippingId: string | null;
-  shipment: unknown | null;
-  buyerAddress: unknown | null;
-  sellerAddress?: unknown | null;
+  shipment: ShipmentSnapshot | null;
+  buyerAddress: AddressSnapshot | null;
+  sellerAddress?: AddressSnapshot | null;
   weightInfo: unknown | null;
 }
 

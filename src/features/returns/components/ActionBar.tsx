@@ -177,31 +177,6 @@ export default function ActionBar({ data }: Props) {
             : key === "final-approve" || key === "dispute-seller-fault"
               ? "success"
               : "primary";
-        const run = (payload: { message: string; notes?: string }) => {
-          const mutation = (() => {
-            switch (key) {
-              case "forward":
-                return forward;
-              case "reject":
-                return reject;
-              case "request-revision":
-                return requestBuyerRevision;
-              case "request-seller-revision":
-                return requestSellerRevision;
-              case "final-approve":
-                return finalApprove;
-              case "final-reject":
-                return finalReject;
-              case "dispute-buyer-fault":
-                return disputeBuyer;
-              case "dispute-seller-fault":
-                return disputeSeller;
-              case "request-buyer-dispute-evidence":
-                return requestBuyerDisputeEvidence;
-            }
-          })();
-          mutation.mutate(payload, { onSuccess: close });
-        };
         const mutation = (() => {
           switch (key) {
             case "forward":
@@ -224,6 +199,9 @@ export default function ActionBar({ data }: Props) {
               return requestBuyerDisputeEvidence;
           }
         })();
+        const run = (payload: { message: string; notes?: string }) => {
+          mutation.mutate(payload, { onSuccess: close });
+        };
         return (
           <ActionDialog
             key={key}

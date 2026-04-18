@@ -1,10 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import ReturnStatusBadge from "./ReturnStatusBadge";
 import type {
+  AddressSnapshot,
   ReturnEvidenceEntry,
   ReturnRequest,
   ReturnTimelineEntry,
+  ShipmentSnapshot,
 } from "../types";
 import { RETURN_STATUS_META } from "../constants";
 
@@ -126,18 +129,19 @@ export function ClaimSection({ data }: { data: ReturnRequest }) {
             <p className="text-theme-xs text-gray-500">Evidence</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {data.claim.photos.map((url, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
                 <a
                   key={`p-${i}`}
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="block h-20 w-20 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
+                  className="relative block h-20 w-20 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
                 >
-                  <img
+                  <Image
                     src={url}
-                    alt={`claim-${i}`}
-                    className="h-full w-full object-cover"
+                    alt={`claim photo ${i + 1}`}
+                    fill
+                    sizes="80px"
+                    className="object-cover"
                   />
                 </a>
               ))}
@@ -171,12 +175,15 @@ export function ItemsSection({ data }: { data: ReturnRequest }) {
           >
             <div className="flex min-w-0 items-center gap-3">
               {it.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={it.image}
-                  alt={it.name}
-                  className="h-12 w-12 rounded object-cover"
-                />
+                <div className="relative h-12 w-12 shrink-0 rounded overflow-hidden">
+                  <Image
+                    src={it.image}
+                    alt={it.name}
+                    fill
+                    sizes="48px"
+                    className="object-cover"
+                  />
+                </div>
               ) : (
                 <div className="h-12 w-12 rounded bg-gray-100 dark:bg-gray-800" />
               )}
@@ -306,9 +313,9 @@ export function EvidenceHistorySection({
   return (
     <SectionCard title="Evidence History">
       <div className="space-y-4">
-        {entries.map((e, idx) => (
+        {entries.map((e) => (
           <div
-            key={`${e.timestamp}-${idx}`}
+            key={`${e.timestamp}-${e.context}`}
             className="rounded-lg border border-gray-100 p-3 dark:border-white/[0.05]"
           >
             <div className="flex items-center justify-between">
@@ -328,18 +335,19 @@ export function EvidenceHistorySection({
             {(e.photos.length > 0 || e.videos.length > 0) && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {e.photos.map((url, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <a
                     key={`p-${i}`}
                     href={url}
                     target="_blank"
                     rel="noreferrer"
-                    className="h-16 w-16 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
+                    className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200 dark:border-white/[0.05]"
                   >
-                    <img
+                    <Image
                       src={url}
-                      alt={`evidence-${i}`}
-                      className="h-full w-full object-cover"
+                      alt={`evidence photo ${i + 1}`}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
                     />
                   </a>
                 ))}
@@ -362,21 +370,6 @@ export function EvidenceHistorySection({
     </SectionCard>
   );
 }
-
-type AddressSnapshot = {
-  recipientName?: string;
-  fullAddress?: string;
-  city?: string;
-  postalCode?: string;
-};
-
-type ShipmentSnapshot = {
-  courier?: string;
-  service?: string;
-  trackingNumber?: string;
-  trackingUrl?: string;
-  estimatedDelivery?: string;
-};
 
 function AddressCard({
   label,
@@ -409,9 +402,9 @@ export function ShippingSection({ data }: { data: ReturnRequest }) {
   const s = data.shipping;
   if (!s) return null;
 
-  const shipment = s.shipment as ShipmentSnapshot | null | undefined;
-  const buyerAddr = s.buyerAddress as AddressSnapshot | null | undefined;
-  const sellerAddr = s.sellerAddress as AddressSnapshot | null | undefined;
+  const shipment = s.shipment;
+  const buyerAddr = s.buyerAddress;
+  const sellerAddr = s.sellerAddress;
   const hasShipment = !!shipment?.trackingNumber;
 
   return (
@@ -494,8 +487,8 @@ export function TimelineSection({
   return (
     <SectionCard title="Timeline">
       <ol className="relative space-y-4 border-l border-gray-200 pl-4 dark:border-white/[0.05]">
-        {sorted.map((t, idx) => (
-          <li key={idx}>
+        {sorted.map((t) => (
+          <li key={`${t.timestamp}-${t.status}`}>
             <div className="absolute -left-1.5 mt-1 h-3 w-3 rounded-full bg-brand-500" />
             <div className="flex flex-wrap items-center gap-2">
               <ReturnStatusBadge status={t.status} />

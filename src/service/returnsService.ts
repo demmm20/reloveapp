@@ -11,10 +11,6 @@ import type {
 
 const BASE = "/admin/returns";
 
-/**
- * Admin-facing wrapper around the NestJS `AdminReturnsController` endpoints.
- * See relove-be/src/returns/returns.controller.ts (AdminReturnsController).
- */
 export const returnsService = {
   getQueue: async (params: ReturnQueueQuery = {}) => {
     const res = await apiCall.get<ReturnQueueResponse>(BASE, { params });

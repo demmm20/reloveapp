@@ -16,9 +16,11 @@ export const apiCall = axios.create({
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    // Required to bypass ngrok's browser interstitial page.
-    // Harmless when the backend is not behind ngrok.
-    "ngrok-skip-browser-warning": "1",
+    // Only sent in local dev where the backend may be tunnelled through ngrok.
+    // Omitting it in production avoids an unnecessary CORS preflight header.
+    ...(process.env.NODE_ENV !== "production" && {
+      "ngrok-skip-browser-warning": "1",
+    }),
   },
 });
 

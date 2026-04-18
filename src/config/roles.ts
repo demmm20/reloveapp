@@ -11,6 +11,7 @@ export const PERMISSIONS = [
   "vouchers",
   "referrals",
   "safety",
+  "returns",
   "logistics",
   "payment-methods",
   "settings",
@@ -47,6 +48,7 @@ export const ROLE_PERMISSIONS = {
     "catalog",
     "users",
     "orders",
+    "returns",
     "marketing",
     "vouchers",
     "referrals",
@@ -65,3 +67,4 @@ export const ROLE_PERMISSIONS = {
 
 export const isValidRole = (role: string): role is AdminRole =>
   ADMIN_ROLES.includes(role as AdminRole);
+

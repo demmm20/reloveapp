@@ -10,7 +10,7 @@ import {
   HorizontaLDots,
   UserIcon,
 } from "../icons/index";
-import { ChartLine, MenuIcon, Package, RocketIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
+import { ChartLine, MenuIcon, Package, RocketIcon, RotateCcw, SettingsIcon, ShieldIcon } from 'lucide-react';
 import SidebarWidget from "./SidebarWidget";
 import { useGetMe } from "@/features/auth/hooks/useGetMe";
 import { ROLE_PERMISSIONS } from "@/config/roles";
@@ -75,6 +75,14 @@ export const menu: NavItem[] = [
       { name: "Overview", path: "/orders" },
       { name: "List", path: "/orders/list" },
       { name: "Issues", path: "/orders/issues" },
+    ],
+  },
+  {
+    icon: <RotateCcw />,
+    name: "Returns",
+    permission: "returns",
+    subItems: [
+      { name: "Return Queue", path: "/returns" },
     ],
   },
   {

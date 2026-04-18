@@ -1,9 +1,10 @@
 import { apiCall, BASE_URL } from "@/lib/axios";
 import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
-import { AsyncLock } from "@/utils/asyncLock";
+import { PromiseDedup } from "@/utils/asyncLock";
+import { AdminRole, isValidRole } from "@/config/roles";
 import axios, { AxiosHeaders } from "axios";
 
-const refreshLock = new AsyncLock();
+const refreshDedup = new PromiseDedup();
 
 export type LoginWithPasswordPayload = {
   /**
@@ -28,23 +29,35 @@ export type ForgetPasswordPayload = {
 };
 
 export type ForgetPasswordResponse = {
-  // TODO: DEFINE RESPONSE
+  // TODO RA-XX: define response shape once endpoint is finalised
 };
 
 export type RefreshTokenResponse = {
   accessToken: string;
   expiresIn: number;
-  deviceId: string;
+  // deviceId is returned by the BE but intentionally ignored — device ID is
+  // client-generated and must never be overwritten from a server response.
 };
 
+/** Raw shape returned by GET /admin/auth/me — adminRole is an unvalidated string and may be null. */
 export type GetMeResponse = {
   userId: string;
   email: string;
   roles: string[];
-  adminRole: string;
+  adminRole: string | null;
   status: string;
-  lastLoginAt: string;
+  lastLoginAt: string | null;
 };
+
+/** Validated profile — adminRole has been checked against ADMIN_ROLES. */
+export type MeProfile = Omit<GetMeResponse, "adminRole"> & {
+  adminRole: AdminRole;
+};
+
+export function parseMeProfile(raw: GetMeResponse): MeProfile | null {
+  if (!raw.adminRole || !isValidRole(raw.adminRole)) return null;
+  return { ...raw, adminRole: raw.adminRole };
+}
 
 export const authService = {
   loginWithPassword: async (payload: LoginWithPasswordPayload) => {
@@ -56,8 +69,7 @@ export const authService = {
   },
 
   refreshToken: () => {
-    //Mutex untuk refreshToken
-    return refreshLock.runExclusive("refreshToken", async () => {
+    return refreshDedup.run("refreshToken", async () => {
       const headers = new AxiosHeaders();
       buildDeviceHeaders({ headers }, false);
 
@@ -79,7 +91,9 @@ export const authService = {
   },
 
   getMe: async () => {
-    const res = await apiCall.get<GetMeResponse>("/admin/auth/me");
-    return res.data;
+    const res = await apiCall.get<{ message: string; data: GetMeResponse }>(
+      "/admin/auth/me",
+    );
+    return res.data.data;
   },
 };

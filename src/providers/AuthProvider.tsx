@@ -1,9 +1,14 @@
 "use client"
+import { ROLE_PERMISSIONS } from "@/config/roles";
+import { useToast } from "@/context/ToastContex";
 import { useGetMe } from "@/features/auth/hooks/useGetMe";
 import { useInitAuth } from "@/features/auth/hooks/useInitAuth";
+import { parseMeProfile } from "@/service/authService";
 import { sessionManager } from "@/service/sessionManager";
+import { getPermissionFromPath } from "@/utils/getPermissionFromPath";
+import { isAxiosError } from "axios";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const AuthLoader = () => (
@@ -29,35 +34,73 @@ const AuthLoader = () => (
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const router = useRouter();
+    const pathname = usePathname();
+    const { showToast } = useToast();
+
     const {
         isSuccess: initSuccess,
         isLoading: initLoading,
-        isError,
+        error: initError,
         data: initData
-    } = useInitAuth()
+    } = useInitAuth();
 
-    const { isLoading: meLoading } = useGetMe({
-        enabled: initSuccess,
-    })
+    const {
+        isLoading: meLoading,
+        data: meData
+    } = useGetMe({ enabled: initSuccess });
 
     useEffect(() => {
         if (initSuccess && initData) {
-            sessionManager.setAccessToken(initData.accessToken)
+            sessionManager.setAccessToken(initData.accessToken);
         }
-    }, [initSuccess, initData])
+    }, [initSuccess, initData]);
 
     useEffect(() => {
-        if (isError) {
-            router.replace("/signin")
+        if (isAxiosError(initError)) {
+            showToast({
+                title: initError?.response?.data.message ?? "Internal Server Error",
+                variant: "error",
+            });
+            router.replace('/signin');
         }
-    }, [isError, router])
+    }, [initError, router, showToast]);
 
-    if (initLoading || meLoading) return <AuthLoader />
+    useEffect(() => {
+        if (!meData) return;
+        if (pathname === "/error-403" || pathname === "/signin") return;
 
-    return (
-        <>
-            {children}
-        </>
-    )
-}
+        const profile = parseMeProfile(meData);
+
+        if (!profile) {
+            showToast({
+                title: "You don't have permission to access this page",
+                variant: "error",
+            });
+            router.replace("/error-403");
+            return;
+        }
+
+        const perms = ROLE_PERMISSIONS[profile.adminRole];
+        const requiredPermission = getPermissionFromPath(pathname);
+
+        if (!requiredPermission) return;
+
+        const permsWide = perms as readonly string[];
+        const canAccess =
+            permsWide.includes("*") || permsWide.includes(requiredPermission);
+
+        if (!canAccess) {
+            showToast({
+                title: "You don't have permission to access this page",
+                variant: "error",
+            });
+            router.replace("/error-403");
+        }
+    }, [meData, pathname, router, showToast]);
+
+    if (initLoading || meLoading) return <AuthLoader />;
+
+    return <>{children}</>;
+};
+
 export default AuthProvider;

@@ -38,6 +38,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+<<<<<<< HEAD
 <<<<<<< Updated upstream
 next-env.d.ts
 =======
@@ -45,3 +46,8 @@ next-env.d.ts
 
 docs/*
 >>>>>>> Stashed changes
+=======
+next-env.d.ts
+
+docs/*
+>>>>>>> origin/staging

@@ -53,17 +53,13 @@ apiCall.interceptors.response.use(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const originalRequest = error.config as any;
 
-    devConsole.log("[API ERROR]", {
+    devConsole.error("[API ERROR]", {
       url: error.config?.url,
       status: error.response?.status,
       data: error.response?.data,
     });
 
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      error.response?.data?.message === "jwt expired"
-    ) {
+    if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {
@@ -71,7 +67,7 @@ apiCall.interceptors.response.use(
         sessionManager.setAccessToken(res.accessToken);
         return apiCall(originalRequest);
       } catch (refreshError) {
-        devConsole.log("Refresh token failed", refreshError);
+        devConsole.error("[API] Refresh token failed", refreshError);
         throw refreshError;
       }
     }

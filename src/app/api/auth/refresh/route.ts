@@ -41,10 +41,29 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json(data, { status: backendRes.status });
 
-  // Re-emit the rotated refreshToken cookie on the frontend domain
-  const setCookie = backendRes.headers.get("set-cookie");
-  if (setCookie) {
-    res.headers.set("set-cookie", setCookie);
+  // Parse and re-set the rotated refreshToken cookie using the Next.js
+  // cookies API — the only reliable way to set cookies on Vercel edge.
+  const setCookieHeader = backendRes.headers.get("set-cookie");
+  if (setCookieHeader) {
+    const parts = setCookieHeader.split("; ");
+    const eqIdx = parts[0].indexOf("=");
+    const cookieValue = eqIdx !== -1 ? parts[0].slice(eqIdx + 1) : "";
+    const maxAgePart = parts.find((p) =>
+      p.toLowerCase().startsWith("max-age="),
+    );
+    const maxAge = maxAgePart ? parseInt(maxAgePart.split("=")[1]) : undefined;
+
+    if (cookieValue) {
+      res.cookies.set({
+        name: REFRESH_TOKEN_COOKIE,
+        value: cookieValue,
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+        path: "/",
+        ...(maxAge !== undefined ? { maxAge } : {}),
+      });
+    }
   }
 
   return res;

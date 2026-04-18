@@ -16,6 +16,9 @@ export const apiCall = axios.create({
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    // Required to bypass ngrok's browser interstitial page.
+    // Harmless when the backend is not behind ngrok.
+    "ngrok-skip-browser-warning": "1",
   },
 });
 

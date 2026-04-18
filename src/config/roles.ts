@@ -65,3 +65,6 @@ export const ROLE_PERMISSIONS = {
   cs: ["dashboard", "users", "orders", "moderation", "support"],
 } as const satisfies Record<AdminRole, readonly (Permission | "*")[]>;
 
+export const isValidRole = (role: string): role is AdminRole =>
+  ADMIN_ROLES.includes(role as AdminRole);
+

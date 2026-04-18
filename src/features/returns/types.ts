@@ -173,6 +173,7 @@ export interface ReturnQueueQuery {
   dateTo?: string;
   limit?: number;
   cursor?: string;
+  allStatuses?: boolean;
 }
 
 export interface AdminReturnActionPayload {

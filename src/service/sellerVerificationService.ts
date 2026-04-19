@@ -160,7 +160,6 @@ const generateMockRegistrations = (): SellerRegistration[] => {
 };
 
 const MOCK_REGISTRATIONS = generateMockRegistrations();
-console.log(`[MOCK] Generated ${MOCK_REGISTRATIONS.length} registrations`); // NEW: buat cek jumlah data
 
 const MOCK_IDENTITY: SellerRegistrationIdentity = {
   ktpImageUrl: "https://placehold.co/600x400?text=KTP",

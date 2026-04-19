@@ -89,6 +89,15 @@ export const menu: NavItem[] = [
       { name: "Product Moderation", path: "/safety/product-moderation" },
     ],
   },
+  {
+    name: "Content",
+    icon: <ImageIcon />,
+    subItems: [
+      { name: "Banners", path: "/content/banners" },
+      { name: "FAQ", path: "/content/faq" },
+      { name: "Legal Documents", path: "/content/legal" },
+    ],
+  },
 ];
 
 export const others: NavItem[] = [

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Modal } from "@/components/ui/modal";
 import { InfoRow } from "@/components/user-management/InfoRow";
 import { getSellerRegistrationIdentity } from "@/service/sellerVerificationService";
+import { getSellerIdentityQueryKey } from "@/constants/sellerVerification";
 import { formatDateId } from "@/utils/format";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -113,8 +114,8 @@ const ModalSkeleton = () => (
     <div className="flex flex-col gap-6 sm:flex-row">
       {/* Pictures skeleton */}
       <div className="flex flex-col gap-4 sm:w-56 sm:shrink-0">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex flex-col gap-2">
+        {["ktp", "selfie"].map((type) => (
+          <div key={type} className="flex flex-col gap-2">
             <div className="h-36 w-full rounded-xl bg-gray-100 dark:bg-gray-800" />
             <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
             <div className="h-8 w-32 rounded-lg bg-gray-100 dark:bg-gray-800" />
@@ -123,8 +124,8 @@ const ModalSkeleton = () => (
       </div>
       {/* Identity skeleton */}
       <div className="flex-1 space-y-3 pt-1">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="flex justify-between">
+        {["name", "nik", "dob", "address", "email", "phone"].map((field) => (
+          <div key={field} className="flex justify-between">
             <div className="h-4 w-24 rounded bg-gray-100 dark:bg-gray-800" />
             <div className="h-4 w-36 rounded bg-gray-100 dark:bg-gray-800" />
           </div>
@@ -162,7 +163,7 @@ export const SellerIdentityModal = ({
   const [rejectReason, setRejectReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["seller-identity", userId],
+    queryKey: getSellerIdentityQueryKey(userId),
     queryFn: () => getSellerRegistrationIdentity(userId!),
     enabled: !!userId && isOpen,
     staleTime: 60_000,
@@ -198,7 +199,7 @@ export const SellerIdentityModal = ({
             Review submitted documents carefully before approving verification.
           </p>
         </div>
-        {/* Rejection Banner - hanya tampil jika data rejected */}
+        {/* Rejection Banner — only shown when status is rejected */}
         {data?.verifStatus === "rejected" && data?.rejectionReason && (
           <div className="mb-6 rounded-xl border border-error-200 bg-error-50 p-4 dark:border-error-500/20 dark:bg-error-500/10">
             <div className="flex items-start gap-3">
@@ -234,7 +235,7 @@ export const SellerIdentityModal = ({
           </div>
         )}
 
-        {/* Previous Rejection Banner - tampil jika status pending tapi pernah ditolak */}
+        {/* Previous Rejection Banner — shown when status is pending but a prior rejection exists */}
         {data?.verifStatus === "pending" && data?.rejectionReason && (
           <div className="mb-6 rounded-xl border border-warning-200 bg-warning-50 p-4 dark:border-warning-500/20 dark:bg-warning-500/10">
             <div className="flex items-start gap-3">
@@ -255,7 +256,7 @@ export const SellerIdentityModal = ({
               </svg>
               <div className="flex-1">
                 <p className="text-sm font-semibold text-warning-700 dark:text-warning-400">
-                  ⚠️ Previous Rejection History
+                  Previous Rejection History
                 </p>
                 <p className="text-sm text-warning-600 dark:text-warning-300">
                   Reason: {data.rejectionReason}
@@ -278,15 +279,15 @@ export const SellerIdentityModal = ({
         ) : isError || !data ? (
           <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
             <p className="text-sm text-error-500 dark:text-error-400">
-              Gagal memuat data identitas.
+              Failed to load identity data.
             </p>
             <p className="text-xs text-gray-400">
-              Silakan tutup dan coba lagi.
+              Please close and try again.
             </p>
           </div>
         ) : (
           <div className="flex flex-col gap-6 sm:flex-row">
-            {/* ── Kiri: Pictures ── */}
+            {/* ── Left: Pictures ── */}
             <div className="flex flex-col gap-5 sm:w-52 sm:shrink-0">
               <p className="text-sm font-semibold text-gray-700 dark:text-white/80">
                 Pictures
@@ -368,7 +369,7 @@ export const SellerIdentityModal = ({
             {/* Divider */}
             <div className="hidden w-px bg-gray-200 sm:block dark:bg-gray-700" />
 
-            {/* ── Kanan: Identity Details ── */}
+            {/* ── Right: Identity Details ── */}
             <div className="flex-1">
               <p className="mb-2 text-sm font-semibold text-gray-700 dark:text-white/80">
                 Identity Details

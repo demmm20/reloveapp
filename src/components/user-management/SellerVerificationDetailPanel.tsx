@@ -16,8 +16,8 @@ interface SellerVerificationDetailPanelProps {
   item: SellerRegistration;
   onClose: () => void;
   onViewIdentity: (userId: string) => void;
-  //   onApprove: (userId: string) => void;
-  //   onDecline: (userId: string) => void;
+  onApprove: (userId: string) => void;
+  onDecline: (userId: string) => void;
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -26,8 +26,8 @@ export const SellerVerificationDetailPanel = ({
   item,
   onClose,
   onViewIdentity,
-  //   onApprove,
-  //   onDecline,
+  onApprove,
+  onDecline,
 }: SellerVerificationDetailPanelProps) => {
   const verifConfig = getRegistrationStatusConfig(item.verifStatus);
   const onCloseRef = useRef(onClose);
@@ -165,7 +165,7 @@ export const SellerVerificationDetailPanel = ({
         >
           View Identity Details
         </button>
-        {/* <div className="flex gap-3">
+        <div className="flex gap-3">
           <button
             onClick={() => onApprove(item.userId)}
             className="flex h-10 flex-1 items-center justify-center rounded-lg border border-success-300 text-sm font-medium text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
@@ -178,7 +178,7 @@ export const SellerVerificationDetailPanel = ({
           >
             Decline
           </button>
-        </div> */}
+        </div>
       </div>
     </div>
   );

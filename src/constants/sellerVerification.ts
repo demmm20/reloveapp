@@ -2,6 +2,9 @@
 
 export const SELLER_VERIFICATION_PAGE_SIZE = 10;
 
+export const getSellerIdentityQueryKey = (userId: string | null) =>
+  ["seller-identity", userId];
+
 export const getSellerVerificationListQueryKey = (
   search?: string,
   dateRange?: string,

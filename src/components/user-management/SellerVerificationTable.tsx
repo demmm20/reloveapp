@@ -254,7 +254,7 @@ export const SellerVerificationTable = ({
                   colSpan={6}
                   className="px-3 py-10 text-center text-sm text-error-500 sm:px-5"
                 >
-                  Gagal memuat data. Silakan refresh halaman.
+                  Failed to load data. Please refresh the page.
                 </td>
               </tr>
             </tbody>
@@ -265,7 +265,7 @@ export const SellerVerificationTable = ({
                   colSpan={6}
                   className="px-3 py-10 text-center text-sm text-gray-400 sm:px-5"
                 >
-                  Tidak ada data pending verifikasi.
+                  No pending verifications found.
                 </td>
               </tr>
             </tbody>
@@ -375,7 +375,7 @@ export const SellerVerificationTable = ({
       {/* Pagination */}
       {isFetching && !isLoading && (
         <div className="border-t border-gray-200 px-5 py-2 text-xs text-gray-400 dark:border-gray-800">
-          Memperbarui data...
+          Refreshing...
         </div>
       )}
       <Pagination page={page} total={total} onPageChange={onPageChange} />

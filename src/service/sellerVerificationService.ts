@@ -65,7 +65,7 @@ const generateMockRegistrations = (): SellerRegistration[] => {
     "Dodi",
     "Eva",
     "Feri",
-    "Gina", // NEW: +10 nama
+    "Gina",
   ];
 
   const lastNames = [
@@ -93,7 +93,7 @@ const generateMockRegistrations = (): SellerRegistration[] => {
     "Purnama",
     "Rachman",
     "Susanti",
-    "Utami", // NEW: +6 nama
+    "Utami",
   ];
 
   const statuses: Array<"pending" | "active" | "rejected"> = [
@@ -124,20 +124,17 @@ const generateMockRegistrations = (): SellerRegistration[] => {
   today.setHours(0, 0, 0, 0);
 
   for (let i = 0; i < 100; i++) {
-    // NEW: dari 50 jadi 100
     const firstName = firstNames[i % firstNames.length];
     const lastName = lastNames[i % lastNames.length];
     const name = `${firstName} ${lastName}`;
     const username = `${firstName.toLowerCase()}${lastName.toLowerCase()}${i + 1}`;
     const id = (i + 1).toString().padStart(3, "0");
 
-    // Join date: random dalam 1 tahun terakhir
     const joinDate = new Date(today);
     joinDate.setDate(today.getDate() - Math.floor(Math.random() * 365));
 
-    // Submitted at: random dalam 60 hari terakhir (biar lebih banyak yang masuk filter 7/30/90 hari)
     const submittedAt = new Date(today);
-    const daysAgo = Math.floor(Math.random() * 60); // 0-59 hari yang lalu
+    const daysAgo = Math.floor(Math.random() * 60);
     submittedAt.setDate(today.getDate() - daysAgo);
 
     results.push({
@@ -207,7 +204,7 @@ export const getSellerRegistrationList = async (
       );
     }
 
-    // 2. NEW: Filter by dateRange
+    // 2. Filter by dateRange
     if (params.dateRange && params.dateRange !== "all") {
       const now = new Date();
       let daysToSubtract = 0;
@@ -236,7 +233,6 @@ export const getSellerRegistrationList = async (
     const end = start + params.limit;
     const paginatedItems = filtered.slice(start, end);
 
-    // Simulasi network delay (biar keliatan loading)
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     return {

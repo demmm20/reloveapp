@@ -50,7 +50,7 @@ export const SellerVerificationDetailPanel = ({
       <div className="relative flex flex-col items-center gap-2 px-6 pb-4 pt-8">
         <button
           onClick={onClose}
-          aria-label="Tutup panel"
+          aria-label="Close panel"
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -119,7 +119,7 @@ export const SellerVerificationDetailPanel = ({
         />
         <InfoRow label="Total Orders" value={item.totalOrders} />
         <InfoRow label="Total Spent" value={formatRupiah(item.totalSpent)} />
-        {/* Rejection Reason - hanya tampil jika status rejected */}
+        {/* Rejection Reason — only shown when status is rejected */}
         {item.verifStatus === "rejected" && item.rejectionReason && (
           <div className="mt-3 rounded-lg border border-error-200 bg-error-50 p-3 dark:border-error-500/20 dark:bg-error-500/10">
             <p className="text-xs font-medium text-error-700 dark:text-error-400">
@@ -136,7 +136,7 @@ export const SellerVerificationDetailPanel = ({
           </div>
         )}
 
-        {/* Previous Rejection History - tampil jika status pending tapi pernah ditolak */}
+        {/* Previous Rejection History — shown when status is pending but a prior rejection exists */}
         {item.verifStatus === "pending" && item.rejectionReason && (
           <div className="mt-3 rounded-lg border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/20 dark:bg-warning-500/10">
             <p className="text-xs font-medium text-warning-700 dark:text-warning-400">

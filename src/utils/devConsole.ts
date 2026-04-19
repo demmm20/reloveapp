@@ -1,33 +1,15 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type LogFn = (...args: any[]) => void;
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const isDev = process.env.NODE_ENV !== "production";
 
-const noop: LogFn = () => {};
+const devConsoleObj: Partial<Console> = {};
+for (const key of Object.getOwnPropertyNames(Object.getPrototypeOf(console))) {
+  const fn = (console as any)[key];
+  if (typeof fn === "function") {
+    (devConsoleObj as any)[key] = (...args: any[]) => {
+      if (isDev) fn.apply(console, args);
+    };
+  }
+}
 
-const createLogger = (label: string) => {
-  const prefix = `[${label}]`;
-
-  return {
-    log: isDev
-      ? (...args: Parameters<LogFn>) => console.log(prefix, ...args)
-      : noop,
-    info: isDev
-      ? (...args: Parameters<LogFn>) => console.info(prefix, ...args)
-      : noop,
-    warn: isDev
-      ? (...args: Parameters<LogFn>) => console.warn(prefix, ...args)
-      : noop,
-    error: isDev
-      ? (...args: Parameters<LogFn>) => console.error(prefix, ...args)
-      : noop,
-    debug: isDev
-      ? (...args: Parameters<LogFn>) => console.debug(prefix, ...args)
-      : noop,
-    table: isDev
-      ? (...args: Parameters<LogFn>) => console.table(...args)
-      : noop,
-  };
-};
-
-export const devConsole = createLogger("DEV");
+export const devConsole = devConsoleObj as Console;

@@ -1,15 +1,19 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 const isDev = process.env.NODE_ENV !== "production";
 
-const devConsoleObj: Partial<Console> = {};
-for (const key of Object.getOwnPropertyNames(Object.getPrototypeOf(console))) {
-  const fn = (console as any)[key];
-  if (typeof fn === "function") {
-    (devConsoleObj as any)[key] = (...args: any[]) => {
-      if (isDev) fn.apply(console, args);
-    };
-  }
-}
+type ConsoleMethod = (...args: unknown[]) => unknown;
 
-export const devConsole = devConsoleObj as Console;
+export const devConsole = new Proxy({} as Console, {
+  get(_target, property: string | symbol) {
+    const value = Reflect.get(console, property);
+
+    if (typeof value !== "function") {
+      return value;
+    }
+
+    return (...args: unknown[]) => {
+      if (isDev) {
+        Reflect.apply(value as ConsoleMethod, console, args);
+      }
+    };
+  },
+});

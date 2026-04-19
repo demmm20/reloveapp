@@ -10,7 +10,7 @@ import {
   HorizontaLDots,
   UserIcon,
 } from "../icons/index";
-import { ChartLine, MenuIcon, Package, RocketIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
+import { ChartLine, ImageIcon, MenuIcon, Package, RocketIcon, SettingsIcon, ShieldIcon } from 'lucide-react';
 import SidebarWidget from "./SidebarWidget";
 
 export type NavItem = {
@@ -72,6 +72,13 @@ export const menu: NavItem[] = [
     icon: <RocketIcon />,
     subItems: [
       { name: "Vouchers", path: "/marketing/vouchers" },
+    ],
+  },
+  {
+    name: "Content",
+    icon: <ImageIcon />,
+    subItems: [
+      { name: "Banners", path: "/content/banners" },
     ],
   },
   {

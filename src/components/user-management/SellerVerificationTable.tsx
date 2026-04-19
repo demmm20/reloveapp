@@ -254,7 +254,7 @@ export const SellerVerificationTable = ({
                   colSpan={6}
                   className="px-3 py-10 text-center text-sm text-error-500 sm:px-5"
                 >
-                  Gagal memuat data. Silakan refresh halaman.
+                  Failed to load data. Please refresh the page.
                 </td>
               </tr>
             </tbody>
@@ -265,7 +265,7 @@ export const SellerVerificationTable = ({
                   colSpan={6}
                   className="px-3 py-10 text-center text-sm text-gray-400 sm:px-5"
                 >
-                  Tidak ada data pending verifikasi.
+                  No pending verifications found.
                 </td>
               </tr>
             </tbody>
@@ -342,13 +342,23 @@ export const SellerVerificationTable = ({
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => onApprove(item.userId)}
-                          className="rounded-lg border border-success-300 px-3 py-1.5 text-xs font-medium text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
+                          disabled={item.verifStatus !== "pending"}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                            item.verifStatus === "pending"
+                              ? "border-success-300 text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
+                              : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
+                          }`}
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => onDecline(item.userId)}
-                          className="rounded-lg border border-error-300 px-3 py-1.5 text-xs font-medium text-error-600 hover:bg-error-50 dark:border-error-700 dark:text-error-400 dark:hover:bg-error-500/10"
+                          disabled={item.verifStatus !== "pending"}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                            item.verifStatus === "pending"
+                              ? "border-error-300 text-error-600 hover:bg-error-50 dark:border-error-700 dark:text-error-400 dark:hover:bg-error-500/10"
+                              : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
+                          }`}
                         >
                           Decline
                         </button>
@@ -365,7 +375,7 @@ export const SellerVerificationTable = ({
       {/* Pagination */}
       {isFetching && !isLoading && (
         <div className="border-t border-gray-200 px-5 py-2 text-xs text-gray-400 dark:border-gray-800">
-          Memperbarui data...
+          Refreshing...
         </div>
       )}
       <Pagination page={page} total={total} onPageChange={onPageChange} />

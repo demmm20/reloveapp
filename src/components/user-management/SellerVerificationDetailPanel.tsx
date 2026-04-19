@@ -1,7 +1,7 @@
 // src/components/user-management/SellerVerificationDetailPanel.tsx
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   formatDateId,
@@ -9,20 +9,7 @@ import {
   getRegistrationStatusConfig,
 } from "@/utils/format";
 import type { SellerRegistration } from "@/types/sellerVerification";
-
-// ─── InfoRow ──────────────────────────────────────────────────────────────────
-
-const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div className="flex items-start justify-between gap-4 border-b border-gray-100 py-3 last:border-0 dark:border-gray-800">
-    <span className="shrink-0 text-sm text-gray-500 dark:text-gray-400">
-      {label}
-    </span>
-    <span className="break-all text-right text-sm font-medium text-gray-800 dark:text-white/90">
-      {value ?? "—"}
-    </span>
-  </div>
-);
-
+import { InfoRow } from "@/components/user-management/InfoRow";
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface SellerVerificationDetailPanelProps {
@@ -63,7 +50,7 @@ export const SellerVerificationDetailPanel = ({
       <div className="relative flex flex-col items-center gap-2 px-6 pb-4 pt-8">
         <button
           onClick={onClose}
-          aria-label="Tutup panel"
+          aria-label="Close panel"
           className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -132,6 +119,42 @@ export const SellerVerificationDetailPanel = ({
         />
         <InfoRow label="Total Orders" value={item.totalOrders} />
         <InfoRow label="Total Spent" value={formatRupiah(item.totalSpent)} />
+        {/* Rejection Reason — only shown when status is rejected */}
+        {item.verifStatus === "rejected" && item.rejectionReason && (
+          <div className="mt-3 rounded-lg border border-error-200 bg-error-50 p-3 dark:border-error-500/20 dark:bg-error-500/10">
+            <p className="text-xs font-medium text-error-700 dark:text-error-400">
+              Rejection Reason
+            </p>
+            <p className="text-sm text-error-600 dark:text-error-300">
+              {item.rejectionReason}
+            </p>
+            {item.rejectedAt && (
+              <p className="mt-1 text-xs text-error-500">
+                Rejected on: {formatDateId(item.rejectedAt)}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Previous Rejection History — shown when status is pending but a prior rejection exists */}
+        {item.verifStatus === "pending" && item.rejectionReason && (
+          <div className="mt-3 rounded-lg border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/20 dark:bg-warning-500/10">
+            <p className="text-xs font-medium text-warning-700 dark:text-warning-400">
+              Previous Rejection History
+            </p>
+            <p className="text-sm text-warning-600 dark:text-warning-300">
+              Reason: {item.rejectionReason}
+            </p>
+            {item.rejectedAt && (
+              <p className="mt-1 text-xs text-warning-500">
+                Rejected on: {formatDateId(item.rejectedAt)}
+              </p>
+            )}
+            <p className="mt-1 text-xs text-warning-500">
+              Seller has re-uploaded documents, pending review again
+            </p>
+          </div>
+        )}
       </div>
 
       {/* CTA */}

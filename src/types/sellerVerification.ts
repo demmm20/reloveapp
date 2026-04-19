@@ -15,6 +15,9 @@ export interface SellerRegistration {
   accountStatus: "active" | "suspended";
   totalOrders: number;
   totalSpent: number;
+  rejectionReason?: string;
+  rejectedAt?: string;
+  rejectedBy?: string;
 }
 
 export interface SellerRegistrationListResponse {
@@ -36,6 +39,9 @@ export interface SellerRegistrationIdentity {
   email: string | null;
   phone: string | null;
   nameMatchesAccount: boolean;
+  verifStatus?: "pending" | "active" | "rejected";
+  rejectionReason?: string;
+  rejectedAt?: string;
 }
 
 export interface SellerRegistrationSearchParams {

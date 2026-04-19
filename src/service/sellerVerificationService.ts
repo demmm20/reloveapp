@@ -10,7 +10,7 @@ import type {
 } from "@/types/sellerVerification";
 
 // ====================================================================
-// 🚧 MOCK MODE — HAPUS BLOK INI SEMUA SAAT BE SUDAH SIAP (RA-27~30)
+// 🚧 MOCK MODE — remove this entire block when BE is ready (RA-27~30)
 // ====================================================================
 const USE_MOCK = true;
 
@@ -65,7 +65,7 @@ const generateMockRegistrations = (): SellerRegistration[] => {
     "Dodi",
     "Eva",
     "Feri",
-    "Gina", // NEW: +10 nama
+    "Gina",
   ];
 
   const lastNames = [
@@ -93,7 +93,7 @@ const generateMockRegistrations = (): SellerRegistration[] => {
     "Purnama",
     "Rachman",
     "Susanti",
-    "Utami", // NEW: +6 nama
+    "Utami",
   ];
 
   const statuses: Array<"pending" | "active" | "rejected"> = [
@@ -124,20 +124,17 @@ const generateMockRegistrations = (): SellerRegistration[] => {
   today.setHours(0, 0, 0, 0);
 
   for (let i = 0; i < 100; i++) {
-    // NEW: dari 50 jadi 100
     const firstName = firstNames[i % firstNames.length];
     const lastName = lastNames[i % lastNames.length];
     const name = `${firstName} ${lastName}`;
     const username = `${firstName.toLowerCase()}${lastName.toLowerCase()}${i + 1}`;
     const id = (i + 1).toString().padStart(3, "0");
 
-    // Join date: random dalam 1 tahun terakhir
     const joinDate = new Date(today);
     joinDate.setDate(today.getDate() - Math.floor(Math.random() * 365));
 
-    // Submitted at: random dalam 60 hari terakhir (biar lebih banyak yang masuk filter 7/30/90 hari)
     const submittedAt = new Date(today);
-    const daysAgo = Math.floor(Math.random() * 60); // 0-59 hari yang lalu
+    const daysAgo = Math.floor(Math.random() * 60);
     submittedAt.setDate(today.getDate() - daysAgo);
 
     results.push({
@@ -153,6 +150,14 @@ const generateMockRegistrations = (): SellerRegistration[] => {
       accountStatus: i % 5 === 0 ? "suspended" : "active",
       totalOrders: Math.floor(Math.random() * 100),
       totalSpent: Math.floor(Math.random() * 10) * 100_000_000,
+      rejectionReason:
+        statuses[i % statuses.length] === "rejected"
+          ? "KTP blurry, please upload clear photo"
+          : undefined,
+      rejectedAt:
+        statuses[i % statuses.length] === "rejected"
+          ? new Date().toISOString()
+          : undefined,
     });
   }
 
@@ -173,15 +178,18 @@ const MOCK_IDENTITY: SellerRegistrationIdentity = {
   email: "jessicanjay@gmail.com",
   phone: "+6285804782539",
   nameMatchesAccount: true,
+  verifStatus: "rejected",
+  rejectionReason: "KTP blurry, please upload clear photo",
+  rejectedAt: new Date().toISOString(),
 };
 // ====================================================================
-// 🚧 AKHIR MOCK — SAMPAI SINI YANG DIHAPUS
+// 🚧 END MOCK
 // ====================================================================
 
 export const getSellerRegistrationList = async (
   params: SellerRegistrationSearchParams,
 ): Promise<SellerRegistrationListResponse> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     let filtered = [...MOCK_REGISTRATIONS];
 
@@ -196,7 +204,7 @@ export const getSellerRegistrationList = async (
       );
     }
 
-    // 2. NEW: Filter by dateRange
+    // 2. Filter by dateRange
     if (params.dateRange && params.dateRange !== "all") {
       const now = new Date();
       let daysToSubtract = 0;
@@ -216,13 +224,15 @@ export const getSellerRegistrationList = async (
 
       filtered = filtered.filter((r) => new Date(r.submittedAt) >= cutoffDate);
     }
+    filtered = filtered.filter(
+      (r) => r.verifStatus === "pending" || r.verifStatus === "rejected",
+    );
 
     // 3. Pagination
     const start = (params.page - 1) * params.limit;
     const end = start + params.limit;
     const paginatedItems = filtered.slice(start, end);
 
-    // Simulasi network delay (biar keliatan loading)
     await new Promise((resolve) => setTimeout(resolve, 300));
 
     return {
@@ -232,7 +242,7 @@ export const getSellerRegistrationList = async (
       pages: Math.ceil(filtered.length / params.limit),
     };
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     const res = await apiCall.get<{
@@ -256,11 +266,11 @@ export const getSellerRegistrationList = async (
 export const getSellerRegistrationIdentity = async (
   userId: string,
 ): Promise<SellerRegistrationIdentity> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     return Promise.resolve(MOCK_IDENTITY);
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     const res = await apiCall.get<{
@@ -277,11 +287,11 @@ export const getSellerRegistrationIdentity = async (
 export const approveSellerRegistration = async (
   userId: string,
 ): Promise<void> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     return Promise.resolve();
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     await apiCall.post(`/seller/admin/registration/${userId}/approve`);
@@ -293,15 +303,20 @@ export const approveSellerRegistration = async (
 
 export const rejectSellerRegistration = async (
   userId: string,
+  reason: string,
 ): Promise<void> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
-    return Promise.resolve();
+    console.log(`[MOCK] Rejected seller ${userId} with reason: ${reason}`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return;
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
-    await apiCall.post(`/seller/admin/registration/${userId}/reject`);
+    await apiCall.post(`/seller/admin/registration/${userId}/reject`, {
+      reason,
+    });
   } catch (e) {
     devConsole.error("[rejectSellerRegistration error]", e);
     throw e;

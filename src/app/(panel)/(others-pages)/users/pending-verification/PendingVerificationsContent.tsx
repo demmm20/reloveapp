@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Breadcrumb from "@/components/ui/breadcrumb/Breadcrumb";
 import { SellerVerificationTable } from "@/components/user-management/SellerVerificationTable";
 import { SellerVerificationDetailPanel } from "@/components/user-management/SellerVerificationDetailPanel";
+import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
 import {
   getSellerRegistrationList,
   approveSellerRegistration,
@@ -17,9 +18,6 @@ import {
 import type { DateRangeValue } from "@/constants/sellerVerification";
 import type { SellerRegistration } from "@/types/sellerVerification";
 
-// TODO RA-26: import SellerIdentityModal once RA-26 is implemented
-// import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
-
 export default function PendingVerificationsContent() {
   const queryClient = useQueryClient();
 
@@ -27,13 +25,8 @@ export default function PendingVerificationsContent() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [dateRange, setDateRange] = useState<DateRangeValue>("all");
-  const [selectedItem, setSelectedItem] = useState<SellerRegistration | null>(
-    null,
-  );
-
-  // TODO RA-26: state for identity modal
-  // const [identityUserId, setIdentityUserId] = useState<string | null>(null);
-  // const identityModal = useModal();
+  const [selectedItem, setSelectedItem] = useState<SellerRegistration | null>(null);
+  const [identityUserId, setIdentityUserId] = useState<string | null>(null);
 
   const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -53,7 +46,9 @@ export default function PendingVerificationsContent() {
   // Scroll to panel when an item is selected (mobile)
   useEffect(() => {
     if (selectedItem && panelRef.current) {
-      panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
     }
   }, [selectedItem]);
 
@@ -76,14 +71,17 @@ export default function PendingVerificationsContent() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getSellerVerificationListQueryKey() });
       setSelectedItem(null);
+      setIdentityUserId(null);
     },
   });
 
   const declineMutation = useMutation({
-    mutationFn: (userId: string) => rejectSellerRegistration(userId),
+    mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
+      rejectSellerRegistration(userId, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getSellerVerificationListQueryKey() });
       setSelectedItem(null);
+      setIdentityUserId(null);
     },
   });
 
@@ -101,18 +99,26 @@ export default function PendingVerificationsContent() {
   );
 
   const handleDecline = useCallback(
-    (userId: string) => declineMutation.mutate(userId),
+    (userId: string, reason: string) => declineMutation.mutate({ userId, reason }),
     [declineMutation],
   );
 
-  const handleViewIdentity = useCallback(
-    (_userId: string) => {
-      // TODO RA-26: open identity modal
-      // setIdentityUserId(_userId);
-      // identityModal.openModal();
-    },
-    [],
-  );
+  const handleViewIdentity = useCallback((userId: string) => {
+    setIdentityUserId(userId);
+  }, []);
+
+  const handleCloseIdentityModal = useCallback(() => {
+    setIdentityUserId(null);
+  }, []);
+
+  const handleSearchChange = useCallback((val: string) => setSearch(val), []);
+
+  const handleDateRangeChange = useCallback((val: DateRangeValue) => {
+    setDateRange(val);
+    setPage(1);
+  }, []);
+
+  const handleClosePanel = useCallback(() => setSelectedItem(null), []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -135,21 +141,16 @@ export default function PendingVerificationsContent() {
             page={page}
             onPageChange={setPage}
             search={search}
-            onSearchChange={(val) => {
-              setSearch(val);
-            }}
+            onSearchChange={handleSearchChange}
             dateRange={dateRange}
-            onDateRangeChange={(val) => {
-              setDateRange(val);
-              setPage(1);
-            }}
+            onDateRangeChange={handleDateRangeChange}
             isLoading={isLoading}
             isError={isError}
             isFetching={isFetching}
             onSelectItem={handleSelectItem}
             onViewIdentity={handleViewIdentity}
             onApprove={handleApprove}
-            onDecline={handleDecline}
+            onDecline={handleViewIdentity}
           />
         </div>
 
@@ -158,16 +159,21 @@ export default function PendingVerificationsContent() {
           <div ref={panelRef} className="w-full xl:w-80 xl:shrink-0">
             <SellerVerificationDetailPanel
               item={selectedItem}
-              onClose={() => setSelectedItem(null)}
+              onClose={handleClosePanel}
               onViewIdentity={handleViewIdentity}
-              onApprove={handleApprove}
-              onDecline={handleDecline}
             />
           </div>
         )}
       </div>
 
-      {/* TODO RA-26: add SellerIdentityModal here */}
+      {/* Identity Modal */}
+      <SellerIdentityModal
+        isOpen={identityUserId !== null}
+        onClose={handleCloseIdentityModal}
+        userId={identityUserId}
+        onApprove={handleApprove}
+        onDecline={handleDecline}
+      />
     </div>
   );
 }

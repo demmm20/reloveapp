@@ -110,6 +110,7 @@ export const others: NavItem[] = [
     permission: "settings",
     subItems: [
       { name: "Admin Roles", path: "/settings/admin-roles" },
+      { name: "Relove Warehouse", path: "/settings/relove-warehouse" },
     ],
   },
 ];

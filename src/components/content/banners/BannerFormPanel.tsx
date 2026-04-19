@@ -4,7 +4,7 @@
  * BannerFormPanel
  *
  * Self-contained slide-in panel for creating and editing banners.
- * Owns all form state: selected type, uploaded image URL, active toggle,
+ * Owns all form state: selected type, image URL, active toggle,
  * and field-level validation errors.
  *
  * Props contract (kept intentionally thin):
@@ -13,17 +13,18 @@
  *  - onSubmit      : called with a ready-to-POST payload; parent fires the API mutation
  *  - isPending     : disables buttons while parent mutation is in flight
  *  - onClose       : closes the panel without saving
+ *
+ * NOTE: The backend has no image upload endpoint. Banners reference images by
+ * URL (Cloudinary/CDN). Provide the full URL in the image field.
  */
 
-import { useEffect, useRef, useState } from "react";
-import { ImagePlus, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import Button from "@/components/ui/button/Button";
 import Switch from "@/components/form/switch/Switch";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
-import { Banner, BannerType, CreateBannerPayload, bannerService } from "@/service/bannerService";
-import { devConsole } from "@/utils/devConsole";
+import { Banner, BannerType, CreateBannerPayload } from "@/service/bannerService";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
@@ -31,131 +32,6 @@ const BANNER_TYPE_OPTIONS: { value: BannerType; label: string }[] = [
   { value: "hero", label: "Hero Banner" },
   { value: "promo_static", label: "Promo Static Banner" },
 ];
-
-// ─── ImageUploadField ──────────────────────────────────────────────────────────
-// Handles the full upload lifecycle:
-//   1. User picks file → instant local blob preview (no latency)
-//   2. File POSTs to /banners/admin/upload → Cloudinary
-//   3. Preview swaps to the returned CDN URL
-//   4. Parent receives the CDN URL via onUploadComplete
-
-interface ImageUploadFieldProps {
-  currentUrl?: string;
-  onUploadComplete: (url: string) => void;
-  error?: string;
-}
-
-function ImageUploadField({ currentUrl, onUploadComplete, error }: ImageUploadFieldProps) {
-  const [preview, setPreview] = useState<string | null>(currentUrl ?? null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // Sync preview when switching between edit targets
-  useEffect(() => {
-    setPreview(currentUrl ?? null);
-  }, [currentUrl]);
-
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Show local blob preview immediately for responsiveness
-    const blobUrl = URL.createObjectURL(file);
-    setPreview(blobUrl);
-    setUploadError(null);
-    setIsUploading(true);
-
-    try {
-      const { imageUrl } = await bannerService.uploadImage(file);
-      onUploadComplete(imageUrl);
-      // Replace blob URL with final CDN URL and revoke the blob
-      URL.revokeObjectURL(blobUrl);
-      setPreview(imageUrl);
-    } catch (err: unknown) {
-      devConsole.error("[BannerFormPanel] uploadImage failed:", err);
-      const msg =
-        err instanceof Error ? err.message : "Upload failed. Please try again.";
-      setUploadError(msg);
-      setPreview(null);
-      URL.revokeObjectURL(blobUrl);
-    } finally {
-      setIsUploading(false);
-      // Reset so the same file can be re-selected
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  }
-
-  function handleClear() {
-    setPreview(null);
-    onUploadComplete("");
-    if (inputRef.current) inputRef.current.value = "";
-  }
-
-  const displayError = error ?? uploadError;
-
-  return (
-    <div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        id="banner-image-upload"
-        onChange={handleFileChange}
-        disabled={isUploading}
-      />
-
-      {preview ? (
-        <div>
-          <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-            {/* Use a plain <img> here — this is an admin upload preview, not a
-                consumer page. next/image would require whitelisting every
-                Cloudinary URL pattern, adding maintenance burden for zero benefit. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={preview} alt="Banner preview" className="h-40 w-full object-cover" />
-          </div>
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={isUploading}
-              className="flex-1 rounded-lg border border-gray-300 bg-white py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-            >
-              {isUploading ? "Uploading…" : "Replace image"}
-            </button>
-            <button
-              type="button"
-              onClick={handleClear}
-              disabled={isUploading}
-              aria-label="Remove image"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-500 transition hover:bg-red-50 hover:text-red-500 disabled:opacity-50 dark:border-gray-700 dark:hover:bg-red-500/10"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <label
-          htmlFor="banner-image-upload"
-          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed py-8 transition ${
-            displayError
-              ? "border-red-400 bg-red-50 dark:bg-red-500/5"
-              : "border-gray-300 bg-gray-50 hover:border-brand-400 hover:bg-brand-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-brand-500"
-          } ${isUploading ? "pointer-events-none opacity-60" : ""}`}
-        >
-          <ImagePlus size={28} className={displayError ? "text-red-400" : "text-gray-400"} />
-          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
-            {isUploading ? "Uploading…" : "Click to upload banner image"}
-          </span>
-          <span className="text-xs text-gray-400">JPG, PNG, WebP</span>
-        </label>
-      )}
-
-      {displayError && <p className="mt-1.5 text-xs text-red-500">{displayError}</p>}
-    </div>
-  );
-}
 
 // ─── BannerFormPanel (exported) ────────────────────────────────────────────────
 
@@ -184,9 +60,7 @@ export default function BannerFormPanel({
   const [selectedType, setSelectedType] = useState<BannerType>(
     editingBanner?.type ?? defaultType,
   );
-  const [uploadedImageUrl, setUploadedImageUrl] = useState<string>(
-    editingBanner?.imageUrl ?? "",
-  );
+  const [imageUrl, setImageUrl] = useState<string>(editingBanner?.imageUrl ?? "");
   const [isActive, setIsActive] = useState<boolean>(editingBanner?.isActive ?? true);
   const [errors, setErrors] = useState<BannerFormErrors>({});
 
@@ -194,7 +68,7 @@ export default function BannerFormPanel({
   // reset all controlled state so the form reflects the new values.
   useEffect(() => {
     setSelectedType(editingBanner?.type ?? defaultType);
-    setUploadedImageUrl(editingBanner?.imageUrl ?? "");
+    setImageUrl(editingBanner?.imageUrl ?? "");
     setIsActive(editingBanner?.isActive ?? true);
     setErrors({});
   }, [editingBanner, defaultType]);
@@ -212,7 +86,7 @@ export default function BannerFormPanel({
   function validate(): BannerFormErrors {
     const errs: BannerFormErrors = {};
     if (!selectedType) errs.type = "Banner type is required.";
-    if (!uploadedImageUrl) errs.imageUrl = "Please upload a banner image.";
+    if (!imageUrl.trim()) errs.imageUrl = "Image URL is required.";
     return errs;
   }
 
@@ -229,8 +103,7 @@ export default function BannerFormPanel({
     const fd = new FormData(e.currentTarget);
     onSubmit({
       type: selectedType,
-      imageUrl: uploadedImageUrl,
-      title: (fd.get("title") as string).trim() || undefined,
+      imageUrl: imageUrl.trim(),
       route: (fd.get("route") as string).trim() || undefined,
       order: Number(fd.get("order")) || 0,
       isActive,
@@ -308,31 +181,29 @@ export default function BannerFormPanel({
               {errors.type && <p className="mt-1 text-xs text-red-500">{errors.type}</p>}
             </div>
 
-            {/* Image upload */}
+            {/* Image URL */}
             <div>
-              <Label>
-                Banner Image <span className="text-red-500">*</span>
+              <Label htmlFor="imageUrl">
+                Image URL <span className="text-red-500">*</span>
               </Label>
-              <ImageUploadField
-                currentUrl={editingBanner?.imageUrl}
-                onUploadComplete={(url) => {
-                  setUploadedImageUrl(url);
-                  if (url && errors.imageUrl) setErrors((p) => ({ ...p, imageUrl: undefined }));
-                }}
-                error={errors.imageUrl}
-              />
-            </div>
-
-            {/* Title */}
-            <div>
-              <Label htmlFor="title">Title (optional)</Label>
-              <Input
-                id="title"
-                name="title"
-                type="text"
-                placeholder="Sale up to 70%"
-                defaultValue={editingBanner?.title ?? ""}
-              />
+            <input
+              id="imageUrl"
+              name="imageUrl"
+              type="url"
+              placeholder="https://cdn.example.com/banner.jpg"
+              value={imageUrl}
+              onChange={(e) => {
+                setImageUrl(e.target.value);
+                if (errors.imageUrl) setErrors((p) => ({ ...p, imageUrl: undefined }));
+              }}
+              className={`h-11 w-full appearance-none rounded-lg border px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-none focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${errors.imageUrl ? "border-error-500 focus:border-error-300 focus:ring-error-500/20" : "border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700"}`}
+            />
+              {errors.imageUrl && (
+                <p className="mt-1 text-xs text-red-500">{errors.imageUrl}</p>
+              )}
+              <p className="mt-1 text-xs text-gray-400">
+                Paste a Cloudinary or CDN image URL directly.
+              </p>
             </div>
 
             {/* Route / Link */}
@@ -387,3 +258,4 @@ export default function BannerFormPanel({
     </>
   );
 }
+

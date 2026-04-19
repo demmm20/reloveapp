@@ -171,7 +171,7 @@ function DocEditor({ scope, type }: { scope: LegalContentScope; type: LegalConte
   // Populate editor once data loads — don't overwrite unsaved changes
   useEffect(() => {
     if (editor && data?.content && !dirty) {
-      editor.commands.setContent(data.content, false);
+      editor.commands.setContent(data.content);
     }
   }, [editor, data, dirty]);
 
@@ -236,7 +236,7 @@ function DocEditor({ scope, type }: { scope: LegalContentScope; type: LegalConte
           <div className="flex h-64 items-center justify-center text-sm text-gray-400 dark:text-gray-500">Loading…</div>
         ) : (
           <>
-            <Toolbar editor={editor} />
+            <Toolbar editor={editor!} />
             <EditorContent editor={editor} />
           </>
         )}
@@ -263,7 +263,7 @@ function DocEditor({ scope, type }: { scope: LegalContentScope; type: LegalConte
       </div>
 
       <VersionHistory scope={scope} type={type} onRestore={(content) => {
-        editor?.commands.setContent(content, false);
+        editor?.commands.setContent(content);
         setDirty(true);
         showToast({ variant: "info", title: "Version restored — save to apply" });
       }} />

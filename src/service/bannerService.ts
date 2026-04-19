@@ -6,7 +6,6 @@ export interface Banner {
   _id: string;
   type: BannerType;
   imageUrl: string;
-  title?: string;
   route?: string;
   routeParams?: string;
   order: number;
@@ -17,7 +16,6 @@ export interface Banner {
 export interface CreateBannerPayload {
   type: BannerType;
   imageUrl: string;
-  title?: string;
   route?: string;
   routeParams?: string;
   order?: number;
@@ -32,25 +30,7 @@ export const bannerService = {
     return res.data;
   },
 
-  uploadImage: async (file: File): Promise<{ imageUrl: string }> => {
-    const fd = new FormData();
-    fd.append("file", file);
-    // Do NOT manually set Content-Type — axios detects FormData and appends
-    // the correct boundary automatically. Setting it manually strips the
-    // boundary and breaks multipart parsing on the server.
-    // Explicitly clear Content-Type so axios doesn't forward the instance-level
-    // "application/json" default. The browser then sets multipart/form-data with
-    // the correct boundary automatically.
-    const res = await apiCall.post<{ imageUrl: string }>(
-      "/banners/admin/upload",
-      fd,
-      { headers: { "Content-Type": undefined } },
-    );
-    return res.data;
-  },
-
   create: async (payload: CreateBannerPayload): Promise<Banner> => {
-    // BE route: @Post() on @Controller('banners') → POST /banners
     const res = await apiCall.post<Banner>("/banners", payload);
     return res.data;
   },

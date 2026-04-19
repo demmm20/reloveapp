@@ -5,26 +5,29 @@ export type FaqItem = {
   category: string;
   question: string;
   answer: string;
-  orderIndex: number;
+  sort: number;
+  isActive: boolean;
   createdAt?: string;
 };
 
 export type CreateFaqPayload = Omit<FaqItem, "_id" | "createdAt">;
 export type UpdateFaqPayload = Partial<Omit<FaqItem, "_id" | "createdAt">>;
 
+export type ReorderFaqItem = { id: string; sort: number };
+
 export const faqService = {
   getAll: () =>
     apiCall.get<FaqItem[]>("/faq/admin").then((r) => r.data),
 
   create: (payload: CreateFaqPayload) =>
-    apiCall.post<FaqItem>("/faq", payload).then((r) => r.data),
+    apiCall.post<FaqItem>("/faq/admin", payload).then((r) => r.data),
 
   update: (id: string, payload: UpdateFaqPayload) =>
     apiCall.patch<FaqItem>(`/faq/admin/${id}`, payload).then((r) => r.data),
 
   delete: (id: string) =>
-    apiCall.delete<{ deleted: boolean }>(`/faq/admin/${id}`).then((r) => r.data),
+    apiCall.delete<void>(`/faq/admin/${id}`).then(() => undefined),
 
-  reorder: (ids: string[]) =>
-    apiCall.post<FaqItem[]>("/faq/admin/reorder", { ids }).then((r) => r.data),
+  reorder: (items: ReorderFaqItem[]) =>
+    apiCall.patch<void>("/faq/admin/reorder", { items }).then(() => undefined),
 };

@@ -115,7 +115,7 @@ function BannerRow({
           {banner.imageUrl ? (
             <Image
               src={banner.imageUrl}
-              alt={banner.title ?? "banner"}
+              alt="banner"
               width={80}
               height={48}
               className="h-12 w-20 object-cover"
@@ -130,15 +130,11 @@ function BannerRow({
       </td>
 
       <td className="px-4 py-3">
-        {banner.title ? (
-          <span className="text-sm text-gray-700 dark:text-gray-300">{banner.title}</span>
-        ) : (
-          <span className="text-sm italic text-gray-400">—</span>
-        )}
+        <span className="font-mono text-xs text-gray-500 dark:text-gray-400">{banner.imageUrl.split('/').pop()?.split('?')[0] ?? '—'}</span>
       </td>
 
       <td className="px-4 py-3 text-center">
-        <span className="text-sm text-gray-500 dark:text-gray-400">{index}</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{banner.order}</span>
       </td>
 
       <td className="px-4 py-3">
@@ -246,7 +242,7 @@ function BannersTable({
           <tr className="border-b border-gray-100 dark:border-gray-800">
             <th className="w-10 py-3 pl-5" />
             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Image</th>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Title</th>
+            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Filename</th>
             <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">Order</th>
             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Active</th>
             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400">Created</th>
@@ -473,7 +469,7 @@ export default function BannersContent() {
       {/* Delete confirmation */}
       <DeleteConfirmModal
         isOpen={deleteModal.isOpen}
-        bannerTitle={deletingBanner?.title}
+        bannerTitle={deletingBanner?.imageUrl.split('/').pop()?.split('?')[0]}
         onClose={() => {
           deleteModal.closeModal();
           setDeletingBanner(null);

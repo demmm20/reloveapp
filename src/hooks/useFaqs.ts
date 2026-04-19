@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { faqService, FaqItem, CreateFaqPayload, UpdateFaqPayload } from "@/service/faqService";
+import { faqService, FaqItem, CreateFaqPayload, UpdateFaqPayload, ReorderFaqItem } from "@/service/faqService";
 
 // ─── Query key factory ────────────────────────────────────────────────────────
 
@@ -43,8 +43,8 @@ export function useDeleteFaq() {
 export function useReorderFaqs() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (ids: string[]) => faqService.reorder(ids),
-    onSuccess: (updated) => qc.setQueryData(getFaqsQueryKey(), updated),
+    mutationFn: (items: ReorderFaqItem[]) => faqService.reorder(items),
+    onSuccess: () => qc.invalidateQueries({ queryKey: getFaqsQueryKey() }),
     onError: () => qc.invalidateQueries({ queryKey: getFaqsQueryKey() }),
   });
 }

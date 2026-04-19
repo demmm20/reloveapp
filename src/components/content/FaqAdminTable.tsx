@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DndProvider, useDrag, useDrop } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { faqService, FaqItem } from "@/service/faqService";
+import { FaqItem } from "@/service/faqService";
+import { useFaqs, useCreateFaq, useUpdateFaq, useDeleteFaq, useReorderFaqs } from "@/hooks/useFaqs";
 import { useToast } from "@/context/ToastContex";
 import {
   Table,
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Modal } from "@/components/ui/modal";
 import { PencilIcon, TrashBinIcon } from "@/icons";
 import { GripVertical } from "lucide-react";
 
@@ -59,31 +60,31 @@ function FaqRow({
   preview(drop(ref));
 
   return (
-    <TableRow
+    <tr
       ref={ref}
       className={`border-b border-gray-100 dark:border-gray-800 transition-opacity ${isDragging ? "opacity-40" : "opacity-100"}`}
     >
-      <TableCell className="px-4 py-3 w-10">
+      <td className="px-4 py-3 w-10">
         <span
-          ref={drag as unknown as React.Ref<HTMLSpanElement>}
+          ref={(node) => { drag(node); }}
           className="cursor-grab text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 inline-flex"
         >
           <GripVertical size={18} />
         </span>
-      </TableCell>
-      <TableCell className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 w-16">
-        {faq.orderIndex}
-      </TableCell>
-      <TableCell className="px-4 py-3 text-sm font-medium text-gray-800 dark:text-white/90 max-w-[220px] truncate">
+      </td>
+      <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 w-16">
+        {faq.sort}
+      </td>
+      <td className="px-4 py-3 text-sm font-medium text-gray-800 dark:text-white/90 max-w-[220px] truncate">
         {faq.category}
-      </TableCell>
-      <TableCell className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 max-w-xs truncate">
+      </td>
+      <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 max-w-xs truncate">
         {faq.question}
-      </TableCell>
-      <TableCell className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">
+      </td>
+      <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">
         {faq.answer}
-      </TableCell>
-      <TableCell className="px-4 py-3 w-24">
+      </td>
+      <td className="px-4 py-3 w-24">
         <div className="flex items-center gap-2">
           <button
             onClick={() => onEdit(faq)}
@@ -100,17 +101,17 @@ function FaqRow({
             <TrashBinIcon className="w-4 h-4" />
           </button>
         </div>
-      </TableCell>
-    </TableRow>
+      </td>
+    </tr>
   );
 }
 
 // ---------------------------------------------------------------------------
 // Inline form (add / edit)
 // ---------------------------------------------------------------------------
-type FormState = { category: string; question: string; answer: string; orderIndex: string };
+type FormState = { category: string; question: string; answer: string; sort: string };
 
-const EMPTY_FORM: FormState = { category: "", question: "", answer: "", orderIndex: "" };
+const EMPTY_FORM: FormState = { category: "", question: "", answer: "", sort: "" };
 
 function FaqForm({
   initial,
@@ -128,6 +129,7 @@ function FaqForm({
   const [form, setForm] = useState<FormState>(initial);
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((p) => ({ ...p, [k]: e.target.value }));
+
 
   const inputCls =
     "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90";
@@ -148,7 +150,7 @@ function FaqForm({
           <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
             Order Index
           </label>
-          <input className={inputCls} type="number" value={form.orderIndex} onChange={set("orderIndex")} placeholder="auto" />
+          <input className={inputCls} type="number" value={form.sort} onChange={set("sort")} placeholder="auto" />
         </div>
         <div className="sm:col-span-2">
           <label className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
@@ -202,32 +204,34 @@ function DeleteModal({
   loading: boolean;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900">
-        <h4 className="mb-2 text-base font-semibold text-gray-800 dark:text-white/90">Delete FAQ?</h4>
-        <p className="mb-1 text-sm text-gray-600 dark:text-gray-400">
-          This will permanently delete:
-        </p>
-        <p className="mb-5 rounded-lg bg-gray-50 px-3 py-2 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-white/80">
-          &ldquo;{faq.question}&rdquo;
-        </p>
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onCancel}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5"
-          >
-            Cancel
-          </button>
-          <button
-            disabled={loading}
-            onClick={onConfirm}
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-          >
-            {loading ? "Deleting…" : "Delete"}
-          </button>
-        </div>
+    <Modal
+      isOpen
+      onClose={onCancel}
+      className="relative m-5 w-full max-w-sm rounded-3xl bg-white p-6 sm:m-0 dark:bg-gray-900"
+    >
+      <h4 className="mb-2 text-base font-semibold text-gray-800 dark:text-white/90">Delete FAQ?</h4>
+      <p className="mb-1 text-sm text-gray-600 dark:text-gray-400">
+        This will permanently delete:
+      </p>
+      <p className="mb-5 rounded-lg bg-gray-50 px-3 py-2 text-sm font-medium text-gray-800 dark:bg-gray-800 dark:text-white/80">
+        &ldquo;{faq.question}&rdquo;
+      </p>
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={onCancel}
+          className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5"
+        >
+          Cancel
+        </button>
+        <button
+          disabled={loading}
+          onClick={onConfirm}
+          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {loading ? "Deleting…" : "Delete"}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -236,12 +240,8 @@ function DeleteModal({
 // ---------------------------------------------------------------------------
 export default function FaqAdminTable() {
   const { showToast } = useToast();
-  const queryClient = useQueryClient();
 
-  const { data: faqs = [], isLoading } = useQuery({
-    queryKey: ["faqs-admin"],
-    queryFn: faqService.getAll,
-  });
+  const { data: faqs = [], isLoading } = useFaqs();
 
   // Local ordered copy for optimistic drag-reorder
   const [localFaqs, setLocalFaqs] = useState<FaqItem[] | null>(null);
@@ -252,48 +252,10 @@ export default function FaqAdminTable() {
   const [deletingFaq, setDeletingFaq] = useState<FaqItem | null>(null);
 
   // Mutations
-  const createMut = useMutation({
-    mutationFn: faqService.create,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["faqs-admin"] });
-      setShowAddForm(false);
-      showToast({ variant: "success", title: "FAQ created" });
-    },
-    onError: () => showToast({ variant: "error", title: "Failed to create FAQ" }),
-  });
-
-  const updateMut = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof faqService.update>[1] }) =>
-      faqService.update(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["faqs-admin"] });
-      setEditingFaq(null);
-      showToast({ variant: "success", title: "FAQ updated" });
-    },
-    onError: () => showToast({ variant: "error", title: "Failed to update FAQ" }),
-  });
-
-  const deleteMut = useMutation({
-    mutationFn: faqService.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["faqs-admin"] });
-      setDeletingFaq(null);
-      showToast({ variant: "success", title: "FAQ deleted" });
-    },
-    onError: () => showToast({ variant: "error", title: "Failed to delete FAQ" }),
-  });
-
-  const reorderMut = useMutation({
-    mutationFn: faqService.reorder,
-    onSuccess: (updated) => {
-      queryClient.setQueryData(["faqs-admin"], updated);
-      setLocalFaqs(null);
-    },
-    onError: () => {
-      setLocalFaqs(null);
-      showToast({ variant: "error", title: "Failed to save order" });
-    },
-  });
+  const createMut = useCreateFaq();
+  const updateMut = useUpdateFaq();
+  const deleteMut = useDeleteFaq();
+  const reorderMut = useReorderFaqs();
 
   // Drag handlers
   const moveRow = useCallback(
@@ -310,30 +272,58 @@ export default function FaqAdminTable() {
 
   const handleDragEnd = useCallback(() => {
     if (!localFaqs) return;
-    reorderMut.mutate(localFaqs.map((f) => f._id));
-  }, [localFaqs, reorderMut]);
+    reorderMut.mutate(
+      localFaqs.map((f, i) => ({ id: f._id, sort: i })),
+      {
+        onSuccess: () => setLocalFaqs(null),
+        onError: () => {
+          setLocalFaqs(null);
+          showToast({ variant: "error", title: "Failed to save order" });
+        },
+      },
+    );
+  }, [localFaqs, reorderMut, showToast]);
 
   // Form submit handlers
   function handleCreate(form: FormState) {
-    createMut.mutate({
-      category: form.category,
-      question: form.question,
-      answer: form.answer,
-      orderIndex: form.orderIndex !== "" ? Number(form.orderIndex) : faqs.length,
-    });
+    createMut.mutate(
+      {
+        category: form.category,
+        question: form.question,
+        answer: form.answer,
+        sort: form.sort !== "" ? Number(form.sort) : faqs.length,
+        isActive: true,
+      },
+      {
+        onSuccess: () => {
+          setShowAddForm(false);
+          showToast({ variant: "success", title: "FAQ created" });
+        },
+        onError: () => showToast({ variant: "error", title: "Failed to create FAQ" }),
+      },
+    );
   }
 
   function handleUpdate(form: FormState) {
     if (!editingFaq) return;
-    updateMut.mutate({
-      id: editingFaq._id,
-      payload: {
-        category: form.category,
-        question: form.question,
-        answer: form.answer,
-        orderIndex: form.orderIndex !== "" ? Number(form.orderIndex) : editingFaq.orderIndex,
+    updateMut.mutate(
+      {
+        id: editingFaq._id,
+        payload: {
+          category: form.category,
+          question: form.question,
+          answer: form.answer,
+          sort: form.sort !== "" ? Number(form.sort) : editingFaq.sort,
+        },
       },
-    });
+      {
+        onSuccess: () => {
+          setEditingFaq(null);
+          showToast({ variant: "success", title: "FAQ updated" });
+        },
+        onError: () => showToast({ variant: "error", title: "Failed to update FAQ" }),
+      },
+    );
   }
 
   return (
@@ -375,7 +365,7 @@ export default function FaqAdminTable() {
               category: editingFaq.category,
               question: editingFaq.question,
               answer: editingFaq.answer,
-              orderIndex: String(editingFaq.orderIndex),
+              sort: String(editingFaq.sort),
             }}
             onSubmit={handleUpdate}
             onCancel={() => setEditingFaq(null)}
@@ -390,7 +380,7 @@ export default function FaqAdminTable() {
             <Table>
               <TableHeader>
                 <TableRow className="border-b border-gray-100 dark:border-gray-800">
-                  <TableCell isHeader className="px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 w-10" />
+                  <TableCell isHeader className="px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 w-10">{""}</TableCell>
                   <TableCell isHeader className="px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 w-16">
                     Order
                   </TableCell>
@@ -444,7 +434,15 @@ export default function FaqAdminTable() {
       {deletingFaq && (
         <DeleteModal
           faq={deletingFaq}
-          onConfirm={() => deleteMut.mutate(deletingFaq._id)}
+          onConfirm={() =>
+            deleteMut.mutate(deletingFaq._id, {
+              onSuccess: () => {
+                setDeletingFaq(null);
+                showToast({ variant: "success", title: "FAQ deleted" });
+              },
+              onError: () => showToast({ variant: "error", title: "Failed to delete FAQ" }),
+            })
+          }
           onCancel={() => setDeletingFaq(null)}
           loading={deleteMut.isPending}
         />

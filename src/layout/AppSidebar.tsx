@@ -79,6 +79,7 @@ export const menu: NavItem[] = [
     icon: <ImageIcon />,
     subItems: [
       { name: "Banners", path: "/content/banners" },
+      { name: "FAQ", path: "/content/faq" },
     ],
   },
   {

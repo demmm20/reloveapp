@@ -33,10 +33,15 @@ export default function ReloveWarehousePage() {
 
   const [form, setForm] = useState<WarehouseAddress>(EMPTY);
   const [saved, setSaved] = useState(false);
+  const [deadlineDays, setDeadlineDays] = useState<string>("3");
+  const [deadlineSaved, setDeadlineSaved] = useState(false);
 
   useEffect(() => {
     if (data?.reloveWarehouseAddress) {
       setForm({ ...EMPTY, ...data.reloveWarehouseAddress });
+    }
+    if (typeof data?.reloveShippingDeadlineDays === "number") {
+      setDeadlineDays(String(data.reloveShippingDeadlineDays));
     }
   }, [data]);
 
@@ -49,6 +54,20 @@ export default function ReloveWarehousePage() {
       window.setTimeout(() => setSaved(false), 2500);
     },
   });
+
+  const updateDeadline = useMutation({
+    mutationFn: (days: number) =>
+      platformSettingsService.updateReloveShippingDeadlineDays(days),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "platform-settings"] });
+      setDeadlineSaved(true);
+      window.setTimeout(() => setDeadlineSaved(false), 2500);
+    },
+  });
+
+  const deadlineNum = Number(deadlineDays);
+  const deadlineValid =
+    Number.isInteger(deadlineNum) && deadlineNum >= 1 && deadlineNum <= 30;
 
   const set = (k: keyof WarehouseAddress) => (v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -64,15 +83,21 @@ export default function ReloveWarehousePage() {
     update.mutate(form);
   };
 
+  const submitDeadline = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deadlineValid) return;
+    updateDeadline.mutate(deadlineNum);
+  };
+
   return (
+    <div className="space-y-6">
     <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
       <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
         Alamat Gudang Relove
       </h2>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
         Digunakan sebagai tujuan pengiriman barang return ketika admin
-        memutuskan barang harus dikirim ke Relove (setelah refund otomatis
-        karena seller tidak respons).
+        memutuskan barang harus dikirim ke Relove (alur seller-no-response).
       </p>
 
       {isLoading && (
@@ -175,7 +200,6 @@ export default function ReloveWarehousePage() {
 
           <div className="md:col-span-2 mt-2 flex items-center gap-3">
             <Button
-              type="submit"
               disabled={!requiredOk || update.isPending}
             >
               {update.isPending ? "Menyimpan…" : "Simpan"}
@@ -191,6 +215,46 @@ export default function ReloveWarehousePage() {
           </div>
         </form>
       )}
+    </div>
+
+    <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <h2 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+        Deadline Pengiriman ke Relove
+      </h2>
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        Berapa hari buyer punya waktu untuk mengirim barang ke gudang Relove
+        setelah admin memilih opsi SHIP_TO_RELOVE. Jika lewat, admin harus
+        memutuskan apakah refund tetap diberikan ke buyer.
+      </p>
+
+      {!isLoading && !isError && (
+        <form className="mt-6 flex items-end gap-3" onSubmit={submitDeadline}>
+          <div className="w-32">
+            <Label>Hari (1–30)</Label>
+            <Input
+              type="number"
+              min="1"
+              max="30"
+              value={deadlineDays}
+              onChange={(e) => setDeadlineDays(e.target.value)}
+            />
+          </div>
+          <Button
+            disabled={!deadlineValid || updateDeadline.isPending}
+          >
+            {updateDeadline.isPending ? "Menyimpan…" : "Simpan"}
+          </Button>
+          {deadlineSaved && (
+            <span className="text-sm text-success-600">Tersimpan.</span>
+          )}
+          {updateDeadline.isError && (
+            <span className="text-sm text-error-500">
+              Gagal menyimpan. Coba lagi.
+            </span>
+          )}
+        </form>
+      )}
+    </div>
     </div>
   );
 }

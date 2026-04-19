@@ -18,6 +18,7 @@ export interface WarehouseAddress {
 export interface PlatformSettings {
   key: string;
   reloveWarehouseAddress?: WarehouseAddress;
+  reloveShippingDeadlineDays?: number;
 }
 
 export const platformSettingsService = {
@@ -30,6 +31,14 @@ export const platformSettingsService = {
     const res = await apiCall.put<PlatformSettings>(
       `${BASE}/relove-warehouse-address`,
       payload,
+    );
+    return res.data;
+  },
+
+  updateReloveShippingDeadlineDays: async (days: number) => {
+    const res = await apiCall.put<PlatformSettings>(
+      `${BASE}/relove-shipping-deadline-days`,
+      { days },
     );
     return res.data;
   },

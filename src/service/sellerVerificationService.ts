@@ -10,7 +10,7 @@ import type {
 } from "@/types/sellerVerification";
 
 // ====================================================================
-// 🚧 MOCK MODE — HAPUS BLOK INI SEMUA SAAT BE SUDAH SIAP (RA-27~30)
+// 🚧 MOCK MODE — remove this entire block when BE is ready (RA-27~30)
 // ====================================================================
 const USE_MOCK = true;
 
@@ -183,13 +183,13 @@ const MOCK_IDENTITY: SellerRegistrationIdentity = {
   rejectedAt: new Date().toISOString(),
 };
 // ====================================================================
-// 🚧 AKHIR MOCK — SAMPAI SINI YANG DIHAPUS
+// 🚧 END MOCK
 // ====================================================================
 
 export const getSellerRegistrationList = async (
   params: SellerRegistrationSearchParams,
 ): Promise<SellerRegistrationListResponse> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     let filtered = [...MOCK_REGISTRATIONS];
 
@@ -242,7 +242,7 @@ export const getSellerRegistrationList = async (
       pages: Math.ceil(filtered.length / params.limit),
     };
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     const res = await apiCall.get<{
@@ -266,11 +266,11 @@ export const getSellerRegistrationList = async (
 export const getSellerRegistrationIdentity = async (
   userId: string,
 ): Promise<SellerRegistrationIdentity> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     return Promise.resolve(MOCK_IDENTITY);
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     const res = await apiCall.get<{
@@ -287,11 +287,11 @@ export const getSellerRegistrationIdentity = async (
 export const approveSellerRegistration = async (
   userId: string,
 ): Promise<void> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     return Promise.resolve();
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     await apiCall.post(`/seller/admin/registration/${userId}/approve`);
@@ -305,13 +305,13 @@ export const rejectSellerRegistration = async (
   userId: string,
   reason: string,
 ): Promise<void> => {
-  // 🚧 MOCK — HAPUS BLOK INI SAAT BE SIAP ↓
+  // 🚧 MOCK — remove when BE is ready ↓
   if (USE_MOCK) {
     console.log(`[MOCK] Rejected seller ${userId} with reason: ${reason}`);
     await new Promise((resolve) => setTimeout(resolve, 500));
     return;
   }
-  // 🚧 MOCK — SAMPAI SINI ↑
+  // 🚧 MOCK — end ↑
 
   try {
     await apiCall.post(`/seller/admin/registration/${userId}/reject`, {

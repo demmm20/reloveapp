@@ -122,7 +122,7 @@ type SellerVerificationTableProps = {
   onSelectItem: (userId: string) => void;
   onViewIdentity: (userId: string) => void;
   onApprove: (userId: string) => void;
-  onDecline: (userId: string, reason: string) => void;
+  onDecline: (userId: string) => void;
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -278,21 +278,19 @@ export const SellerVerificationTable = ({
                 return (
                   <tr
                     key={item.userId}
-                    className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
+                    onClick={() => onSelectItem(item.userId)}
+                    className="cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-900"
                   >
                     {/* Name */}
                     <td className="whitespace-nowrap px-3 py-4 sm:px-5">
-                      <button
-                        onClick={() => onSelectItem(item.userId)}
-                        className="text-left cursor-pointer focus:outline-none group"
-                      >
-                        <div className="text-sm font-semibold text-gray-800 dark:text-white/90 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
                           {item.name}
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors">
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
                           {item.username}
-                        </div>
-                      </button>
+                        </span>
+                      </div>
                     </td>
 
                     {/* Identity */}
@@ -337,7 +335,10 @@ export const SellerVerificationTable = ({
                     </td>
 
                     {/* Actions */}
-                    <td className="whitespace-nowrap px-3 py-4 sm:px-5">
+                    <td
+                      className="whitespace-nowrap px-3 py-4 sm:px-5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => onApprove(item.userId)}
@@ -351,7 +352,7 @@ export const SellerVerificationTable = ({
                           Approve
                         </button>
                         <button
-                          onClick={() => onDecline(item.userId, "")}
+                          onClick={() => onDecline(item.userId)}
                           disabled={item.verifStatus !== "pending"}
                           className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
                             item.verifStatus === "pending"

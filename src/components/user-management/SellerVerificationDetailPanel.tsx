@@ -140,7 +140,7 @@ export const SellerVerificationDetailPanel = ({
         {item.verifStatus === "pending" && item.rejectionReason && (
           <div className="mt-3 rounded-lg border border-warning-200 bg-warning-50 p-3 dark:border-warning-500/20 dark:bg-warning-500/10">
             <p className="text-xs font-medium text-warning-700 dark:text-warning-400">
-              ⚠️ Previous Rejection History
+              Previous Rejection History
             </p>
             <p className="text-sm text-warning-600 dark:text-warning-300">
               Reason: {item.rejectionReason}

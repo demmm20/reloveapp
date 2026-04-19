@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
         hostname: "cdn.relove.id",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+        pathname: "/**",
+      },
     ],
   },
   turbopack: {

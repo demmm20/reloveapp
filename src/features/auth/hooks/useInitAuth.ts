@@ -13,6 +13,7 @@ export const useInitAuth = (queryConfig: UseInitAuthOption = {}): UseQueryResult
   return useQuery({
     queryKey: getInitAuthQueryKey(),
     queryFn: authService.refreshToken,
+    staleTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     ...queryConfig,

@@ -14,8 +14,12 @@ if (!BASE_URL) {
 export const apiCall = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
+    // Required to bypass ngrok's browser interstitial page.
+    // Harmless when the backend is not behind ngrok.
+    "ngrok-skip-browser-warning": "1",
   },
 });
 

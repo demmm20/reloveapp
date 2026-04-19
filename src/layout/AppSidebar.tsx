@@ -10,7 +10,7 @@ import {
   HorizontaLDots,
   UserIcon,
 } from "../icons/index";
-import { ChartLine, MenuIcon, Package, RocketIcon, RotateCcw, SettingsIcon, ShieldIcon } from 'lucide-react';
+import { ChartLine, ImageIcon, MenuIcon, Package, RocketIcon, RotateCcw, SettingsIcon, ShieldIcon } from 'lucide-react';
 import SidebarWidget from "./SidebarWidget";
 import { useGetMe } from "@/features/auth/hooks/useGetMe";
 import { ROLE_PERMISSIONS } from "@/config/roles";
@@ -91,6 +91,15 @@ export const menu: NavItem[] = [
     permission: "marketing",
     subItems: [
       { name: "Vouchers", path: "/marketing/vouchers" },
+    ],
+  },
+  {
+    name: "Content",
+    icon: <ImageIcon />,
+    subItems: [
+      { name: "Banners", path: "/content/banners" },
+      { name: "FAQ", path: "/content/faq" },
+      { name: "Legal Documents", path: "/content/legal" },
     ],
   },
   {

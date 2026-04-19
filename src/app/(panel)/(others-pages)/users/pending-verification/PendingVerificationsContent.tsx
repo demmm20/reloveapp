@@ -1,7 +1,6 @@
 "use client";
 
-// NEW: orchestrator page untuk Pending Seller Verifications (RA-25)
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Breadcrumb from "@/components/ui/breadcrumb/Breadcrumb";
 import { SellerVerificationTable } from "@/components/user-management/SellerVerificationTable";
@@ -13,13 +12,13 @@ import {
 } from "@/service/sellerVerificationService";
 import {
   SELLER_VERIFICATION_PAGE_SIZE,
-  DATE_RANGE_OPTIONS,
+  getSellerVerificationListQueryKey,
 } from "@/constants/sellerVerification";
 import type { DateRangeValue } from "@/constants/sellerVerification";
 import type { SellerRegistration } from "@/types/sellerVerification";
-// NEW: RA-26
-import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
-import { useModal } from "@/hooks/useModal";
+
+// TODO RA-26: import SellerIdentityModal once RA-26 is implemented
+// import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
 
 export default function PendingVerificationsContent() {
   const queryClient = useQueryClient();
@@ -32,14 +31,14 @@ export default function PendingVerificationsContent() {
     null,
   );
 
-  // NEW: RA-26 — state untuk identity modal
-  const [identityUserId, setIdentityUserId] = useState<string | null>(null);
-  const identityModal = useModal();
+  // TODO RA-26: state for identity modal
+  // const [identityUserId, setIdentityUserId] = useState<string | null>(null);
+  // const identityModal = useModal();
 
   const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Debounce search
+  // Debounce search input before triggering fetch
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
     debounceRef.current = window.setTimeout(() => {
@@ -51,25 +50,16 @@ export default function PendingVerificationsContent() {
     };
   }, [search]);
 
-  // Scroll ke panel saat item dipilih (mobile)
+  // Scroll to panel when an item is selected (mobile)
   useEffect(() => {
     if (selectedItem && panelRef.current) {
       setTimeout(() => {
-        panelRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+        panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
   }, [selectedItem]);
 
-  const queryKey = [
-    "seller-verification-list",
-    debouncedSearch,
-    dateRange,
-    page,
-    SELLER_VERIFICATION_PAGE_SIZE,
-  ];
+  const queryKey = getSellerVerificationListQueryKey(debouncedSearch, dateRange, page);
 
   const { data, isLoading, isError, isFetching } = useQuery({
     queryKey,
@@ -83,38 +73,49 @@ export default function PendingVerificationsContent() {
     staleTime: 30_000,
   });
 
-  // NEW: approve mutation
   const approveMutation = useMutation({
     mutationFn: (userId: string) => approveSellerRegistration(userId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["seller-verification-list"] });
+      queryClient.invalidateQueries({ queryKey: getSellerVerificationListQueryKey() });
       setSelectedItem(null);
     },
   });
 
-  // NEW: reject/decline mutation
   const declineMutation = useMutation({
     mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
       rejectSellerRegistration(userId, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["seller-verification-list"] });
+      queryClient.invalidateQueries({ queryKey: getSellerVerificationListQueryKey() });
       setSelectedItem(null);
     },
   });
 
-  const handleSelectItem = (userId: string) => {
-    const item = data?.items.find((i) => i.userId === userId) ?? null;
-    setSelectedItem(item);
-  };
+  const handleSelectItem = useCallback(
+    (userId: string) => {
+      const item = data?.items.find((i) => i.userId === userId) ?? null;
+      setSelectedItem(item);
+    },
+    [data?.items],
+  );
 
-  const handleViewIdentity = (userId: string) => {
-    // NEW: RA-26 — buka identity modal
-    setIdentityUserId(userId);
-    identityModal.openModal();
-    if (process.env.NODE_ENV !== "production") {
-      console.log("[DEBUG] View Identity:", userId);
-    }
-  };
+  const handleApprove = useCallback(
+    (userId: string) => approveMutation.mutate(userId),
+    [approveMutation],
+  );
+
+  const handleDecline = useCallback(
+    (userId: string, reason: string) => declineMutation.mutate({ userId, reason }),
+    [declineMutation],
+  );
+
+  const handleViewIdentity = useCallback(
+    (_userId: string) => {
+      // TODO RA-26: open identity modal
+      // setIdentityUserId(_userId);
+      // identityModal.openModal();
+    },
+    [],
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -150,10 +151,8 @@ export default function PendingVerificationsContent() {
             isFetching={isFetching}
             onSelectItem={handleSelectItem}
             onViewIdentity={handleViewIdentity}
-            onApprove={(userId) => approveMutation.mutate(userId)}
-            onDecline={(userId, reason) =>
-              declineMutation.mutate({ userId, reason })
-            }
+            onApprove={handleApprove}
+            onDecline={handleDecline}
           />
         </div>
 
@@ -164,25 +163,12 @@ export default function PendingVerificationsContent() {
               item={selectedItem}
               onClose={() => setSelectedItem(null)}
               onViewIdentity={handleViewIdentity}
-              // onApprove dan onDecline dihapus
             />
           </div>
         )}
       </div>
 
-      {/* NEW: RA-26 — Identity Modal */}
-      <SellerIdentityModal
-        isOpen={identityModal.isOpen}
-        onClose={() => {
-          identityModal.closeModal();
-          setIdentityUserId(null);
-        }}
-        userId={identityUserId}
-        onApprove={(userId) => approveMutation.mutate(userId)}
-        onDecline={(userId, reason) =>
-          declineMutation.mutate({ userId, reason })
-        }
-      />
+      {/* TODO RA-26: add SellerIdentityModal here */}
     </div>
   );
 }

@@ -2,6 +2,12 @@
 
 export const SELLER_VERIFICATION_PAGE_SIZE = 10;
 
+export const getSellerVerificationListQueryKey = (
+  search?: string,
+  dateRange?: string,
+  page?: number,
+) => ["seller-verification-list", search, dateRange, page, SELLER_VERIFICATION_PAGE_SIZE];
+
 export const DATE_RANGE_OPTIONS = [
   { label: "Last 7 days", value: "7d" },
   { label: "Last 30 days", value: "30d" },

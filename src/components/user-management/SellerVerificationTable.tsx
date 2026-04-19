@@ -15,12 +15,14 @@ import {
 
 // ─── Skeleton ────────────────────────────────────────────────────────────────
 
+const TABLE_SKELETON_COLS = ["name", "identity", "joinDate", "verifStatus", "submittedAt", "actions"];
+
 const TableSkeleton = () => (
   <tbody>
     {Array.from({ length: SELLER_VERIFICATION_PAGE_SIZE }).map((_, i) => (
-      <tr key={i} className="animate-pulse">
-        {Array.from({ length: 6 }).map((__, j) => (
-          <td key={j} className="px-3 py-4 sm:px-5">
+      <tr key={`skeleton-row-${i}`} className="animate-pulse">
+        {TABLE_SKELETON_COLS.map((col) => (
+          <td key={col} className="px-3 py-4 sm:px-5">
             <div className="h-4 rounded bg-gray-100 dark:bg-gray-800" />
           </td>
         ))}
@@ -143,7 +145,7 @@ export const SellerVerificationTable = ({
   onDecline,
 }: SellerVerificationTableProps) => {
   const handleExport = () => {
-    // TODO: implement export CSV
+    // TODO RA-XX: implement export CSV
   };
 
   return (

@@ -1,4 +1,4 @@
-export const ADMIN_ROLES = ["owner", "admin", "it", "marketing", "cs"] as const;
+export const ADMIN_ROLES = ["superadmin", "admin", "it", "marketing", "cs"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 export const PERMISSIONS = [
@@ -11,6 +11,7 @@ export const PERMISSIONS = [
   "vouchers",
   "referrals",
   "safety",
+  "returns",
   "logistics",
   "payment-methods",
   "settings",
@@ -40,13 +41,14 @@ export const ROUTE_PERMISSION_MAP: Record<string, Permission> = {
 };
 
 export const ROLE_PERMISSIONS = {
-  owner: ["*"],
+  superadmin: ["*"],
   admin: [
     "dashboard",
     "analytics",
     "catalog",
     "users",
     "orders",
+    "returns",
     "marketing",
     "vouchers",
     "referrals",
@@ -65,3 +67,4 @@ export const ROLE_PERMISSIONS = {
 
 export const isValidRole = (role: string): role is AdminRole =>
   ADMIN_ROLES.includes(role as AdminRole);
+

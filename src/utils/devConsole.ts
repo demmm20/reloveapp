@@ -3,7 +3,11 @@
 const isDev = process.env.NODE_ENV !== "production";
 
 const devConsoleObj: Partial<Console> = {};
-for (const key of Object.getOwnPropertyNames(Object.getPrototypeOf(console))) {
+const allKeys = new Set([
+  ...Object.getOwnPropertyNames(console),
+  ...Object.getOwnPropertyNames(Object.getPrototypeOf(console)),
+]);
+for (const key of allKeys) {
   const fn = (console as any)[key];
   if (typeof fn === "function") {
     (devConsoleObj as any)[key] = (...args: any[]) => {

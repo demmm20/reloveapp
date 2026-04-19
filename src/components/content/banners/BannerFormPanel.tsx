@@ -1,30 +1,12 @@
 "use client";
 
-/**
- * BannerFormPanel
- *
- * Self-contained slide-in panel for creating and editing banners.
- * Owns all form state: selected type, image URL, active toggle,
- * and field-level validation errors.
- *
- * Props contract (kept intentionally thin):
- *  - defaultType   : pre-select the type dropdown when adding
- *  - editingBanner : when defined, pre-fills all fields (edit mode)
- *  - onSubmit      : called with a ready-to-POST payload; parent fires the API mutation
- *  - isPending     : disables buttons while parent mutation is in flight
- *  - onClose       : closes the panel without saving
- *
- * NOTE: The backend has no image upload endpoint. Banners reference images by
- * URL (Cloudinary/CDN). Provide the full URL in the image field.
- */
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Button from "@/components/ui/button/Button";
 import Switch from "@/components/form/switch/Switch";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
-import { Banner, BannerType, CreateBannerPayload } from "@/service/bannerService";
+import { Banner, BannerType, CreateBannerPayload, bannerService } from "@/service/bannerService";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
@@ -37,7 +19,7 @@ const BANNER_TYPE_OPTIONS: { value: BannerType; label: string }[] = [
 
 interface BannerFormErrors {
   type?: string;
-  imageUrl?: string;
+  image?: string;
 }
 
 export interface BannerFormPanelProps {
@@ -61,17 +43,37 @@ export default function BannerFormPanel({
     editingBanner?.type ?? defaultType,
   );
   const [imageUrl, setImageUrl] = useState<string>(editingBanner?.imageUrl ?? "");
+  const [previewUrl, setPreviewUrl] = useState<string>(editingBanner?.imageUrl ?? "");
+  const [isUploading, setIsUploading] = useState(false);
   const [isActive, setIsActive] = useState<boolean>(editingBanner?.isActive ?? true);
   const [errors, setErrors] = useState<BannerFormErrors>({});
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // When the target banner changes (e.g. user picks a different row to edit),
-  // reset all controlled state so the form reflects the new values.
   useEffect(() => {
     setSelectedType(editingBanner?.type ?? defaultType);
     setImageUrl(editingBanner?.imageUrl ?? "");
-    setIsActive(editingBanner?.isActive ?? true);
+    setPreviewUrl(editingBanner?.imageUrl ?? "");
+    setIsUploading(false);
     setErrors({});
   }, [editingBanner, defaultType]);
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPreviewUrl(URL.createObjectURL(file));
+    setErrors((p) => ({ ...p, image: undefined }));
+    setIsUploading(true);
+    try {
+      const url = await bannerService.uploadImage(file);
+      setImageUrl(url);
+    } catch {
+      setErrors((p) => ({ ...p, image: "Upload failed. Please try again." }));
+      setImageUrl("");
+      setPreviewUrl(editingBanner?.imageUrl ?? "");
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   // ── Derived ──────────────────────────────────────────────────────────────
   const isEditMode = editingBanner != null;
@@ -86,7 +88,7 @@ export default function BannerFormPanel({
   function validate(): BannerFormErrors {
     const errs: BannerFormErrors = {};
     if (!selectedType) errs.type = "Banner type is required.";
-    if (!imageUrl.trim()) errs.imageUrl = "Image URL is required.";
+    if (!imageUrl) errs.image = "Please upload an image.";
     return errs;
   }
 
@@ -103,7 +105,7 @@ export default function BannerFormPanel({
     const fd = new FormData(e.currentTarget);
     onSubmit({
       type: selectedType,
-      imageUrl: imageUrl.trim(),
+      imageUrl,
       route: (fd.get("route") as string).trim() || undefined,
       order: Number(fd.get("order")) || 0,
       isActive,
@@ -181,29 +183,59 @@ export default function BannerFormPanel({
               {errors.type && <p className="mt-1 text-xs text-red-500">{errors.type}</p>}
             </div>
 
-            {/* Image URL */}
+            {/* Image upload */}
             <div>
-              <Label htmlFor="imageUrl">
-                Image URL <span className="text-red-500">*</span>
+              <Label>
+                Banner Image <span className="text-red-500">*</span>
               </Label>
-            <input
-              id="imageUrl"
-              name="imageUrl"
-              type="url"
-              placeholder="https://cdn.example.com/banner.jpg"
-              value={imageUrl}
-              onChange={(e) => {
-                setImageUrl(e.target.value);
-                if (errors.imageUrl) setErrors((p) => ({ ...p, imageUrl: undefined }));
-              }}
-              className={`h-11 w-full appearance-none rounded-lg border px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-none focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${errors.imageUrl ? "border-error-500 focus:border-error-300 focus:ring-error-500/20" : "border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700"}`}
-            />
-              {errors.imageUrl && (
-                <p className="mt-1 text-xs text-red-500">{errors.imageUrl}</p>
+
+              {/* Preview */}
+              {previewUrl && (
+                <div className="mb-2 overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={previewUrl} alt="Banner preview" className="max-h-40 w-full object-cover" />
+                </div>
               )}
-              <p className="mt-1 text-xs text-gray-400">
-                Paste a Cloudinary or CDN image URL directly.
-              </p>
+
+              {/* Hidden file input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className={`flex h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  errors.image
+                    ? "border-error-500 text-red-500"
+                    : "border-gray-300 text-gray-600 hover:border-brand-400 hover:text-brand-600 dark:border-gray-700 dark:text-gray-300"
+                }`}
+              >
+                {isUploading ? (
+                  <>
+                    <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    Uploading…
+                  </>
+                ) : (
+                  <>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {previewUrl ? "Change Image" : "Upload Image"}
+                  </>
+                )}
+              </button>
+
+              {errors.image && <p className="mt-1 text-xs text-red-500">{errors.image}</p>}
+              <p className="mt-1 text-xs text-gray-400">JPG, PNG, WebP — max 10 MB. Uploaded to Cloudinary.</p>
             </div>
 
             {/* Route / Link */}
@@ -244,11 +276,11 @@ export default function BannerFormPanel({
 
             {/* Form actions */}
             <div className="flex gap-3 pt-2">
-              <Button variant="outline" className="w-full" type="button" onClick={onClose} disabled={isPending}>
+              <Button variant="outline" className="w-full" type="button" onClick={onClose} disabled={isPending || isUploading}>
                 Cancel
               </Button>
-              <Button className="w-full" disabled={isPending}>
-                {isPending ? "Saving…" : "Save Banner"}
+              <Button className="w-full" disabled={isPending || isUploading}>
+                {isPending ? "Saving…" : isUploading ? "Uploading…" : "Save Banner"}
               </Button>
             </div>
 

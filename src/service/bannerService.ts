@@ -25,6 +25,15 @@ export interface CreateBannerPayload {
 export type UpdateBannerPayload = Partial<Omit<CreateBannerPayload, "type">>;
 
 export const bannerService = {
+  uploadImage: async (file: File): Promise<string> => {
+    const fd = new FormData();
+    fd.append("image", file);
+    const res = await apiCall.post<{ imageUrl: string }>("/banners/admin/upload-image", fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return res.data.imageUrl;
+  },
+
   getAll: async (): Promise<Banner[]> => {
     const res = await apiCall.get<Banner[]>("/banners/admin/all");
     return res.data;

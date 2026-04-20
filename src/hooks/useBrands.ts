@@ -42,6 +42,9 @@ async function updateBrandApi(id: string, payload: UpdateBrandPayload, logoFile?
     formData.append("supportedCategoryIds", JSON.stringify(payload.categoryIds));
   }
   if (logoFile) formData.append("logo", logoFile);
+    for (const [key, value] of formData.entries()) {
+    console.log(`[FormData] ${key}:`, value);
+  }
 
   await apiCall.patch(`/brands/admin/${id}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },

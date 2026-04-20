@@ -352,9 +352,20 @@ export default function AddBrandForm({
     categoryIds: initialData?.categoryIds || [],
     logoFile: null,
   });
+
+  console.log('[AddBrandForm] initialData.categoryIds:', initialData?.categoryIds);
+console.log('[AddBrandForm] categories prop length:', categories.length);
   const [slugManual, setSlugManual] = useState(false);
   const [isSubmitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+  if (!initialData) return;
+  setForm(f => ({
+    ...f,
+    categoryIds: initialData.categoryIds ?? [],
+  }));
+}, [initialData?._id]);
 
   // ── Name → auto-gen slug ──────────────────────────────────────────────────
   // Safe: hanya update slug kalau user belum manual edit slug

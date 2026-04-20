@@ -331,7 +331,7 @@ export default function CategoryDetailPanel({
         {/* Header: Nama & Path */}
         <div className="border-b border-gray-100 px-6 py-5 dark:border-gray-800">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{node.name}</h2>
-          <p className="mt-0.5 font-mono text-xs text-gray-400">{node.path}</p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{node.slug}</p>
         </div>
 
         {/* Info Rows */}

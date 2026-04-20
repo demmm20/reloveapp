@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Brand, UseBrandsReturn, CategoryOption } from "@/types/Brand";
 import AddBrandForm from "./AddBrandForm";
-import { apiCall } from "@/lib/axios";
-
+import { useBrands } from "@/hooks/useBrands";
+import { useFlatCategories } from "@/hooks/useCategories";
 interface BrandDetailPanelProps {
   brand:   Brand;
   hook:    UseBrandsReturn;
@@ -16,26 +16,8 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
   const [error, setError] = useState<string | null>(null);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [categories, setCategories] = useState<CategoryOption[]>([]);
-  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const { data: categories = [], isLoading: isLoadingCategories } = useFlatCategories();
 
-  useEffect(() => {
-    let cancelled = false;
-    setIsLoadingCategories(true);
-    apiCall.get("/categories/admin")
-      .then((res) => {
-        if (!cancelled) {
-          const flatten = (nodes: any[]): CategoryOption[] =>
-            nodes.flatMap((n) => [
-              { _id: n._id, name: n.name, path: n.path },
-              ...flatten(n.children ?? []),
-            ]);
-          setCategories(flatten(res.data.data ?? []));
-        }
-      })
-      .finally(() => { if (!cancelled) setIsLoadingCategories(false); });
-    return () => { cancelled = true; };
-  }, []);
 
   const MAX_VISIBLE = 20;
   const visibleCategories = showAllCategories
@@ -67,7 +49,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
             name: brand.name,
             slug: brand.slug,
             website: brand.website,
-            categoryIds: brand.categories.map(c => c._id),
+            categoryIds: (brand.categories ?? []).map(c => c._id),
             logoUrl: brand.logoUrl,
           }}
           isEditing

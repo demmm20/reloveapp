@@ -15,7 +15,7 @@ interface AddCategoryFormProps {
   categories:     CategoryFlat[];
   /** Pre-fill parent saat "Add Child" diklik dari detail panel */
   defaultParent?: CategoryNode | null;
-  onSubmit:       (payload: CreateCategoryPayload) => Promise<void>;
+  onSubmit: (payload: CreateCategoryPayload) => Promise<CategoryNode>;
   onCancel?:      () => void;
 }
 

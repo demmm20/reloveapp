@@ -14,6 +14,11 @@ export default function CategoriesPageClient() {
   const [selectedNode, setSelectedNode] = useState<CategoryNode | null>(null);
   const [addChildTarget, setAddChildTarget] = useState<CategoryNode | null>(null);
 
+  useEffect(() => {
+    console.log("🔍 DEBUG selectedNode:", selectedNode);
+    console.log("🔍 DEBUG ancestors:", selectedNode?.ancestors);
+  }, [selectedNode]);
+
   // ── Sync selectedNode setelah refresh ─────────────────────────────────────
   // FIX: setelah createCategory / updateCategory, hook memanggil refresh() yang
   // fetch ulang data. selectedNode adalah snapshot lama — childCount, name, slug

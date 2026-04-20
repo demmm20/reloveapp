@@ -5,9 +5,11 @@ import { Brand } from "@/types/Brand";
 import BrandsTable from "@/components/catalog/brands/BrandsTable";
 import AddBrandForm from "@/components/catalog/brands/AddBrandForm";
 import BrandDetailPanel from "@/components/catalog/brands/BrandDetailPanel";
+import { useFlatCategories } from "@/hooks/useCategories";
 
 export default function BrandsPageClient() {
   const hook = useBrands();
+  const { data: categories = [], isLoading: isLoadingCategories } = useFlatCategories(); // ← tambah ini
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
   const [showForm, setShowForm] = useState(false);
 
@@ -56,7 +58,11 @@ export default function BrandsPageClient() {
         {/* Kolom 3: Add Brand Form — selalu tampil di desktop */}
         <div className="hidden xl:block xl:w-72 xl:flex-shrink-0">
           <div className="sticky top-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
-            <AddBrandForm onSuccess={() => hook.refresh()} />
+              <AddBrandForm
+                onSuccess={() => hook.refresh()}
+                categories={categories}
+                isLoadingCategories={isLoadingCategories}
+              />
           </div>
         </div>
       </div>
@@ -116,6 +122,8 @@ export default function BrandsPageClient() {
             <AddBrandForm
               onSuccess={() => { hook.refresh(); setShowForm(false); }}
               onCancel={() => setShowForm(false)}
+              categories={categories}
+              isLoadingCategories={isLoadingCategories}
             />
           </div>
         </div>

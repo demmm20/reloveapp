@@ -1,6 +1,10 @@
+import { authService } from "@/service/authService";
+import { sessionManager } from "@/service/sessionManager";
+import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
+import { devConsole } from "@/utils/devConsole";
 import axios from "axios";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
+export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
 
 if (!BASE_URL) {
   throw new Error("Base Url Required!");
@@ -19,10 +23,13 @@ const logError = (...args: any[]) => {
 export const apiCall = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
+  timeout: 30000,
   headers: {
     "Content-Type": "application/json",
+    // Required to bypass ngrok's browser interstitial page.
+    // Harmless when the backend is not behind ngrok.
+    "ngrok-skip-browser-warning": "1",
   },
-  timeout: 10_000,
 });
 
 //interceptor request
@@ -36,12 +43,9 @@ apiCall.interceptors.request.use(
     });
 
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
-
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
+      buildDeviceHeaders(config, true);
     }
+
     return config;
   },
   (error) => Promise.reject(error),
@@ -71,19 +75,8 @@ apiCall.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const res = await axios.get(`${BASE_URL}/auth/refresh`, {
-          withCredentials: true,
-        });
-
-        const newAccessToken = res.data.accessToken;
-
-        if (typeof window !== "undefined") {
-          localStorage.setItem("token", newAccessToken);
-        }
-
-        originalRequest.headers = originalRequest.headers || {};
-        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
+        const res = await authService.refreshToken();
+        sessionManager.setAccessToken(res.accessToken);
         return apiCall(originalRequest);
       } catch (refreshError) {
         logError("Refresh token failed");
@@ -93,6 +86,7 @@ apiCall.interceptors.response.use(
           window.location.href = "/login";
         }
 
+        devConsole.error("[API] Refresh token failed", refreshError);
         throw refreshError;
       }
     }

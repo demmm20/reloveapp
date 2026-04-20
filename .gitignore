@@ -112,3 +112,8 @@ next-env.d.ts
 docs/
 
 docs/
+
+next-env.d.ts
+
+docs/*
+.env*.local

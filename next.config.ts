@@ -22,6 +22,21 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "picsum.photos", pathname: "/**" },
       { protocol: "https", hostname: "static.zara.net", pathname: "/**" },
       { protocol: "https", hostname: "image.femaledaily.com", pathname: "/**" },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "media.relove.co.id",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.relove.id",
+        pathname: "/**",
+      },
     ],
   },
   turbopack: {

@@ -11,7 +11,7 @@ import type {
 // ====================================================================
 // 🚧 MOCK MODE — HAPUS BLOK INI SEMUA SAAT BE SUDAH SIAP (RA-22)
 // ====================================================================
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // Generate 25 mock sellers
 // Generate 25 mock sellers (nama toko/brand)
@@ -140,7 +140,7 @@ export const getSellerList = async (
     });
     return res.data.data;
   } catch (e) {
-    devConsole.error("[getSellerList error]", e);
+    console.error("[getSellerList error]", e);
     throw e;
   }
 };

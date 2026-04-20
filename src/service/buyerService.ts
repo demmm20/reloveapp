@@ -9,7 +9,7 @@ import {
   SendPushNotificationParams,
 } from "@/types/buyer";
 
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const MOCK_BUYER_LIST: BuyerListResponse = {
   kpis: {
@@ -238,16 +238,19 @@ export const getBuyerList = async (
   }
 
   try {
-    const res = await apiCall.get<BuyerListResponse>("/admin/users/buyers", {
-      params: {
-        q: params.q || undefined,
-        page: params.page,
-        limit: params.limit,
+    const res = await apiCall.get<{ message: string; data: BuyerListResponse }>(
+      "/admin/users/buyers",
+      {
+        params: {
+          q: params.q || undefined,
+          page: params.page,
+          limit: params.limit,
+        },
       },
-    });
-    return res.data;
+    );
+    return res.data.data;
   } catch (e) {
-    devConsole.error("[getBuyerList error]", e);
+    console.error("[getBuyerList error]", e);
     throw e;
   }
 };
@@ -259,8 +262,10 @@ export const getBuyerDetail = async (id: string): Promise<BuyerDetail> => {
     return Promise.resolve(detail);
   }
 
-  const res = await apiCall.get<BuyerDetail>(`/admin/users/buyers/${id}`);
-  return res.data;
+  const res = await apiCall.get<{ message: string; data: BuyerDetail }>(
+    `/admin/users/buyers/${id}`,
+  );
+  return res.data.data;
 };
 
 export const sendBuyerPushNotification = async (
@@ -272,9 +277,9 @@ export const sendBuyerPushNotification = async (
     return Promise.resolve({ ok: true, devicesNotified: 1 });
   }
 
-  const res = await apiCall.post(
-    `/admin/users/buyers/${id}/push-notification`,
-    params,
-  );
-  return res.data;
+  const res = await apiCall.post<{
+    message: string;
+    data: { ok: boolean; devicesNotified: number };
+  }>(`/admin/users/buyers/${id}/push-notification`, params);
+  return res.data.data;
 };

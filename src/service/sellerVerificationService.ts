@@ -12,7 +12,7 @@ import type {
 // ====================================================================
 // 🚧 MOCK MODE — remove this entire block when BE is ready (RA-27~30)
 // ====================================================================
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const generateMockRegistrations = (): SellerRegistration[] => {
   const firstNames = [

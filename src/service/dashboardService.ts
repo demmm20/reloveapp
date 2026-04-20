@@ -2,21 +2,17 @@ import { apiCall } from "@/lib/axios";
 
 const BASE = "/admin/users/dashboard";
 
+type Metric = {
+  total: number;
+  delta: number | null;
+};
+
 export type DashboardStatsResponse = {
   message: string;
   data: {
-    users: {
-      total: number;
-      delta: number | null;
-    };
-    orders: {
-      total: number;
-      delta: number | null;
-    };
-    downloads: {
-      total: number;
-      delta: number | null;
-    };
+    users: Metric;
+    orders: Metric;
+    downloads: Metric;
   };
 };
 

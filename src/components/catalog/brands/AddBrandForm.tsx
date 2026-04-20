@@ -353,8 +353,6 @@ export default function AddBrandForm({
     logoFile: null,
   });
 
-  console.log('[AddBrandForm] initialData.categoryIds:', initialData?.categoryIds);
-console.log('[AddBrandForm] categories prop length:', categories.length);
   const [slugManual, setSlugManual] = useState(false);
   const [isSubmitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);

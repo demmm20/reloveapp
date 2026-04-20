@@ -41,10 +41,6 @@ async function updateBrandApi(id: string, payload: UpdateBrandPayload, logoFile?
   if (payload.categoryIds) {
     formData.append("supportedCategoryIds", JSON.stringify(payload.categoryIds));
   }
-  if (logoFile) formData.append("logo", logoFile);
-    for (const [key, value] of formData.entries()) {
-    console.log(`[FormData] ${key}:`, value);
-  }
 
   await apiCall.patch(`/brands/admin/${id}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
@@ -93,7 +89,6 @@ export function useBrands(initialFilters?: Partial<BrandFilters>): UseBrandsRetu
         }
       })
       .catch((err: unknown) => {
-        console.error("[useBrands] Fetch failed:", err);
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Gagal memuat brands");
         }

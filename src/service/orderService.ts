@@ -9,9 +9,11 @@ import type {
   ApproveOrderPayload,
   DeclineOrderPayload,
   OrderIssueListItem,
+  OrderIssuesFilters,
   OrderIssuesResponse,
   OrderListFilters,
   OrderListResponse,
+  
   OrderOverviewResponse,
 } from "@/types/order/order";
 import {
@@ -64,37 +66,51 @@ export const orderService = {
 
       // Simulasi filter sederhana untuk mock
       let filteredData = [...MOCK_ORDER_LIST.data];
-
-      if (filters.search) {
+        if (filters.search) {
         const searchLower = filters.search.toLowerCase();
         filteredData = filteredData.filter(
-          (order) =>
+            (order) =>
             order.orderNumber.toLowerCase().includes(searchLower) ||
-            order.buyer.name.toLowerCase().includes(searchLower)
+            order.buyer.name.toLowerCase().includes(searchLower) ||
+            order.seller.name.toLowerCase().includes(searchLower) ||
+            order.items.some((item) => item.name.toLowerCase().includes(searchLower))
         );
-      }
+        }
 
-      if (filters.orderStatus) {
+        if (filters.orderStatus) {
         filteredData = filteredData.filter(
-          (order) => order.status === filters.orderStatus
+            (order) => order.status === filters.orderStatus
         );
-      }
+        }
 
-      if (filters.paymentStatus) {
-        // Derive payment status dari order status (sesuai spesifikasi)
+        if (filters.paymentStatus) {
         const getPaymentStatus = (status: string) => {
-          if (["fully_refunded", "partially_refunded"].includes(status))
+            if (["fully_refunded", "partially_refunded"].includes(status))
             return "refund";
-          if (["pending"].includes(status)) return "pending";
-          return "paid";
+            if (["pending"].includes(status)) return "pending";
+            return "paid";
         };
 
         filteredData = filteredData.filter((order) => {
-          const ps = getPaymentStatus(order.status);
-          if (filters.paymentStatus === "expired") return ps === "pending";
-          return ps === filters.paymentStatus;
+            const ps = getPaymentStatus(order.status);
+            if (filters.paymentStatus === "expired") return ps === "pending";
+            return ps === filters.paymentStatus;
         });
-      }
+        }
+
+        if (filters.dateFrom) {
+        const fromDate = new Date(filters.dateFrom);
+        filteredData = filteredData.filter(
+            (order) => new Date(order.createdAt) >= fromDate
+        );
+        }
+
+        if (filters.dateTo) {
+        const toDate = new Date(filters.dateTo);
+        filteredData = filteredData.filter(
+            (order) => new Date(order.createdAt) <= toDate
+        );
+        }
 
       const page = filters.page || 1;
       const limit = filters.limit || 20;
@@ -222,13 +238,7 @@ export const orderService = {
   /**
    * RA-45: Get order issues list (dispute/refund orders)
    */
-  getIssues: async (filters?: {
-    page?: number;
-    limit?: number;
-    search?: string;
-    dateFrom?: string;
-    dateTo?: string;
-  }): Promise<OrderIssuesResponse> => {
+    getIssues: async (filters?: OrderIssuesFilters): Promise<OrderIssuesResponse> => {
     if (USE_MOCK) {
       await mockDelay(400);
 

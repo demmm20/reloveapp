@@ -251,6 +251,14 @@ export type IssueOrderStatus =
   | "under_review"
   | "appeal_requested";
 
+export interface OrderIssuesFilters {
+  page?: number;
+  limit?: number;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
 export interface OrderIssueListItem {
   _id: string;
   orderNumber: string;
@@ -259,8 +267,7 @@ export interface OrderIssueListItem {
   cancellationReason: string;
   status: IssueOrderStatus;
   totalRefund: number;
-  // Flag untuk menampilkan tombol approve/decline
-  requiresAction: boolean; // true jika status === "under_review"
+  requiresAction: boolean;
 }
 
 export interface OrderIssuesResponse {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EcommerceMetrics } from "@/components/ecommerce/EcommerceMetrics";
-import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
 import StatisticsChart from "@/components/ecommerce/StatisticsChart";
+import MonthlyTargetCard from "@/features/dashboard/components/MonthlyTargerCard";
 
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function Ecommerce() {
           <StatisticsChart />
         </div>
         <div className="col-span-12 xl:col-span-4">
-          <MonthlyTarget />
+          <MonthlyTargetCard />
         </div>
       </div>
     </div>

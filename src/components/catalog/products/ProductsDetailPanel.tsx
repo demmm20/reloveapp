@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { AdminProduct, ProductStatus, parseLastUpdated } from "@/hooks/useProducts";
+import type { AdminProduct, ProductStatus } from "@/types/catalog";
+import { parseLastUpdated } from "@/types/catalog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -49,7 +50,7 @@ export default function ProductDetailPanel({
   };
 
   return (
-    <div className="flex w-80 flex-shrink-0 flex-col border-l border-gray-200 bg-white overflow-hidden dark:border-gray-800 dark:bg-gray-900 h-full">
+    <div className="flex w-80 shrink-0 flex-col border-l border-gray-200 bg-white overflow-hidden dark:border-gray-800 dark:bg-gray-900 h-full">
       {/* ── Thumbnail + close ── */}
       <div className="relative">
         <div className="relative h-48 w-full overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">

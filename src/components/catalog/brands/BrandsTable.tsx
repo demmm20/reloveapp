@@ -2,7 +2,7 @@
 import React from "react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Brand, UseBrandsReturn } from "@/types/Brand";
+import { Brand, UseBrandsReturn } from "@/types/catalog/brand";
 import { formatDate } from "@/utils";
 
 // ── Category Badge with +N More Tooltip ──────────────────────────────────────
@@ -106,7 +106,7 @@ function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: n
     return (
       <div
         style={{ width: size, height: size }}
-        className="flex flex-shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-100 text-xs font-bold text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+        className="flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-gray-100 text-xs font-bold text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
       >
         {alt.slice(0, 2).toUpperCase()}
       </div>
@@ -116,7 +116,7 @@ function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: n
   return (
     <div
       style={{ width: size, height: size }}
-      className="relative flex-shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800"
+      className="relative shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800"
     >
       <Image
         src={src}
@@ -152,7 +152,7 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
       className={
         noBorder
           ? ""
-          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
+          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
       }
     >
       {/* ── Header ── */}
@@ -216,13 +216,13 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Logo
               </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-40">
                 Brand Name
               </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[80px]">
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-20">
                 Total Products
               </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-40">
                 Category
               </th>
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">
@@ -270,7 +270,7 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
                         className={`group cursor-pointer transition-colors ${
                         isSelected
                             ? "bg-brand-50/50 dark:bg-brand-500/5"
-                            : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                            : "hover:bg-gray-50 dark:hover:bg-white/2"
                         }`}
                     >
                     {/* Checkbox */}
@@ -366,7 +366,7 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
             <button
               onClick={() => setPage(filters.page - 1)}
               disabled={filters.page === 1}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 gray-900 dark:hover:bg-gray-800"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 gray-900 dark:hover:bg-gray-800"
             >
               <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                 <path

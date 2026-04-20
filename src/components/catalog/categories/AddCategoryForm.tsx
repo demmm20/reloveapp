@@ -1,12 +1,11 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
-import {
+import type {
   CategoryFlat,
   CategoryNode,
   CreateCategoryPayload,
-  generateSlug,
-  buildPathPreview,
-} from "@/hooks/useCategories";
+} from "@/types/catalog";
+import { generateSlug, buildPathPreview } from "@/types/catalog";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

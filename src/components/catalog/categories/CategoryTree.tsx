@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CategoryNode } from "@/hooks/useCategories";
+import type { CategoryNode } from "@/types/catalog"
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 

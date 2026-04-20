@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useProducts, AdminProduct, ProductStatus } from "@/hooks/useProducts";
+import type { AdminProduct, ProductStatus } from "@/types/catalog";
+import { useProducts } from "@/hooks/useProducts";
 import ProductsTable from "@/components/catalog/products/ProductsTable";
 import ProductDetailPanel from "@/components/catalog/products/ProductsDetailPanel";
 
@@ -29,7 +30,7 @@ export default function ProductsPageClient() {
      *
      * overflow-hidden clips everything inside the card boundary (no bleed).
      */
-    <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] h-full">
+    <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 h-full">
 
       {/* Table — hidden on mobile when panel is open */}
       <div className={`min-w-0 flex-1 ${panelOpen ? "hidden md:block" : "block"}`}>
@@ -43,7 +44,7 @@ export default function ProductsPageClient() {
 
       {/* Detail Panel — full width on mobile, fixed 320px on md+ */}
       {panelOpen && (
-        <div className="w-full md:w-80 md:flex-shrink-0">
+        <div className="w-full md:w-80 md:shrink-0">
           <ProductDetailPanel
             product={selectedProduct}
             onClose={() => setSelectedProduct(null)}

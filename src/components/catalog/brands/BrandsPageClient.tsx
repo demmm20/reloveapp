@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useBrands } from "@/hooks/useBrands";
-import { Brand } from "@/types/Brand";
+import { Brand } from "@/types/catalog/brand";
 import BrandsTable from "@/components/catalog/brands/BrandsTable";
 import AddBrandForm from "@/components/catalog/brands/AddBrandForm";
 import BrandDetailPanel from "@/components/catalog/brands/BrandDetailPanel";
@@ -32,7 +32,7 @@ export default function BrandsPageClient() {
 
         {/* Kolom 2: Detail Panel — muncul saat ada brand dipilih */}
         {selectedBrand && (
-          <div className="hidden xl:block xl:w-64 xl:flex-shrink-0">
+          <div className="hidden xl:block xl:w-64 xl:shrink-0">
             <div className="sticky top-6">
               {/* Tombol close untuk desktop */}
               <div className="mb-2 flex justify-end">
@@ -56,8 +56,8 @@ export default function BrandsPageClient() {
         )}
 
         {/* Kolom 3: Add Brand Form — selalu tampil di desktop */}
-        <div className="hidden xl:block xl:w-72 xl:flex-shrink-0">
-          <div className="sticky top-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="hidden xl:block xl:w-72 xl:shrink-0">
+          <div className="sticky top-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/3">
               <AddBrandForm
                 onSuccess={() => hook.refresh()}
                 categories={categories}

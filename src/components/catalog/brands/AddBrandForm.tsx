@@ -1,8 +1,9 @@
 "use client";
 import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
-import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/Brand";
-import { apiCall } from "@/lib/axios";
+import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/catalog/brand";
+import { generateSlug } from "@/types/catalog";  
+import { brandService } from "@/service/catalog"; 
 import {
   useFloating,
   useClick,
@@ -11,18 +12,6 @@ import {
   useInteractions,
 } from "@floating-ui/react";
 import { useBrands } from "@/hooks/useBrands";
-
-// ── Slug generator ────────────────────────────────────────────────────────────
-
-function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")   // hapus karakter non-word kecuali spasi dan -
-    .replace(/[\s_]+/g, "-")    // spasi & underscore → dash
-    .replace(/-+/g, "-")        // multi-dash → single dash
-    .replace(/^-|-$/g, "");     // trim dash di awal/akhir
-}
 
 // ── Category Multi-Select ─────────────────────────────────────────────────────
 
@@ -91,7 +80,7 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
           height="14"
           viewBox="0 0 16 16"
           fill="none"
-          className={`flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
         >
           <path
             d="M3.833 5.917L8 10.083l4.167-4.166"
@@ -149,7 +138,7 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
                       className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
                     >
                       <span
-                        className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors ${
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                           checked
                             ? "border-brand-500 bg-brand-500"
                             : "border-gray-300 dark:border-gray-600"
@@ -264,7 +253,7 @@ const handleFile = useCallback((f: File) => {
       {preview ? (
         /* Preview state */
         <div className="relative flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50">
-          <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700">
+          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700">
             <Image src={preview} alt="Logo preview" fill className="object-contain p-1" sizes="56px" />
           </div>
           <div className="min-w-0 flex-1">
@@ -278,7 +267,7 @@ const handleFile = useCallback((f: File) => {
           <button
             type="button"
             onClick={handleClear}
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -341,8 +330,8 @@ interface AddBrandFormProps {
 
 export default function AddBrandForm({
   onSuccess, onCancel, initialData, isEditing,
-  categories = [],                      
-  isLoadingCategories = false,          
+  categories = [],
+  isLoadingCategories = false,
 }: AddBrandFormProps) {
   const { updateBrand, refresh } = useBrands();
   const [form, setForm] = useState<AddBrandFormData>({
@@ -404,23 +393,19 @@ export default function AddBrandForm({
         };
         await updateBrand(initialData._id, payload, form.logoFile);
       } else {
-        const formData = new FormData();
-        formData.append("name", form.name);
-        formData.append("slug", form.slug);
-        if (form.website?.trim()) formData.append("website", form.website.trim()); // ← fix website juga
-        if (form.categoryIds.length > 0) {
-          formData.append("supportedCategoryIds", JSON.stringify(form.categoryIds));
-        }
-        if (form.logoFile) formData.append("logo", form.logoFile);
-
-        await apiCall.post("/brands/admin", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
+        await brandService.create({
+          name: form.name,
+          slug: form.slug,
+          website: form.website?.trim() || undefined,
+          categoryIds: form.categoryIds,
+          logoFile: form.logoFile,
         });
       }
 
       setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
       setSlugManual(false);
       onSuccess?.();
+      refresh();
     } catch (err: any) {
       setSubmitError(
         err?.response?.data?.message || err.message || "Gagal membuat brand. Coba lagi."
@@ -429,7 +414,6 @@ export default function AddBrandForm({
       setSubmitting(false);
     }
   };
-
   return (
     <div className="flex flex-col gap-5">
       <h3 className="text-lg font-bold text-gray-900 dark:text-white/90">

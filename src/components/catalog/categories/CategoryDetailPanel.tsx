@@ -1,7 +1,7 @@
 "use client";
 import { useBrands } from "@/hooks/useBrands";
 import { useState, useEffect } from "react";
-import { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/hooks/useCategories";
+import type { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/types/catalog";
 
 // ============================================================================
 // HELPERS
@@ -457,7 +457,7 @@ export default function CategoryDetailPanel({
                   </tr>
                 ) : (
                   brands.map((brand) => (
-                    <tr key={brand._id} className="hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+                    <tr key={brand._id} className="hover:bg-gray-50 dark:hover:bg-white/2">
                       <td className="px-4 py-2.5 font-medium text-gray-800 dark:text-gray-200">
                         {brand.name}
                       </td>

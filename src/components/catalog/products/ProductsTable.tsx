@@ -1,13 +1,13 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import {
+import type {
   AdminProduct,
   ProductStatus,
-  UseProductsReturn,
   DateRangePreset,
-  PRESET_LABELS,
-} from "@/hooks/useProducts";
+  UseProductsReturn,
+} from "@/types/catalog";
+import { PRESET_LABELS } from "@/types/catalog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -165,7 +165,7 @@ export default function ProductsTable({
   const panelOpen = selectedProduct !== null;
 
   return (
-    <div className={noBorder ? "" : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"}>
+    <div className={noBorder ? "" : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"}>
 
       {/* ── Header & Filter Bar ── */}
       <div className="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
@@ -249,7 +249,7 @@ export default function ProductsTable({
                 </th>
               )}
               {!panelOpen && (
-                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">
+                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-40">
                   Category
                 </th>
               )}
@@ -292,7 +292,7 @@ export default function ProductsTable({
                   key={product._id}
                   onClick={() => onSelectProduct(product)}
                   className={`group cursor-pointer transition-colors ${
-                    isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                    isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/2"
                   }`}
                 >
                   <td className="px-3 py-4 sm:px-6" onClick={(e) => e.stopPropagation()}>
@@ -301,7 +301,7 @@ export default function ProductsTable({
 
                   <td className="px-4 py-4 min-w-[180px] max-w-[280px]">
                     <div className="flex items-center gap-4">
-                      <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800">
+                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800">
                         <Image
                           src={product.image}
                           alt={product.name}
@@ -311,10 +311,10 @@ export default function ProductsTable({
                         />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col justify-center">
-                        <span className="line-clamp-2 break-words text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
+                        <span className="line-clamp-2 wrap-break-word text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
                           {product.name}
                         </span>
-                        <span className="mt-0.5 line-clamp-1 break-words text-sm text-gray-500">
+                        <span className="mt-0.5 line-clamp-1 wrap-break-word text-sm text-gray-500">
                           {product.brand}
                         </span>
                       </div>
@@ -371,7 +371,7 @@ export default function ProductsTable({
           <button
             onClick={() => setPage(filters.page - 1)}
             disabled={filters.page === 1}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
           >
             <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
@@ -392,12 +392,12 @@ export default function ProductsTable({
             }
             return pages.map((p, i) =>
               p === "…" ? (
-                <span key={`e-${i}`} className="flex min-h-[44px] min-w-[44px] items-center justify-center text-sm text-gray-400 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0">…</span>
+                <span key={`e-${i}`} className="flex min-h-11 min-w-11 items-center justify-center text-sm text-gray-400 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0">…</span>
               ) : (
                 <button
                   key={p}
                   onClick={() => setPage(p as number)}
-                  className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-sm font-medium transition-colors sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 ${
+                  className={`flex min-h-11 min-w-11 items-center justify-center rounded text-sm font-medium transition-colors sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 ${
                     filters.page === p
                       ? "bg-brand-500 text-white"
                       : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
@@ -412,7 +412,7 @@ export default function ProductsTable({
           <button
             onClick={() => setPage(filters.page + 1)}
             disabled={filters.page === totalPages || totalPages === 0}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
           >
             <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" clipRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />

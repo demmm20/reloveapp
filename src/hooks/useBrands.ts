@@ -1,71 +1,45 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { apiCall } from "@/lib/axios";
-import {
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { brandService } from "@/service/catalog";
+import type {
   Brand,
   BrandFilters,
   BrandsResponse,
-  UseBrandsReturn,
   UpdateBrandPayload,
-} from "@/types/Brand";
+  UseBrandsReturn,
+} from "@/types/catalog";
 
 // ============================================================
-// API FUNCTIONS
+// QUERY KEYS
 // ============================================================
 
-async function fetchBrands(filters: BrandFilters): Promise<BrandsResponse> {
-  const params: Record<string, string | number | undefined> = {
-    page:  filters.page,
-    limit: filters.limit,
-  };
-  if (filters.search) params.q = filters.search;
-  if (filters.categoryId) params.categoryId = filters.categoryId;
+export const brandKeys = {
+  all: ["brands"] as const,
+  list: (filters: BrandFilters) => [...brandKeys.all, "list", filters] as const,
+};
 
-  const res = await apiCall.get("/brands/admin", { params });
-  return res.data.data as BrandsResponse;
-}
+// ============================================================
+// DEFAULT FILTERS
+// ============================================================
 
-async function toggleBrandActive(id: string, activate: boolean): Promise<void> {
-  if (activate) {
-    await apiCall.patch(`/brands/admin/${id}/restore`);
-  } else {
-    await apiCall.delete(`/brands/admin/${id}`);
-  }
-}
-
-async function updateBrandApi(id: string, payload: UpdateBrandPayload, logoFile?: File | null): Promise<void> {
-  const formData = new FormData();
-  if (payload.name) formData.append("name", payload.name);
-  if (payload.slug) formData.append("slug", payload.slug);
-  if (payload.website !== undefined) formData.append("website", payload.website);
-  if (payload.categoryIds) {
-    formData.append("supportedCategoryIds", JSON.stringify(payload.categoryIds));
-  }
-
-  await apiCall.patch(`/brands/admin/${id}`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
-}
+const DEFAULT_FILTERS: BrandFilters = {
+  search: "",
+  page: 1,
+  limit: 10,
+};
 
 // ============================================================
 // HOOK
 // ============================================================
 
 export function useBrands(initialFilters?: Partial<BrandFilters>): UseBrandsReturn {
+  const queryClient = useQueryClient();
   const [filters, setFilters] = useState<BrandFilters>({
-    search: initialFilters?.search ?? "",
-    page: initialFilters?.page ?? 1,
-    limit: initialFilters?.limit ?? 10,
-    categoryId: initialFilters?.categoryId,  // ✅ dari parameter
+    ...DEFAULT_FILTERS,
+    ...initialFilters,
   });
-
   const [debouncedSearch, setDebounced] = useState(filters.search ?? "");
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   // Debounce search 300ms
   useEffect(() => {
@@ -73,91 +47,91 @@ export function useBrands(initialFilters?: Partial<BrandFilters>): UseBrandsRetu
     return () => clearTimeout(t);
   }, [filters.search]);
 
-  // Fetch
-  useEffect(() => {
-    let cancelled = false;
+  // React Query fetch
+  const currentFilters = { ...filters, search: debouncedSearch };
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: brandKeys.list(currentFilters),
+    queryFn: () => brandService.getAll(currentFilters),
+    staleTime: 0,
+  });
 
-    setIsLoading(true);
-    setError(null);
+  // Toggle active mutation
+  const { mutateAsync: toggleActiveMutation } = useMutation({
+    mutationFn: ({ id, activate }: { id: string; activate: boolean }) =>
+      brandService.toggleActive(id, activate),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: brandKeys.all });
+    },
+  });
 
-    fetchBrands({ ...filters, search: debouncedSearch })
-      .then(({ items, total, totalPages }) => {
-        if (!cancelled) {
-          setBrands(items);
-          setTotal(total);
-          setTotalPages(totalPages);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Gagal memuat brands");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
+  // Update brand mutation
+  const { mutateAsync: updateBrandMutation } = useMutation({
+    mutationFn: ({ id, payload, logoFile }: { id: string; payload: UpdateBrandPayload; logoFile?: File | null }) =>
+      brandService.update(id, payload, logoFile),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: brandKeys.all });
+    },
+  });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedSearch, filters.page, filters.limit, filters.categoryId, refreshKey]); // ✅ tambah categoryId
+  const setSearch = useCallback((v: string) => {
+    setFilters((f) => ({ ...f, search: v, page: 1 }));
+  }, []);
 
-  const setSearch = useCallback((v: string) =>
-    setFilters((f) => ({ ...f, search: v, page: 1 })), []);
-
-  const setPage = useCallback((v: number) =>
-    setFilters((f) => ({ ...f, page: v })), []);
+  const setPage = useCallback((v: number) => {
+    setFilters((f) => ({ ...f, page: v }));
+  }, []);
 
   const toggleActive = useCallback(async (id: string, currentIsActive: boolean) => {
     const activate = !currentIsActive;
-    if (activate) {
-      try {
-        await toggleBrandActive(id, true);
-        setRefreshKey((k) => k + 1);
-      } catch (err) {
-        throw err;
-      }
-    } else {
-      // Snapshot via functional updater — tidak perlu brands/total di deps
-      let snapshot: { brands: Brand[]; total: number } | null = null;
 
-      setBrands((prev) => {
-        snapshot = { brands: prev, total: 0 };
-        return prev.filter((b) => b._id !== id);
-      });
-      setTotal((prev) => {
-        if (snapshot) snapshot.total = prev;
-        return prev - 1;
-      });
+    // Optimistic update untuk disable (hapus dari list)
+    if (!activate) {
+      // Simpan snapshot untuk rollback
+      let snapshot: BrandsResponse | null = null;
+
+      // Optimistic update
+      queryClient.setQueryData<BrandsResponse | undefined>(
+        brandKeys.list(currentFilters),
+        (old) => {
+          if (!old) return old;
+          snapshot = { ...old };
+          return {
+            ...old,
+            items: old.items.filter((b) => b._id !== id),
+            total: old.total - 1,
+          };
+        }
+      );
 
       try {
-        await toggleBrandActive(id, false);
-        setRefreshKey((k) => k + 1);
+        await toggleActiveMutation({ id, activate: false });
       } catch (err) {
+        // Rollback on error
         if (snapshot) {
-          setBrands((snapshot as { brands: Brand[]; total: number }).brands);
-          setTotal((snapshot as { brands: Brand[]; total: number }).total);
+          queryClient.setQueryData(brandKeys.list(currentFilters), snapshot);
         }
         throw err;
       }
+    } else {
+      // Enable: tidak perlu optimistic, langsung invalidate
+      await toggleActiveMutation({ id, activate: true });
     }
-  }, []);
+  }, [toggleActiveMutation, queryClient, currentFilters]);
 
   const updateBrand = useCallback(async (id: string, payload: UpdateBrandPayload, logoFile?: File | null) => {
-    await updateBrandApi(id, payload, logoFile);
-    setRefreshKey((k) => k + 1);
-  }, []);
+    await updateBrandMutation({ id, payload, logoFile });
+  }, [updateBrandMutation]);
 
   const refresh = useCallback(() => {
-    setRefreshKey((k) => k + 1);
-  }, []);
+    refetch();
+  }, [refetch]);
 
   return {
-    brands,
-    total,
-    totalPages,
+    brands: data?.items ?? [],
+    total: data?.total ?? 0,
+    totalPages: data?.totalPages ?? 0,
     isLoading,
-    error,
+    error: error ? (error instanceof Error ? error.message : "Gagal memuat brands") : null,
     filters,
     setSearch,
     setPage,
@@ -166,3 +140,6 @@ export function useBrands(initialFilters?: Partial<BrandFilters>): UseBrandsRetu
     refresh,
   };
 }
+
+// Re-export types
+export type { Brand, BrandFilters, UpdateBrandPayload };

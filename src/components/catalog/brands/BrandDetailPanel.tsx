@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Brand, UseBrandsReturn, CategoryOption } from "@/types/Brand";
+import { Brand, UseBrandsReturn, CategoryOption } from "@/types/catalog/brand";
 import AddBrandForm from "./AddBrandForm";
-import { useBrands } from "@/hooks/useBrands";
 import { useFlatCategories } from "@/hooks/useCategories";
 interface BrandDetailPanelProps {
   brand:   Brand;
@@ -42,7 +41,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
   // Render form edit jika isEditing true
   if (isEditing) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden p-4">
+      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden p-4">
         <AddBrandForm
           initialData={{
             _id: brand._id,
@@ -67,7 +66,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
+    <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
       {/* Logo header */}
       <div className="flex items-center justify-center bg-gray-100 p-6">
         {brand.logoUrl ? (
@@ -89,19 +88,19 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
       <div className="p-4 flex flex-col gap-3">
         {/* Name */}
         <div className="flex items-start justify-between gap-2">
-          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 flex-shrink-0">Name</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Name</span>
           <span className="text-xs font-semibold text-gray-800 dark:text-white/80 text-right">{brand.name}</span>
         </div>
 
         {/* Slug */}
         <div className="flex items-start justify-between gap-2">
-          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 flex-shrink-0">Slug</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Slug</span>
           <span className="text-xs font-mono text-gray-800 dark:text-white/80 text-right">{brand.slug}</span>
         </div>
 
         {/* Category */}
         <div className="flex items-start justify-between gap-2">
-          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 flex-shrink-0">Category</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Category</span>
           <div className="flex flex-col items-end gap-1">
             {visibleCategories.map((cat) => (
               <span key={cat._id} className="text-xs text-gray-800 dark:text-white/80">
@@ -120,7 +119,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
 
         {/* Status */}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 flex-shrink-0">Status</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Status</span>
           <span className={`flex items-center gap-1 text-xs font-medium ${brand.isActive ? "text-green-600" : "text-gray-400"}`}>
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
               <path d="M3 8l3.5 3.5L13 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

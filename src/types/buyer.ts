@@ -12,8 +12,8 @@ export interface Buyer {
   followerCount: number;
   followingCount: number;
   createdAt: string;
-  totalOrders: number;
-  lastActivity: string | null;
+  totalOrders?: number;
+  lastActivity?: string | null;
 }
 
 export interface BuyerKpiTrends {

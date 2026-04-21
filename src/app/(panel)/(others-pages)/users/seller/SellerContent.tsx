@@ -1,24 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import {
   SellerKpiCards,
   SellerKpiCardsSkeleton,
 } from "@/components/user-management/SellerKpiCards";
 import { SellerTable } from "@/components/user-management/SellerTable";
 import { SellerDetailPanel } from "@/components/user-management/SellerDetailPanel";
-import { getSellerList } from "@/service/sellerService";
-import type { Seller } from "@/types/seller";
+import { useSellers } from "@/hooks/useSellers";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { SELLER_PAGE_SIZE } from "@/constants/seller";
+import type { Seller } from "@/types/seller";
 
 export default function SellerContent() {
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selectedSeller, setSelectedSeller] = useState<Seller | null>(null);
-  const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const debouncedSearch = useDebouncedValue(search, 400);
+  const { data, isLoading, isError, isFetching } = useSellers(debouncedSearch, page, SELLER_PAGE_SIZE);
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
@@ -30,27 +31,6 @@ export default function SellerContent() {
       panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [selectedSeller]);
-
-  useEffect(() => {
-    if (debounceRef.current) window.clearTimeout(debounceRef.current);
-    debounceRef.current = window.setTimeout(() => {
-      setDebouncedSearch(search.trim());
-    }, 400);
-    return () => {
-      if (debounceRef.current) window.clearTimeout(debounceRef.current);
-    };
-  }, [search]);
-
-  const { data, isLoading, isError, isFetching } = useQuery({
-    queryKey: ["seller-list", debouncedSearch, page, SELLER_PAGE_SIZE],
-    queryFn: () =>
-      getSellerList({
-        q: debouncedSearch || undefined,
-        page,
-        limit: SELLER_PAGE_SIZE,
-      }),
-    staleTime: 30_000,
-  });
 
   const sellerItems = data?.items ?? [];
   const resolvedSelectedSeller = useMemo(() => {

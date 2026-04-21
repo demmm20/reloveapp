@@ -13,6 +13,7 @@ import {
 import { formatDateId, formatRupiah } from "@/utils/format";
 import { devConsole } from "@/utils/devConsole";
 import type { BuyerDetail } from "@/types/buyer";
+import { useRouter } from "next/navigation";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -244,8 +245,8 @@ export const BuyerDetailPanel = ({
   buyerId,
   onClose,
 }: BuyerDetailPanelProps) => {
+  const router = useRouter();
   const pushModal = useModal();
-
   const { data, isLoading, isError } = useQuery({
     queryKey: ["buyer-detail", buyerId],
     queryFn: () => getBuyerDetail(buyerId),
@@ -357,7 +358,7 @@ export const BuyerDetailPanel = ({
                 </button>
                 <button
                   onClick={() => {
-                    devConsole.log("[DEBUG] Order History clicked:", data._id);
+                    router.push(`/buyers/${data._id}/orders`);
                   }}
                   disabled={isLoading || isError}
                   className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"

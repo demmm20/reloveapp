@@ -140,7 +140,7 @@ export const getSellerList = async (
     });
     return res.data.data;
   } catch (e) {
-    console.error("[getSellerList error]", e);
+    devConsole.error("[getSellerList error]", e);
     throw e;
   }
 };
@@ -154,8 +154,8 @@ export const getSellerDetail = async (id: string): Promise<Seller> => {
   }
   // 🚧 MOCK — SAMPAI SINI ↑
 
-  const res = await apiCall.get<{ message: string; data: Seller }>(
-    `/admin/sellers/${id}`,
-  );
+const res = await apiCall.get<{ message: string; data: Seller }>(
+  `/admin/users/sellers/${id}`,
+);
   return res.data.data;
 };

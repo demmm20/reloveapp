@@ -6,8 +6,9 @@ import {
   formatRelativeTime,
   getBuyerDisplayName,
 } from "@/utils/format";
+import { BUYER_PAGE_SIZE } from "@/constants/buyer";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = BUYER_PAGE_SIZE;
 
 // ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (

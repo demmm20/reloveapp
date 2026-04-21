@@ -250,7 +250,7 @@ export const getBuyerList = async (
     );
     return res.data.data;
   } catch (e) {
-    console.error("[getBuyerList error]", e);
+devConsole.error("[getBuyerList error]", e);
     throw e;
   }
 };

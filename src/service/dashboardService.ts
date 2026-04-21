@@ -1,6 +1,6 @@
 import { apiCall } from "@/lib/axios";
 
-const BASE = "/admin/users/dashboard";
+const BASE = "/admin/dashboard";
 
 type Metric = {
   total: number;

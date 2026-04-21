@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProductsPageClient from "@/components/catalog/products/ProductsPageClient";
+import ProductsContent from "@/components/catalog/products/ProductsContent";
 
 export const metadata: Metadata = {
   title: "Relove Admin | Catalog — Products",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function CatalogProductsPage() {
-  return <ProductsPageClient />;
+  return <ProductsContent />;
 }

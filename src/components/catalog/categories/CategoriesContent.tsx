@@ -1,12 +1,12 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import type { CategoryNode } from "@/types/catalog";
 import { useCategories } from "@/hooks/useCategories";
+import type { CategoryNode } from "@/types/category";
 import CategoryTree from "@/components/catalog/categories/CategoryTree";
 import CategoryDetailPanel from "@/components/catalog/categories/CategoryDetailPanel";
 import AddCategoryForm from "@/components/catalog/categories/AddCategoryForm";
 
-export default function CategoriesPageClient() {
+export default function CategoriesContent() {
   const hook = useCategories();
 
   // allCategories = full list tanpa filter search, untuk dropdown Add Form

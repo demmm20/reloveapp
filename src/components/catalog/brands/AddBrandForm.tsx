@@ -1,9 +1,7 @@
 "use client";
 import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
-import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/catalog/brand";
-import { generateSlug } from "@/types/catalog";  
-import { brandService } from "@/service/catalog"; 
+import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/brand";
 import {
   useFloating,
   useClick,
@@ -11,10 +9,20 @@ import {
   useRole,
   useInteractions,
 } from "@floating-ui/react";
-import { useBrands } from "@/hooks/useBrands";
+import { useCreateBrand, useUpdateBrand } from "@/hooks/useBrands";
 
-// ── Category Multi-Select ─────────────────────────────────────────────────────
+// --- Slug generator (TIDAK BERUBAH) ---
+function generateSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
+// --- Category Multi-Select (TIDAK BERUBAH) ---
 interface CategoryMultiSelectProps {
   selected: string[];
   onChange: (ids: string[]) => void;
@@ -23,6 +31,7 @@ interface CategoryMultiSelectProps {
 }
 
 function CategoryMultiSelect({ selected, onChange, categories, isLoading }: CategoryMultiSelectProps) {
+  // ... PERTAHANKAN KODE EXISTING, TIDAK BERUBAH ...
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -36,33 +45,22 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
   const dismiss = useDismiss(context);
   const role = useRole(context, { role: "listbox" });
 
-  const { getReferenceProps, getFloatingProps } = useInteractions([
-    click,
-    dismiss,
-    role,
-  ]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
 
-  // Filter berdasarkan search (pakai categories dari props)
   const filtered = categories.filter((c: CategoryOption) =>
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
   const toggle = (id: string) => {
-    onChange(
-      selected.includes(id)
-        ? selected.filter((s) => s !== id)
-        : [...selected, id]
-    );
+    onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
   };
 
-  // Ambil nama kategori yang dipilih dari categories (bukan PLACEHOLDER)
   const selectedNames = categories
     .filter((c: CategoryOption) => selected.includes(c._id))
     .map((c: CategoryOption) => c.name);
 
   return (
     <div className="relative">
-      {/* Trigger Button */}
       <button
         type="button"
         ref={refs.setReference}
@@ -72,42 +70,16 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
         <span className="truncate">
           {selected.length === 0
             ? "Pilih Kategori"
-            : selectedNames.slice(0, 2).join(", ") +
-              (selected.length > 2 ? ` +${selected.length - 2}` : "")}
+            : selectedNames.slice(0, 2).join(", ") + (selected.length > 2 ? ` +${selected.length - 2}` : "")}
         </span>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 16 16"
-          fill="none"
-          className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
-        >
-          <path
-            d="M3.833 5.917L8 10.083l4.167-4.166"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}>
+          <path d="M3.833 5.917L8 10.083l4.167-4.166" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
-      {/* Dropdown Content */}
       {isOpen && (
-        <div
-          ref={refs.setFloating}
-          style={floatingStyles}
-          {...getFloatingProps()}
-          className="z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
-        >
-          {/* Loading State */}
-          {isLoading && (
-            <div className="p-4 text-center text-sm text-gray-400">
-              Memuat kategori...
-            </div>
-          )}
-
-          {/* Search Input */}
+        <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className="z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+          {isLoading && <div className="p-4 text-center text-sm text-gray-400">Memuat kategori...</div>}
           {!isLoading && (
             <div className="border-b border-gray-100 p-2 dark:border-gray-800">
               <input
@@ -119,14 +91,10 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
               />
             </div>
           )}
-
-          {/* Options List */}
           {!isLoading && (
             <div className="max-h-48 overflow-y-auto p-1.5">
               {filtered.length === 0 ? (
-                <p className="py-3 text-center text-xs text-gray-400">
-                  {search ? "Tidak ditemukan" : "Tidak ada kategori"}
-                </p>
+                <p className="py-3 text-center text-xs text-gray-400">{search ? "Tidak ditemukan" : "Tidak ada kategori"}</p>
               ) : (
                 filtered.map((cat: CategoryOption) => {
                   const checked = selected.includes(cat._id);
@@ -137,49 +105,27 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
                       onClick={() => toggle(cat._id)}
                       className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
                     >
-                      <span
-                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                          checked
-                            ? "border-brand-500 bg-brand-500"
-                            : "border-gray-300 dark:border-gray-600"
-                        }`}
-                      >
+                      <span className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors ${
+                        checked ? "border-brand-500 bg-brand-500" : "border-gray-300 dark:border-gray-600"
+                      }`}>
                         {checked && (
-                          <svg
-                            width="10"
-                            height="10"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                          >
-                            <path
-                              d="M2 6l3 3 5-5"
-                              stroke="white"
-                              strokeWidth="1.5"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
+                          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                            <path d="M2 6l3 3 5-5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
                         )}
                       </span>
-                      <span className="text-gray-700 dark:text-gray-300">
-                        {cat.name}
-                      </span>
+                      <span className="text-gray-700 dark:text-gray-300">{cat.name}</span>
                     </button>
                   );
                 })
               )}
             </div>
           )}
-
-          {/* Footer - Clear All */}
           {!isLoading && selected.length > 0 && (
             <div className="border-t border-gray-100 p-2 dark:border-gray-800">
               <button
                 type="button"
-                onClick={() => {
-                  onChange([]);
-                  setIsOpen(false);
-                }}
+                onClick={() => { onChange([]); setIsOpen(false); }}
                 className="w-full rounded-md py-1.5 text-xs text-gray-500 hover:text-red-500 dark:text-gray-400"
               >
                 Hapus semua
@@ -192,55 +138,42 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
   );
 }
 
-// ── Logo Upload Preview ───────────────────────────────────────────────────────
-
+// --- Logo Upload (TIDAK BERUBAH) ---
 interface LogoUploadProps {
-  file:     File | null;
+  file: File | null;
   onChange: (f: File | null) => void;
 }
 
 function LogoUpload({ file, onChange }: LogoUploadProps) {
-  const inputRef  = useRef<HTMLInputElement>(null);
+  // ... PERTAHANKAN KODE EXISTING, TIDAK BERUBAH ...
+  const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
-const handleFile = useCallback((f: File) => {
-  // Validate: image only, max 5MB
-  const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
-  if (!ALLOWED_MIMES.includes(f.type)) {
-    alert("Logo harus berformat JPEG, PNG, atau WebP");
-    return;
-  }
-  if (f.size > 5 * 1024 * 1024) {
-    alert("Ukuran file maksimal 5MB.");
-    return;
-  }
-  onChange(f);
-  // Preview di-set via useEffect
-}, [onChange]);
-
-  // Tambah useEffect untuk handle preview dan cleanup
-  useEffect(() => {
-    if (!file) {
-      setPreview(null);
+  const handleFile = useCallback((f: File) => {
+    const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!ALLOWED_MIMES.includes(f.type)) {
+      alert("Logo harus berformat JPEG, PNG, atau WebP");
       return;
     }
+    if (f.size > 5 * 1024 * 1024) {
+      alert("Ukuran file maksimal 5MB.");
+      return;
+    }
+    onChange(f);
+  }, [onChange]);
 
+  useEffect(() => {
+    if (!file) { setPreview(null); return; }
     const url = URL.createObjectURL(file);
     setPreview(url);
-
-    return () => {
-      URL.revokeObjectURL(url);
-    };
+    return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      const f = e.dataTransfer.files[0];
-      if (f) handleFile(f);
-    },
-    [handleFile]
-  );
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  }, [handleFile]);
 
   const handleClear = () => {
     onChange(null);
@@ -251,31 +184,21 @@ const handleFile = useCallback((f: File) => {
   return (
     <div>
       {preview ? (
-        /* Preview state */
         <div className="relative flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800/50">
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700">
             <Image src={preview} alt="Logo preview" fill className="object-contain p-1" sizes="56px" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-gray-800 dark:text-white/80">
-              {file?.name}
-            </p>
-            <p className="text-xs text-gray-400">
-              {file ? (file.size / 1024).toFixed(1) + " KB" : ""}
-            </p>
+            <p className="truncate text-sm font-medium text-gray-800 dark:text-white/80">{file?.name}</p>
+            <p className="text-xs text-gray-400">{file ? (file.size / 1024).toFixed(1) + " KB" : ""}</p>
           </div>
-          <button
-            type="button"
-            onClick={handleClear}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
-          >
+          <button type="button" onClick={handleClear} className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
         </div>
       ) : (
-        /* Drop zone state */
         <div
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
@@ -288,33 +211,23 @@ const handleFile = useCallback((f: File) => {
             <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
           <div>
-            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-              Klik atau drag logo di sini
-            </p>
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Klik atau drag logo di sini</p>
             <p className="mt-0.5 text-xs text-gray-400">PNG, JPG, WebP · Maks 5MB</p>
           </div>
         </div>
       )}
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg, image/png, image/webp"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) handleFile(f);
-        }}
-      />
+      <input ref={inputRef} type="file" accept="image/jpeg, image/png, image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
     </div>
   );
 }
 
-// ── Add Brand Form ────────────────────────────────────────────────────────────
+// ============================================================
+// UPDATED: Pakai useCreateBrand dan useUpdateBrand
+// ============================================================
 
 interface AddBrandFormProps {
   onSuccess?: () => void;
-  onCancel?:  () => void;
+  onCancel?: () => void;
   initialData?: {
     _id: string;
     name: string;
@@ -324,16 +237,21 @@ interface AddBrandFormProps {
     logoUrl?: string;
   };
   isEditing?: boolean;
-  categories?: CategoryOption[]; 
-  isLoadingCategories?: boolean; 
+  categories?: CategoryOption[];
+  isLoadingCategories?: boolean;
 }
 
 export default function AddBrandForm({
-  onSuccess, onCancel, initialData, isEditing,
+  onSuccess,
+  onCancel,
+  initialData,
+  isEditing,
   categories = [],
   isLoadingCategories = false,
 }: AddBrandFormProps) {
-  const { updateBrand, refresh } = useBrands();
+  const createBrand = useCreateBrand();
+  const updateBrand = useUpdateBrand();
+
   const [form, setForm] = useState<AddBrandFormData>({
     name: initialData?.name || "",
     slug: initialData?.slug || "",
@@ -347,20 +265,14 @@ export default function AddBrandForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-  if (!initialData) return;
-  setForm(f => ({
-    ...f,
-    categoryIds: initialData.categoryIds ?? [],
-  }));
-}, [initialData?._id]);
+    if (!initialData) return;
+    setForm((f) => ({ ...f, categoryIds: initialData.categoryIds ?? [] }));
+  }, [initialData?._id]);
 
-  // ── Name → auto-gen slug ──────────────────────────────────────────────────
-  // Safe: hanya update slug kalau user belum manual edit slug
   const handleNameChange = (v: string) => {
     setForm((f) => ({
       ...f,
       name: v,
-      // Hanya auto-gen kalau user belum manual edit slug field
       slug: slugManual ? f.slug : generateSlug(v),
     }));
   };
@@ -391,13 +303,15 @@ export default function AddBrandForm({
           website: form.website || undefined,
           categoryIds: form.categoryIds,
         };
-        await updateBrand(initialData._id, payload, form.logoFile);
+        await updateBrand.mutateAsync({ id: initialData._id, payload, logoFile: form.logoFile });
       } else {
-        await brandService.create({
-          name: form.name,
-          slug: form.slug,
-          website: form.website?.trim() || undefined,
-          categoryIds: form.categoryIds,
+        await createBrand.mutateAsync({
+          payload: {
+            name: form.name,
+            slug: form.slug,
+            website: form.website?.trim() || undefined,
+            categoryIds: form.categoryIds,
+          },
           logoFile: form.logoFile,
         });
       }
@@ -405,11 +319,9 @@ export default function AddBrandForm({
       setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
       setSlugManual(false);
       onSuccess?.();
-      refresh();
-    } catch (err: any) {
-      setSubmitError(
-        err?.response?.data?.message || err.message || "Gagal membuat brand. Coba lagi."
-      );
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      setSubmitError(error?.response?.data?.message || (err instanceof Error ? err.message : "Gagal menyimpan brand"));
     } finally {
       setSubmitting(false);
     }
@@ -420,7 +332,6 @@ export default function AddBrandForm({
         {isEditing ? "Edit Brand" : "Add New Brand"}
       </h3>
 
-      {/* Brand Name */}
       <FormField label="Brand Name" required>
         <input
           type="text"
@@ -431,7 +342,6 @@ export default function AddBrandForm({
         />
       </FormField>
 
-      {/* Slug */}
       <FormField label="Slug" hint="Slug digunakan sebagai URL kategori">
         <input
           type="text"
@@ -442,7 +352,6 @@ export default function AddBrandForm({
         />
       </FormField>
 
-      {/* Official Website */}
       <FormField label="Official Website">
         <input
           type="url"
@@ -453,7 +362,6 @@ export default function AddBrandForm({
         />
       </FormField>
 
-      {/* Kategori multi-select */}
       <FormField label="Kategori">
         <CategoryMultiSelect
           selected={form.categoryIds}
@@ -463,22 +371,16 @@ export default function AddBrandForm({
         />
       </FormField>
 
-      {/* Logo Upload */}
       <FormField label="Logo Brand">
-        <LogoUpload
-          file={form.logoFile}
-          onChange={(file) => setForm((f) => ({ ...f, logoFile: file }))}
-        />
+        <LogoUpload file={form.logoFile} onChange={(file) => setForm((f) => ({ ...f, logoFile: file }))} />
       </FormField>
 
-      {/* Error */}
       {submitError && (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
           {submitError}
         </p>
       )}
 
-      {/* Actions */}
       <div className="flex gap-3">
         <button
           type="button"
@@ -494,9 +396,7 @@ export default function AddBrandForm({
               </svg>
               Menyimpan...
             </span>
-          ) : (
-            isEditing ? "Update Brand" : "Create Brand"
-          )}
+          ) : isEditing ? "Update Brand" : "Create Brand"}
         </button>
 
         {onCancel && (
@@ -513,19 +413,7 @@ export default function AddBrandForm({
   );
 }
 
-// ── FormField wrapper ─────────────────────────────────────────────────────────
-
-function FormField({
-  label,
-  hint,
-  required,
-  children,
-}: {
-  label:    string;
-  hint?:    string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
+function FormField({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">

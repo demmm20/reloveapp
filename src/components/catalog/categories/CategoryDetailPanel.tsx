@@ -1,17 +1,12 @@
 "use client";
 import { useBrands } from "@/hooks/useBrands";
 import { useState, useEffect } from "react";
-import type { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/types/catalog";
+import type { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/types/category";
 
 // ============================================================================
 // HELPERS
 // ============================================================================
 
-/**
- * Format ISO date string ke format Indonesia (contoh: 11 September 2025)
- * @param iso - ISO date string atau undefined
- * @returns Formatted date string atau "—" jika invalid
- */
 function formatDate(iso: string | undefined): string {
   if (!iso) return "—";
   try {
@@ -25,10 +20,6 @@ function formatDate(iso: string | undefined): string {
   }
 }
 
-/**
- * Tentukan tipe kategori berdasarkan depth dan childCount
- * @returns "Root" | "Parent" | "Child (Leaf)"
- */
 function getCategoryType(node: CategoryNode): string {
   if (node.depth === 0) return "Root";
   if (node.childCount === 0 && node.children.length === 0) return "Child (Leaf)";
@@ -39,9 +30,6 @@ function getCategoryType(node: CategoryNode): string {
 // SUB-COMPONENTS
 // ============================================================================
 
-/**
- * Baris informasi di panel detail (label + value)
- */
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-gray-100 py-3 last:border-0 dark:border-gray-800">
@@ -65,10 +53,6 @@ interface DeleteDialogProps {
   onCancel: () => void;
 }
 
-/**
- * Dialog konfirmasi hapus kategori
- * Menangani error 409 (Conflict) jika kategori masih punya produk aktif
- */
 function DeleteDialog({ category, onConfirm, onCancel }: DeleteDialogProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +77,6 @@ function DeleteDialog({ category, onConfirm, onCancel }: DeleteDialogProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="mx-4 w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-900">
-        {/* Header */}
         <div className="border-b border-gray-100 px-6 py-5 dark:border-gray-800">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 dark:bg-red-500/10">
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" className="text-red-500">
@@ -116,14 +99,12 @@ function DeleteDialog({ category, onConfirm, onCancel }: DeleteDialogProps) {
           </p>
         </div>
 
-        {/* Error message */}
         {error && (
           <div className="mx-6 mt-4 rounded-lg bg-red-50 px-4 py-3 dark:bg-red-500/10">
             <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>
           </div>
         )}
 
-        {/* Actions */}
         <div className="flex gap-3 px-6 py-5">
           <button
             onClick={onCancel}
@@ -166,10 +147,6 @@ interface EditFormProps {
   onCancel: () => void;
 }
 
-/**
- * Form edit kategori (nama & slug)
- * Muncul inline di panel detail saat mode edit aktif
- */
 function EditForm({ node, onSave, onCancel }: EditFormProps) {
   const [name, setName] = useState(node.name);
   const [slug, setSlug] = useState(node.slug);
@@ -242,25 +219,14 @@ function EditForm({ node, onSave, onCancel }: EditFormProps) {
 // ============================================================================
 
 interface CategoryDetailPanelProps {
-  /** Kategori yang sedang dipilih (null = tidak ada) */
   node: CategoryNode | null;
-  /** Flat list kategori (untuk dropdown, dll) */
   categories: CategoryFlat[];
-  /** Hook methods dari useCategories */
   hook: Pick<UseCategoriesReturn, "updateCategory" | "deleteCategory" | "createCategory">;
-  /** Callback setelah kategori berhasil dihapus */
   onDeleted: () => void;
-  /** Callback saat tombol "Add Child" diklik */
   onAddChild: (parentNode: CategoryNode) => void;
-  /** Navigasi ke kategori lain via ID (untuk breadcrumb) */
   onSelectById: (id: string) => void;
 }
 
-/**
- * Panel detail kategori (muncul di sebelah kanan tree)
- * Menampilkan informasi kategori, actions (Add Child, Edit, Delete),
- * dan tabel brand yang terkait dengan kategori ini.
- */
 export default function CategoryDetailPanel({
   node,
   categories,
@@ -272,19 +238,19 @@ export default function CategoryDetailPanel({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  // Fetch brand yang support kategori ini
-  const { brands, isLoading: brandsLoading } = useBrands({
-    categoryId: node?._id,
+  const { data: brandsData, isPending: brandsLoading } = useBrands({
+    page: 1,
     limit: 10,
+    categoryId: node?._id,
   });
+  const brands = brandsData?.items ?? [];
 
-  // Reset UI state saat node berganti (hindari state bocor ke node lain)
+
   useEffect(() => {
     setIsEditing(false);
     setShowDeleteDialog(false);
   }, [node?._id]);
 
-  // Tampilan placeholder jika tidak ada node yang dipilih
   if (!node) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
@@ -300,7 +266,6 @@ export default function CategoryDetailPanel({
     );
   }
 
-  // Nama parent kategori (dari ancestors terakhir)
   const parentName = node.ancestors.length > 0
     ? node.ancestors[node.ancestors.length - 1].name
     : "—";
@@ -318,7 +283,6 @@ export default function CategoryDetailPanel({
 
   return (
     <>
-      {/* Delete Confirmation Dialog */}
       {showDeleteDialog && (
         <DeleteDialog
           category={node}
@@ -328,13 +292,11 @@ export default function CategoryDetailPanel({
       )}
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Header: Nama & Path */}
         <div className="border-b border-gray-100 px-6 py-5 dark:border-gray-800">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{node.name}</h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{node.slug}</p>
         </div>
 
-        {/* Info Rows */}
         <div className="flex-1 overflow-y-auto px-6">
           <div className="py-2">
             <InfoRow label="Category Type" value={getCategoryType(node)} />
@@ -367,7 +329,6 @@ export default function CategoryDetailPanel({
             <InfoRow label="Created" value={formatDate(node.createdAt)} />
           </div>
 
-          {/* Edit Form (inline) */}
           {isEditing && (
             <div className="pb-4">
               <EditForm
@@ -379,7 +340,6 @@ export default function CategoryDetailPanel({
             </div>
           )}
 
-          {/* Action Buttons */}
           {!isEditing && (
             <div className="flex flex-wrap gap-2 pb-4">
               <button

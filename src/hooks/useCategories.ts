@@ -1,18 +1,131 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { categoryService } from "@/service/catalog";
+import { categoryService } from "@/service/categoryService";
+
+// ============================================================
+// TYPES (re-export dari @/types/category untuk backward compatibility)
+// ============================================================
+
+export type {
+  CategoryNode,
+  CategoryFlat,
+  CreateCategoryPayload,
+  UpdateCategoryPayload,
+  UseCategoriesReturn,
+} from "@/types/category";
+
 import type {
   CategoryNode,
   CategoryFlat,
   CreateCategoryPayload,
   UpdateCategoryPayload,
   UseCategoriesReturn,
-} from "@/types/catalog";
-import {
-  flattenTree,
-  filterTreeBySearch,
-} from "@/types/catalog";
+} from "@/types/category";
+
+// ============================================================
+// UTILITY
+// ============================================================
+
+/** Auto-generate slug kebab-case dari name (sama dengan BE slugify) */
+export function generateSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Build path preview dari parentId dan flat list */
+export function buildPathPreview(
+  parentId: string | null,
+  currentSlug: string,
+  flat: CategoryFlat[],
+): string {
+  if (!parentId) return currentSlug || "";
+
+  const parent = flat.find((c) => c._id === parentId);
+  if (!parent) return currentSlug || "";
+
+  return currentSlug ? `${parent.path}/${currentSlug}` : parent.path;
+}
+
+/** Flatten tree → array (untuk dropdown & search) */
+function flattenTree(nodes: CategoryNode[]): CategoryFlat[] {
+  const result: CategoryFlat[] = [];
+  
+  function traverse(node: CategoryNode) {
+    result.push({
+      _id: node._id,
+      name: node.name,
+      slug: node.slug,
+      parentId: node.parentId,
+      ancestors: node.ancestors,
+      path: node.path,
+      depth: node.depth,
+      isActive: node.isActive ?? true,
+      childCount: node.childCount,
+      sort: node.sort,
+      totalProducts: node.totalProducts,
+      totalBrands: node.totalBrands,
+      createdAt: node.createdAt || "",
+      updatedAt: node.updatedAt || "",
+    });
+    node.children.forEach(traverse);
+  }
+  
+  nodes.forEach(traverse);
+  return result;
+}
+
+/** Filter tree by search query (recursive) */
+function filterTreeBySearch(nodes: CategoryNode[], q: string): CategoryNode[] {
+  const result: CategoryNode[] = [];
+  
+  for (const node of nodes) {
+    const matches = node.name.toLowerCase().includes(q) || node.slug.toLowerCase().includes(q);
+    const filteredChildren = node.children.length > 0 ? filterTreeBySearch(node.children, q) : [];
+    
+    if (matches || filteredChildren.length > 0) {
+      result.push({
+        ...node,
+        children: filteredChildren,
+        isSearchMatch: matches,
+      });
+    }
+  }
+  
+  return result;
+}
+
+interface RawCategoryNode {
+  _id: string;
+  name: string;
+  slug: string;
+  parentId: string | null;
+  ancestors: { _id: string; name: string; slug: string }[];
+  path: string;
+  depth: number;
+  isActive?: boolean;
+  childCount: number;
+  sort: number | null;
+  totalProducts: number;
+  totalBrands: number;
+  children?: RawCategoryNode[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+function addSearchMatch(nodes: RawCategoryNode[]): CategoryNode[] {
+  return nodes.map((node) => ({
+    ...node,
+    isActive: node.isActive ?? true,
+    children: node.children?.length ? addSearchMatch(node.children) : [],
+    isSearchMatch: true,
+    createdAt: node.createdAt ?? "",
+    updatedAt: node.updatedAt ?? "",
+  }));
+}
 
 // ============================================================
 // QUERY KEYS
@@ -36,8 +149,8 @@ export function useFlatCategories() {
   return useQuery({
     queryKey: categoryKeys.flat(),
     queryFn: async () => {
-      const tree = await categoryService.getTree();
-      return flattenTree(tree);
+      const raw = await categoryService.getTree();
+      return flattenTree(addSearchMatch(raw));
     },
     staleTime: 15 * 60 * 1000,
   });
@@ -53,8 +166,11 @@ export function useCategories(): UseCategoriesReturn {
   // Fetch tree
   const { data: treeData = [], isLoading, error } = useQuery({
     queryKey: categoryKeys.tree(),
-    queryFn: categoryService.getTree,
-    staleTime: 0, // tree halaman categories selalu fresh
+    queryFn: async () => {
+      const raw = await categoryService.getTree();
+      return addSearchMatch(raw);
+    },
+    staleTime: 0,
   });
 
   const invalidate = () => {
@@ -63,7 +179,7 @@ export function useCategories(): UseCategoriesReturn {
 
   // Mutations
   const { mutateAsync: createCategory } = useMutation({
-    mutationFn: (payload: CreateCategoryPayload) => categoryService.create(payload),
+    mutationFn: categoryService.create,
     onSuccess: invalidate,
   });
 
@@ -74,13 +190,13 @@ export function useCategories(): UseCategoriesReturn {
   });
 
   const { mutateAsync: _deleteCategory } = useMutation({
-    mutationFn: (id: string) => categoryService.delete(id),
+    mutationFn: categoryService.delete,
     onSuccess: invalidate,
   });
 
   const { mutateAsync: _moveCategory } = useMutation({
     mutationFn: ({ id, newParentId }: { id: string; newParentId: string | null }) =>
-      categoryService.move(id, { newParentId }),
+      categoryService.move(id, newParentId),
     onSuccess: invalidate,
   });
 
@@ -120,7 +236,3 @@ export function useCategories(): UseCategoriesReturn {
     moveCategory,
   };
 }
-
-// Re-export types dan utilities
-export type { CategoryNode, CategoryFlat, CreateCategoryPayload, UpdateCategoryPayload };
-export { generateSlug, buildPathPreview } from "@/types/catalog";

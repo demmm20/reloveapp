@@ -2,17 +2,17 @@
 import React from "react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Brand, UseBrandsReturn } from "@/types/catalog/brand";
+import { Brand } from "@/types/brand";
 import { formatDate } from "@/utils";
 
-// ── Category Badge with +N More Tooltip ──────────────────────────────────────
-
+// --- Category Badge with +N More Tooltip (TIDAK BERUBAH) ---
 interface CategoryBadgesProps {
-  categories:  Array<{ _id: string; name: string; slug: string }>;
+  categories: Array<{ _id: string; name: string; slug: string }>;
   maxVisible?: number;
 }
 
-function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {  // ✅ categories
+function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
+  // ... TIDAK BERUBAH, pertahankan kode existing ...
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
@@ -27,18 +27,19 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {  
     return () => document.removeEventListener("mousedown", handler);
   }, [tooltipOpen]);
 
-  if (!categories || categories.length === 0) return <span className="text-xs text-gray-400">—</span>;  // ✅ categories
+  if (!categories || categories.length === 0) return <span className="text-xs text-gray-400">—</span>;
 
   const visible = categories.slice(0, maxVisible);
-  const rest    = categories.slice(maxVisible);     
+  const rest = categories.slice(maxVisible);
+
   return (
     <div className="flex flex-wrap items-center gap-1">
-      {visible.map((cat) => (  
+      {visible.map((cat) => (
         <span
-          key={cat._id} 
+          key={cat._id}
           className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
         >
-          {cat.name} 
+          {cat.name}
         </span>
       ))}
 
@@ -81,8 +82,7 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {  
   );
 }
 
-// ── Status Badge ─────────────────────────────────────────────────────────────
-
+// --- Status Badge (TIDAK BERUBAH) ---
 function VerificationBadge({ isActive }: { isActive: boolean }) {
   return isActive ? (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
@@ -97,8 +97,7 @@ function VerificationBadge({ isActive }: { isActive: boolean }) {
   );
 }
 
-// ── Brand Logo ────────────────────────────────────────────────────────────────
-
+// --- Brand Logo (TIDAK BERUBAH) ---
 function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: number }) {
   const [imgError, setImgError] = useState(false);
 
@@ -130,22 +129,43 @@ function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: n
   );
 }
 
-// ── Main Table ────────────────────────────────────────────────────────────────
+// ============================================================
+// UPDATED PROPS INTERFACE (NO MORE `hook` OBJECT)
+// ============================================================
 
 interface BrandsTableProps {
-  hook:    UseBrandsReturn;
+  brands: Brand[];
+  total: number;
+  totalPages: number;
+  isPending: boolean;
+  isError: boolean;
+  errorMessage: string | null;
+  search: string;
+  onSearchChange: (value: string) => void;
+  page: number;
+  onPageChange: (page: number) => void;
   noBorder?: boolean;
   selectedId?: string | null;
   onRowClick?: (brand: Brand) => void;
 }
 
-export default function BrandsTable({ hook, noBorder = false, selectedId, onRowClick }: BrandsTableProps) {
-  const { 
-    brands, total, totalPages, isLoading, error, filters, setSearch, setPage
-    } = hook;
-
-  const startItem = total === 0 ? 0 : (filters.page - 1) * filters.limit + 1;
-  const endItem   = Math.min(filters.page * filters.limit, total);
+export default function BrandsTable({
+  brands,
+  total,
+  totalPages,
+  isPending,
+  isError,
+  errorMessage,
+  search,
+  onSearchChange,
+  page,
+  onPageChange,
+  noBorder = false,
+  selectedId,
+  onRowClick,
+}: BrandsTableProps) {
+  const startItem = total === 0 ? 0 : (page - 1) * 10 + 1;
+  const endItem = Math.min(page * 10, total);
 
   return (
     <div
@@ -155,7 +175,7 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
           : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
       }
     >
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
         <h3 className="text-xl font-bold text-gray-900 dark:text-white/90">Brands</h3>
 
@@ -174,14 +194,14 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
             </span>
             <input
               type="text"
-              value={filters.search}
-              onChange={(e) => setSearch(e.target.value)}
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search brand..."
               className="h-10 w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
             />
           </div>
 
-          {/* Export — placeholder */}
+          {/* Export placeholder */}
           <button
             disabled
             title="Export (coming soon)"
@@ -201,179 +221,106 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
         </div>
       </div>
 
-      {/* ── Table ── */}
+      {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-transparent">
               <th className="w-12 px-6 py-4">
-                <input
-                  type="checkbox"
-                  readOnly
-                  className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
-                />
+                <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
               </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                Logo
-              </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-40">
-                Brand Name
-              </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-20">
-                Total Products
-              </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-40">
-                Category
-              </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">
-                Verification
-              </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">
-                Created
-              </th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Logo</th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">Brand Name</th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[80px]">Total Products</th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">Category</th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">Verification</th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">Created</th>
               <th className="w-12" />
             </tr>
           </thead>
 
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800/50">
-            {isLoading && (
+            {isPending && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
-                  Memuat brands...
-                </td>
+                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">Memuat brands...</td>
               </tr>
             )}
-            {!isLoading && error && (
+            {!isPending && isError && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-red-500">
-                  {error}
-                </td>
+                <td colSpan={8} className="px-6 py-16 text-center text-sm text-red-500">{errorMessage}</td>
               </tr>
             )}
-            {!isLoading && !error && brands.length === 0 && (
+            {!isPending && !isError && brands.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
-                  Tidak ada brand ditemukan.
-                </td>
+                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">Tidak ada brand ditemukan.</td>
               </tr>
             )}
 
-            {!isLoading &&
-            !error &&
-            brands.map((brand) => {
-                const isSelected = selectedId === brand._id;
-
-                return (
-                    <React.Fragment key={brand._id}>
-                    <tr
-                        onClick={() => onRowClick?.(brand)}
-                        className={`group cursor-pointer transition-colors ${
-                        isSelected
-                            ? "bg-brand-50/50 dark:bg-brand-500/5"
-                            : "hover:bg-gray-50 dark:hover:bg-white/2"
-                        }`}
-                    >
-                    {/* Checkbox */}
+            {!isPending && !isError && brands.map((brand) => {
+              const isSelected = selectedId === brand._id;
+              return (
+                <React.Fragment key={brand._id}>
+                  <tr
+                    onClick={() => onRowClick?.(brand)}
+                    className={`group cursor-pointer transition-colors ${
+                      isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                    }`}
+                  >
                     <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
-                        <input
-                        type="checkbox"
-                        readOnly
-                        className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
-                        />
+                      <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
                     </td>
-
-                    {/* Logo */}
                     <td className="px-4 py-4">
-                        <BrandLogo src={brand.logoUrl} alt={brand.name} size={40} />
+                      <BrandLogo src={brand.logoUrl} alt={brand.name} size={40} />
                     </td>
-
-                    {/* Brand Name */}
                     <td className="px-4 py-4">
-                        <span className="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
-                        {brand.name}
-                        </span>
+                      <span className="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white/90">{brand.name}</span>
                     </td>
-
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
-                      {brand.totalProducts ?? 0}
-                    </td>
-
-                    {/* Category */}
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{brand.totalProducts ?? 0}</td>
                     <td className="px-4 py-4">
                       <CategoryBadges categories={brand.categories} maxVisible={1} />
                     </td>
-
-                    {/* Verification */}
                     <td className="px-4 py-4">
-                        <VerificationBadge isActive={brand.isActive} />
+                      <VerificationBadge isActive={brand.isActive} />
                     </td>
-
-                    {/* Created */}
-                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">
-                        {formatDate(brand.createdAt)}
-                    </td>
-
-                    {/* Chevron */}
+                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{formatDate(brand.createdAt)}</td>
                     <td className="px-4 py-4 text-right">
-                        <span
+                      <span
                         className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-all ${
-                            isSelected
+                          isSelected
                             ? "bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400"
                             : "text-gray-400 group-hover:bg-gray-100 group-hover:text-gray-600 dark:group-hover:bg-gray-800"
                         }`}
-                        >
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 16 16"
-                            fill="none"
-                            className={`transition-transform duration-200 ${
-                            isSelected ? "rotate-180" : ""
-                            }`}
-                        >
-                            <path
-                            d="M3.833 5.917L8 10.083l4.167-4.166"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            />
+                      >
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`transition-transform duration-200 ${isSelected ? "rotate-180" : ""}`}>
+                          <path d="M3.833 5.917L8 10.083l4.167-4.166" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        </span>
+                      </span>
                     </td>
-                    </tr>
+                  </tr>
                 </React.Fragment>
-                );
+              );
             })}
           </tbody>
         </table>
       </div>
 
-      {/* ── Pagination ── */}
+      {/* Pagination */}
       {total > 0 && (
         <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 px-6 py-4 sm:flex-row dark:border-gray-800">
           <span className="text-sm text-gray-500">
-            Showing{" "}
-            <span className="font-semibold text-gray-900 dark:text-white">{startItem}</span>{" "}
-            to{" "}
-            <span className="font-semibold text-gray-900 dark:text-white">{endItem}</span>{" "}
-            of{" "}
-            <span className="font-semibold text-gray-900 dark:text-white">{total}</span>{" "}
-            brands
+            Showing <span className="font-semibold text-gray-900 dark:text-white">{startItem}</span> to{" "}
+            <span className="font-semibold text-gray-900 dark:text-white">{endItem}</span> of{" "}
+            <span className="font-semibold text-gray-900 dark:text-white">{total}</span> brands
           </span>
 
           <div className="flex items-center gap-1">
             <button
-              onClick={() => setPage(filters.page - 1)}
-              disabled={filters.page === 1}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 gray-900 dark:hover:bg-gray-800"
+              onClick={() => onPageChange(page - 1)}
+              disabled={page === 1}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
             >
               <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                />
+                <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
               </svg>
             </button>
 
@@ -382,34 +329,22 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
               if (totalPages <= 7) {
                 for (let i = 1; i <= totalPages; i++) pages.push(i);
               } else {
-                const cur = filters.page;
+                const cur = page;
                 pages.push(1);
                 if (cur > 3) pages.push("…");
-                for (
-                  let i = Math.max(2, cur - 1);
-                  i <= Math.min(totalPages - 1, cur + 1);
-                  i++
-                )
-                  pages.push(i);
+                for (let i = Math.max(2, cur - 1); i <= Math.min(totalPages - 1, cur + 1); i++) pages.push(i);
                 if (cur < totalPages - 2) pages.push("…");
                 pages.push(totalPages);
               }
               return pages.map((p, i) =>
                 p === "…" ? (
-                  <span
-                    key={`e-${i}`}
-                    className="flex h-8 w-8 items-center justify-center text-sm text-gray-400"
-                  >
-                    …
-                  </span>
+                  <span key={`e-${i}`} className="flex h-8 w-8 items-center justify-center text-sm text-gray-400">…</span>
                 ) : (
                   <button
                     key={p}
-                    onClick={() => setPage(p as number)}
+                    onClick={() => onPageChange(p as number)}
                     className={`flex h-8 w-8 items-center justify-center rounded text-sm font-medium transition-colors ${
-                      filters.page === p
-                        ? "bg-brand-500 text-white"
-                        : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                      page === p ? "bg-brand-500 text-white" : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
                     }`}
                   >
                     {p}
@@ -419,16 +354,12 @@ export default function BrandsTable({ hook, noBorder = false, selectedId, onRowC
             })()}
 
             <button
-              onClick={() => setPage(filters.page + 1)}
-              disabled={filters.page === totalPages || totalPages === 0}
+              onClick={() => onPageChange(page + 1)}
+              disabled={page === totalPages || totalPages === 0}
               className="flex h-8 w-8 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
             >
               <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                />
+                <path fillRule="evenodd" clipRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />
               </svg>
             </button>
           </div>

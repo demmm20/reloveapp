@@ -1,22 +1,28 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { Brand, UseBrandsReturn, CategoryOption } from "@/types/catalog/brand";
+import { Brand } from "@/types/brand";
 import AddBrandForm from "./AddBrandForm";
 import { useFlatCategories } from "@/hooks/useCategories";
+
 interface BrandDetailPanelProps {
-  brand:   Brand;
-  hook:    UseBrandsReturn;
+  brand: Brand;
+  onToggleActive: (id: string, currentIsActive: boolean) => Promise<void>;
   onClose: () => void;
+  onRefresh: () => void;
 }
 
-export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPanelProps) {
+export default function BrandDetailPanel({
+  brand,
+  onToggleActive,
+  onClose,
+  onRefresh,
+}: BrandDetailPanelProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { data: categories = [], isLoading: isLoadingCategories } = useFlatCategories();
-
 
   const MAX_VISIBLE = 20;
   const visibleCategories = showAllCategories
@@ -27,7 +33,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
     setIsUpdating(true);
     setError(null);
     try {
-      await hook.toggleActive(brand._id, brand.isActive);
+      await onToggleActive(brand._id, brand.isActive);
       onClose();
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "Gagal mengubah status brand";
@@ -38,7 +44,6 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
     }
   };
 
-  // Render form edit jika isEditing true
   if (isEditing) {
     return (
       <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden p-4">
@@ -48,7 +53,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
             name: brand.name,
             slug: brand.slug,
             website: brand.website,
-            categoryIds: (brand.categories ?? []).map(c => c._id),
+            categoryIds: (brand.categories ?? []).map((c) => c._id),
             logoUrl: brand.logoUrl,
           }}
           isEditing
@@ -57,7 +62,7 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
           onSuccess={() => {
             setIsEditing(false);
             onClose();
-            hook.refresh();
+            onRefresh();
           }}
           onCancel={() => setIsEditing(false)}
         />
@@ -66,17 +71,10 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 overflow-hidden">
-      {/* Logo header */}
+    <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] overflow-hidden">
       <div className="flex items-center justify-center bg-gray-100 p-6">
         {brand.logoUrl ? (
-          <Image
-            src={brand.logoUrl}
-            alt={brand.name}
-            width={80}
-            height={80}
-            className="object-contain"
-          />
+          <Image src={brand.logoUrl} alt={brand.name} width={80} height={80} className="object-contain" />
         ) : (
           <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gray-700 text-2xl font-bold text-white">
             {brand.name.slice(0, 2).toUpperCase()}
@@ -84,40 +82,31 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
         )}
       </div>
 
-      {/* Info */}
       <div className="p-4 flex flex-col gap-3">
-        {/* Name */}
         <div className="flex items-start justify-between gap-2">
           <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Name</span>
           <span className="text-xs font-semibold text-gray-800 dark:text-white/80 text-right">{brand.name}</span>
         </div>
 
-        {/* Slug */}
         <div className="flex items-start justify-between gap-2">
           <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Slug</span>
           <span className="text-xs font-mono text-gray-800 dark:text-white/80 text-right">{brand.slug}</span>
         </div>
 
-        {/* Category */}
         <div className="flex items-start justify-between gap-2">
           <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Category</span>
           <div className="flex flex-col items-end gap-1">
             {visibleCategories.map((cat) => (
-              <span key={cat._id} className="text-xs text-gray-800 dark:text-white/80">
-                {cat.name}
-              </span>
+              <span key={cat._id} className="text-xs text-gray-800 dark:text-white/80">{cat.name}</span>
             ))}
             {brand.categories.length > 2 && (
               <button onClick={() => setShowAllCategories((v) => !v)} className="text-xs text-brand-500 hover:underline">
-                {showAllCategories
-                  ? "Sembunyikan"
-                  : `See More (${brand.categories.length - 2} lainnya)`}
+                {showAllCategories ? "Sembunyikan" : `See More (${brand.categories.length - 2} lainnya)`}
               </button>
             )}
           </div>
         </div>
 
-        {/* Status */}
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-gray-400 dark:text-gray-500 w-16 shrink-0">Status</span>
           <span className={`flex items-center gap-1 text-xs font-medium ${brand.isActive ? "text-green-600" : "text-gray-400"}`}>
@@ -129,14 +118,12 @@ export default function BrandDetailPanel({ brand, hook, onClose }: BrandDetailPa
         </div>
       </div>
 
-      {/* Error message */}
       {error && (
         <div className="mx-4 mb-2 rounded-lg bg-red-50 px-4 py-2 dark:bg-red-500/10">
           <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         </div>
       )}
 
-      {/* Actions */}
       <div className="flex flex-col gap-2 border-t border-gray-100 p-4 dark:border-gray-800">
         <button
           onClick={() => console.warn("TODO RA-38: View Product")}

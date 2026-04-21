@@ -1,4 +1,4 @@
-import { QueryOptionType } from "@/lib/reactQuery";
+import { ApiFnReturnType, QueryOptionType } from "@/lib/reactQuery";
 import {
   dashboardService,
   GetStatsQueryOption,
@@ -20,47 +20,47 @@ type UseGetMonthlyTargetOptions<TData> = QueryOptionType<
   TData
 >;
 
-export const dashbaordKey = {
+export const dashboardKey = {
   base: ["dashboard"] as const,
   getStats: (q?: GetStatsQueryOption) =>
-    [...dashbaordKey.base, "stats", q] as const,
-  getOrdersOverTime: () => [...dashbaordKey.base, "orders-over-time"] as const,
-  getMonthlyTarget: () => [...dashbaordKey.base, "monthly-target"] as const,
+    [...dashboardKey.base, "stats", q] as const,
+  getOrdersOverTime: () => [...dashboardKey.base, "orders-over-time"] as const,
+  getMonthlyTarget: () => [...dashboardKey.base, "monthly-target"] as const,
 };
 
 export const useGetDashboardStats = <
-  TData = ReturnType<typeof dashboardService.getStats>,
+  TData = ApiFnReturnType<typeof dashboardService.getStats>,
 >(
   options?: UseGetDashboardStatsOptions<TData>,
 ) => {
   const { query = {}, config = {} } = options ?? {};
 
   return useQuery({
-    queryKey: dashbaordKey.getStats(query),
+    queryKey: dashboardKey.getStats(query),
     queryFn: () => dashboardService.getStats(query),
     ...config,
   });
 };
 
 export const useGetOrdersOverTime = <
-  TData = ReturnType<typeof dashboardService.getOrdersOverTime>,
+  TData = ApiFnReturnType<typeof dashboardService.getOrdersOverTime>,
 >(
   config: UseGetOrdersOverTimeOptions<TData> = {},
 ) => {
   return useQuery({
-    queryKey: dashbaordKey.getOrdersOverTime(),
+    queryKey: dashboardKey.getOrdersOverTime(),
     queryFn: dashboardService.getOrdersOverTime,
     ...config,
   });
 };
 
 export const useGetMonthlyTarger = <
-  TData = ReturnType<typeof dashboardService.getMonthlyTarget>,
+  TData = ApiFnReturnType<typeof dashboardService.getMonthlyTarget>,
 >(
   config: UseGetMonthlyTargetOptions<TData> = {},
 ) => {
   return useQuery({
-    queryKey: dashbaordKey.getMonthlyTarget(),
+    queryKey: dashboardKey.getMonthlyTarget(),
     queryFn: dashboardService.getMonthlyTarget,
     ...config,
   });

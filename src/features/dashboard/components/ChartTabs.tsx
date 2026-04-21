@@ -1,7 +1,3 @@
-"use client";
-
-import { useMemo } from "react";
-
 type Option<T extends string> = {
     label: string;
     value: T;

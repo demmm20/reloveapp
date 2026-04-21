@@ -8,7 +8,6 @@ type BaseRes<ResData> = {
   data: ResData;
 };
 
-
 type Metric = {
   total: number;
   delta: number | null;
@@ -33,6 +32,13 @@ export type OrdersOverTimeResponse = {
   previous: FixedLengthArr<number, 12>;
 };
 
+export type MonthlyTargetResponse = {
+  monthlyTarget: number;
+  actualRevenue: number;
+  todaysRevenue: number;
+  progress: number; // percent, e.g. 3.86
+};
+
 export const dashboardService = {
   getStats: (query?: GetStatsQueryOption) =>
     apiCall
@@ -44,5 +50,10 @@ export const dashboardService = {
   getOrdersOverTime: () =>
     apiCall
       .get<BaseRes<OrdersOverTimeResponse>>(`${BASE}/orders-over-time`)
+      .then((res) => res.data),
+
+  getMonthlyTarget: () =>
+    apiCall
+      .get<BaseRes<MonthlyTargetResponse>>(`${BASE}/monthly-target`)
       .then((res) => res.data),
 };

@@ -1,4 +1,4 @@
-import { QueryOptionType } from "@/lib/reactQuery";
+import { ApiFnReturnType, QueryOptionType } from "@/lib/reactQuery";
 import {
   dashboardService,
   GetStatsQueryOption,
@@ -15,15 +15,21 @@ type UseGetOrdersOverTimeOptions<TData> = QueryOptionType<
   TData
 >;
 
+type UseGetMonthlyTargetOptions<TData> = QueryOptionType<
+  typeof dashboardService.getMonthlyTarget,
+  TData
+>;
+
 export const dashboardKey = {
   base: ["dashboard"] as const,
   getStats: (q?: GetStatsQueryOption) =>
     [...dashboardKey.base, "stats", q] as const,
   getOrdersOverTime: () => [...dashboardKey.base, "orders-over-time"] as const,
+  getMonthlyTarget: () => [...dashboardKey.base, "monthly-target"] as const,
 };
 
 export const useGetDashboardStats = <
-  TData = ReturnType<typeof dashboardService.getStats>,
+  TData = ApiFnReturnType<typeof dashboardService.getStats>,
 >(
   options?: UseGetDashboardStatsOptions<TData>,
 ) => {
@@ -37,7 +43,7 @@ export const useGetDashboardStats = <
 };
 
 export const useGetOrdersOverTime = <
-  TData = ReturnType<typeof dashboardService.getOrdersOverTime>,
+  TData = ApiFnReturnType<typeof dashboardService.getOrdersOverTime>,
 >(
   config: UseGetOrdersOverTimeOptions<TData> = {},
 ) => {
@@ -45,6 +51,18 @@ export const useGetOrdersOverTime = <
     queryKey: dashboardKey.getOrdersOverTime(),
     queryFn: dashboardService.getOrdersOverTime,
     staleTime: 1000 * 60 * 10,
+    ...config,
+  });
+};
+
+export const useGetMonthlyTarger = <
+  TData = ApiFnReturnType<typeof dashboardService.getMonthlyTarget>,
+>(
+  config: UseGetMonthlyTargetOptions<TData> = {},
+) => {
+  return useQuery({
+    queryKey: dashboardKey.getMonthlyTarget(),
+    queryFn: dashboardService.getMonthlyTarget,
     ...config,
   });
 };

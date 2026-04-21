@@ -66,7 +66,7 @@ export const useQueryParam = <T>(
         params.set(key, serialized);
       }
 
-      router.push(`?${params.toString()}`, { scroll: false });
+      router.replace(`?${params.toString()}`, { scroll: false });
     },
     [key, defaultValue, parser, searchParams, router],
   );

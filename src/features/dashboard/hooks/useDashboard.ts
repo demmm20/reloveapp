@@ -15,11 +15,11 @@ type UseGetOrdersOverTimeOptions<TData> = QueryOptionType<
   TData
 >;
 
-export const dashbaordKey = {
+export const dashboardKey = {
   base: ["dashboard"] as const,
   getStats: (q?: GetStatsQueryOption) =>
-    [...dashbaordKey.base, "stats", q] as const,
-  getOrdersOverTime: () => [...dashbaordKey.base, "orders-over-time"] as const,
+    [...dashboardKey.base, "stats", q] as const,
+  getOrdersOverTime: () => [...dashboardKey.base, "orders-over-time"] as const,
 };
 
 export const useGetDashboardStats = <
@@ -30,7 +30,7 @@ export const useGetDashboardStats = <
   const { query = {}, config = {} } = options ?? {};
 
   return useQuery({
-    queryKey: dashbaordKey.getStats(query),
+    queryKey: dashboardKey.getStats(query),
     queryFn: () => dashboardService.getStats(query),
     ...config,
   });
@@ -42,8 +42,9 @@ export const useGetOrdersOverTime = <
   config: UseGetOrdersOverTimeOptions<TData> = {},
 ) => {
   return useQuery({
-    queryKey: dashbaordKey.getOrdersOverTime(),
+    queryKey: dashboardKey.getOrdersOverTime(),
     queryFn: dashboardService.getOrdersOverTime,
+    staleTime: 1000 * 60 * 10,
     ...config,
   });
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { EcommerceMetrics } from "@/components/ecommerce/EcommerceMetrics";
 import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
-import OrdersOverTimeChart from "@/features/dashboard/components/OrdersOverTimeChard";
+import OrdersOverTimeChart from "@/features/dashboard/components/OrdersOverTimeChart";
 
 
 export const metadata: Metadata = {

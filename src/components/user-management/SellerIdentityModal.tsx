@@ -12,62 +12,48 @@ import { formatDateId } from "@/utils/format";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type QualityValue = "ok" | "blurry" | "invalid";
+// type QualityValue = "ok" | "blurry" | "invalid";
 
 // ─── QualityBadge ─────────────────────────────────────────────────────────────
 
-const QUALITY_CONFIG: Record<
-  QualityValue,
-  { label: string; className: string; icon: "check" | "cross" }
-> = {
-  ok: {
-    label: "Match with account",
-    className: "text-success-600 dark:text-success-400",
-    icon: "check",
-  },
-  blurry: {
-    label: "Blurry",
-    className: "text-error-600 dark:text-error-400",
-    icon: "cross",
-  },
-  invalid: {
-    label: "Invalid",
-    className: "text-error-600 dark:text-error-400",
-    icon: "cross",
-  },
-};
+// const QUALITY_CONFIG: Record<
+//   QualityValue,
+//   { label: string; className: string; icon: "check" | "cross" }
+// > = {
+//   ok: {
+//     label: "Match with account",
+//     className: "text-success-600 dark:text-success-400",
+//     icon: "check",
+//   },
+//   blurry: {
+//     label: "Blurry",
+//     className: "text-error-600 dark:text-error-400",
+//     icon: "cross",
+//   },
+//   invalid: {
+//     label: "Invalid",
+//     className: "text-error-600 dark:text-error-400",
+//     icon: "cross",
+//   },
+// };
 
-const QualityBadge = ({ quality }: { quality: QualityValue }) => {
-  const config = QUALITY_CONFIG[quality];
-  return (
-    <span
-      className={`flex items-center gap-1 text-xs font-medium ${config.className}`}
-    >
-      {config.icon === "check" ? (
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M5 13L9 17L19 7"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M18 6L6 18M6 6L18 18"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
-      {config.label}
-    </span>
-  );
-};
+// const QualityBadge = ({ quality }: { quality: QualityValue }) => {
+//   const config = QUALITY_CONFIG[quality];
+//   return (
+//     <span className={`flex items-center gap-1 text-xs font-medium ${config.className}`}>
+//       {config.icon === "check" ? (
+//         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+//           <path d="M5 13L9 17L19 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+//         </svg>
+//       ) : (
+//         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+//           <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+//         </svg>
+//       )}
+//       {config.label}
+//     </span>
+//   );
+// };
 // ─── ImageLightbox ────────────────────────────────────────────────────────────
 
 interface ImageLightboxProps {
@@ -281,9 +267,7 @@ export const SellerIdentityModal = ({
             <p className="text-sm text-error-500 dark:text-error-400">
               Failed to load identity data.
             </p>
-            <p className="text-xs text-gray-400">
-              Please close and try again.
-            </p>
+            <p className="text-xs text-gray-400">Please close and try again.</p>
           </div>
         ) : (
           <div className="flex flex-col gap-6 sm:flex-row">
@@ -298,31 +282,39 @@ export const SellerIdentityModal = ({
                 <div
                   className="relative h-36 w-full cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
                   onClick={() =>
+                    data.ktpImageUrl &&
                     setLightbox({ url: data.ktpImageUrl, title: "KTP" })
                   }
                 >
-                  <Image
-                    src={data.ktpImageUrl}
-                    alt="KTP"
-                    fill
-                    className="object-cover transition hover:scale-105"
-                    sizes="208px"
-                  />
+                  {data.ktpImageUrl && (
+                    <Image
+                      src={data.ktpImageUrl}
+                      alt="KTP"
+                      fill
+                      className="object-cover cursor-pointer transition hover:scale-105"
+                      onClick={() =>
+                        data.ktpImageUrl &&
+                        setLightbox({ url: data.ktpImageUrl, title: "KTP" })
+                      }
+                    />
+                  )}
                 </div>
                 <p className="text-xs font-medium text-gray-700 dark:text-white/80">
                   KTP
                 </p>
-                <QualityBadge
+                {/* <QualityBadge
                   quality={
                     data.nameMatchesAccount && data.ktpQuality === "ok"
                       ? "ok"
                       : data.ktpQuality
                   }
-                />
+                /> */}
                 <button
                   onClick={() =>
+                    data.ktpImageUrl &&
                     setLightbox({ url: data.ktpImageUrl, title: "KTP" })
                   }
+                  disabled={!data.ktpImageUrl}
                   className="flex h-8 w-fit items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   View Full Image
@@ -334,31 +326,36 @@ export const SellerIdentityModal = ({
                 <div
                   className="relative h-36 w-full cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
                   onClick={() =>
+                    data.selfieImageUrl &&
                     setLightbox({
                       url: data.selfieImageUrl,
                       title: "Selfie with KTP",
                     })
                   }
                 >
-                  <Image
-                    src={data.selfieImageUrl}
-                    alt="Selfie with KTP"
-                    fill
-                    className="object-cover transition hover:scale-105"
-                    sizes="208px"
-                  />
+                  {data.selfieImageUrl && (
+                    <Image
+                      src={data.selfieImageUrl}
+                      alt="Selfie with KTP"
+                      fill
+                      className="object-cover transition hover:scale-105"
+                      sizes="208px"
+                    />
+                  )}
                 </div>
                 <p className="text-xs font-medium text-gray-700 dark:text-white/80">
                   Selfie with KTP
                 </p>
-                <QualityBadge quality={data.selfieQuality} />
+                {/* <QualityBadge quality={data.selfieQuality} /> */}
                 <button
                   onClick={() =>
+                    data.selfieImageUrl &&
                     setLightbox({
                       url: data.selfieImageUrl,
                       title: "Selfie with KTP",
                     })
                   }
+                  disabled={!data.selfieImageUrl}
                   className="flex h-8 w-fit items-center justify-center rounded-lg border border-gray-300 bg-white px-3 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   View Full Image
@@ -378,8 +375,8 @@ export const SellerIdentityModal = ({
                 label="Name"
                 value={
                   <span className="flex items-center gap-2">
-                    {data.name}
-                    {data.nameMatchesAccount && (
+                    {data.name || "—"}
+                    {/* {data.nameMatchesAccount && (
                       <span className="flex items-center gap-1 text-xs font-medium text-success-600 dark:text-success-400">
                         <svg
                           width="12"
@@ -397,18 +394,18 @@ export const SellerIdentityModal = ({
                         </svg>
                         Match with account
                       </span>
-                    )}
+                    )} */}
                   </span>
                 }
               />
-              <InfoRow label="NIK" value={data.nik} />
+              <InfoRow label="NIK" value={data.nik || "—"} />
               <InfoRow
                 label="Date of Birth"
-                value={formatDateId(data.dateOfBirth)}
+                value={formatDateId(data.dateOfBirth) || "—"}
               />
-              <InfoRow label="Address" value={data.address} />
-              <InfoRow label="Email" value={data.email} />
-              <InfoRow label="Phone Number" value={data.phone} />
+              <InfoRow label="Address" value={data.address || "—"} />
+              <InfoRow label="Email" value={data.email || "—"} />
+              <InfoRow label="Phone Number" value={data.phone || "—"} />
             </div>
           </div>
         )}

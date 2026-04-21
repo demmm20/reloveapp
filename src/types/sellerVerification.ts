@@ -28,17 +28,17 @@ export interface SellerRegistrationListResponse {
 }
 
 export interface SellerRegistrationIdentity {
-  ktpImageUrl: string;
-  selfieImageUrl: string;
-  ktpQuality: "ok" | "blurry" | "invalid";
-  selfieQuality: "ok" | "blurry" | "invalid";
-  name: string;
-  nik: string;
-  dateOfBirth: string; // ISO
-  address: string;
+  ktpImageUrl: string | null; 
+  selfieImageUrl: string | null; 
+  // ktpQuality: "ok" | "blurry" | "invalid";    
+  // selfieQuality: "ok" | "blurry" | "invalid"; 
+  name: string | null; 
+  nik: string | null; 
+  dateOfBirth: string | null; 
+  address: string | null; 
   email: string | null;
   phone: string | null;
-  nameMatchesAccount: boolean;
+  // nameMatchesAccount: boolean;                
   verifStatus?: "pending" | "active" | "rejected";
   rejectionReason?: string;
   rejectedAt?: string;

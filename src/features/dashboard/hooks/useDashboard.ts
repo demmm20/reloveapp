@@ -11,10 +11,10 @@ type UseGetDashboardStatsOptions<TData> = {
   config?: QueryOptionType<typeof dashboardService.getStats, TData>;
 };
 
-export const dashbaordKey = {
+export const dashboardKey = {
   base: ["dashboard"] as const,
   getStats: (q?: GetStatsQueryOption) =>
-    [...dashbaordKey.base, "stats", q] as const,
+    [...dashboardKey.base, "stats", q] as const,
 };
 
 export const useGetDashboardStats = <TData = DashboardStatsResponse>(
@@ -23,7 +23,7 @@ export const useGetDashboardStats = <TData = DashboardStatsResponse>(
   const { query = {}, config = {} } = options ?? {};
 
   return useQuery({
-    queryKey: dashbaordKey.getStats(query),
+    queryKey: dashboardKey.getStats(query),
     queryFn: () => dashboardService.getStats(query),
     ...config,
   });

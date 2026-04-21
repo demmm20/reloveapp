@@ -1,7 +1,6 @@
 import { QueryOptionType } from "@/lib/reactQuery";
 import {
   dashboardService,
-  DashboardStatsResponse,
   GetStatsQueryOption,
 } from "@/service/dashboardService";
 import { useQuery } from "@tanstack/react-query";
@@ -11,13 +10,21 @@ type UseGetDashboardStatsOptions<TData> = {
   config?: QueryOptionType<typeof dashboardService.getStats, TData>;
 };
 
+type UseGetOrdersOverTimeOptions<TData> = QueryOptionType<
+  typeof dashboardService.getOrdersOverTime,
+  TData
+>;
+
 export const dashboardKey = {
   base: ["dashboard"] as const,
   getStats: (q?: GetStatsQueryOption) =>
     [...dashboardKey.base, "stats", q] as const,
+  getOrdersOverTime: () => [...dashboardKey.base, "orders-over-time"] as const,
 };
 
-export const useGetDashboardStats = <TData = DashboardStatsResponse>(
+export const useGetDashboardStats = <
+  TData = ReturnType<typeof dashboardService.getStats>,
+>(
   options?: UseGetDashboardStatsOptions<TData>,
 ) => {
   const { query = {}, config = {} } = options ?? {};
@@ -25,6 +32,19 @@ export const useGetDashboardStats = <TData = DashboardStatsResponse>(
   return useQuery({
     queryKey: dashboardKey.getStats(query),
     queryFn: () => dashboardService.getStats(query),
+    ...config,
+  });
+};
+
+export const useGetOrdersOverTime = <
+  TData = ReturnType<typeof dashboardService.getOrdersOverTime>,
+>(
+  config: UseGetOrdersOverTimeOptions<TData> = {},
+) => {
+  return useQuery({
+    queryKey: dashboardKey.getOrdersOverTime(),
+    queryFn: dashboardService.getOrdersOverTime,
+    staleTime: 1000 * 60 * 10,
     ...config,
   });
 };

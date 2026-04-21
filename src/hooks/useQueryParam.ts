@@ -11,7 +11,37 @@ type UseQueryParamOptions<T> = {
   parser?: Parser<T>;
 };
 
-export const useQueryParam = <T extends string>(
+/**
+ * useQueryParam is a custom React hook for reading and updating a specific query parameter in the URL.
+ *
+ * This hook is useful for keeping UI state (such as tabs, filters, or pagination) in sync with the URL,
+ * enabling deep linking, browser navigation, and shareable URLs.
+ *
+ * @template T - The type of the query parameter value.
+ *
+ * @param {string} key - The name of the query parameter to manage.
+ * @param {Object} options - Options for the hook.
+ * @param {T} options.defaultValue - The default value to use if the query parameter is not present.
+ * @param {Object} [options.parser] - Optional parser for custom serialization/deserialization.
+ * @param {(val: string) => T} options.parser.parse - Function to parse the string value from the URL.
+ * @param {(val: T) => string} [options.parser.serialize] - Function to serialize the value to a string for the URL.
+ *
+ * @returns {[T, (val: T) => void]} - Returns a tuple: [currentValue, setValue].
+ *
+ * @example
+ * // Basic usage for a string param:
+ * const [tab, setTab] = useQueryParam("tab", { defaultValue: "overview" });
+ *
+ * // Usage with a custom parser for a number param:
+ * const [page, setPage] = useQueryParam<number>("page", {
+ *   defaultValue: 1,
+ *   parser: {
+ *     parse: (val) => Number(val),
+ *     serialize: (val) => String(val),
+ *   },
+ * });
+ */
+export const useQueryParam = <T>(
   key: string,
   options: UseQueryParamOptions<T>,
 ) => {
@@ -21,9 +51,7 @@ export const useQueryParam = <T extends string>(
 
   const value = useMemo<T>(() => {
     const raw = searchParams.get(key);
-
     if (!raw) return defaultValue;
-
     return parser?.parse(raw) ?? (raw as T);
   }, [searchParams, key, defaultValue, parser]);
 
@@ -38,7 +66,7 @@ export const useQueryParam = <T extends string>(
         params.set(key, serialized);
       }
 
-      router.push(`?${params.toString()}`, { scroll: false });
+      router.replace(`?${params.toString()}`, { scroll: false });
     },
     [key, defaultValue, parser, searchParams, router],
   );

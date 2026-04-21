@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
-import StatisticsChart from "@/components/ecommerce/StatisticsChart";
 import { DashbaordMetricCard } from "@/features/dashboard/components/DashboardCard";
+import OrdersOverTimeChart from "@/features/dashboard/components/OrdersOverTimeChart";
 
 export const metadata: Metadata = {
   title:
@@ -19,7 +19,7 @@ export default function DashboardPage() {
 
       <div className="col-span-12 grid grid-cols-1 xl:grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 xl:col-span-8">
-          <StatisticsChart />
+          <OrdersOverTimeChart />
         </div>
         <div className="col-span-12 xl:col-span-4">
           <MonthlyTarget />

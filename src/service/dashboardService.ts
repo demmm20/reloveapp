@@ -1,7 +1,7 @@
 import { apiCall } from "@/lib/axios";
 import { FixedLengthArr } from "@/utils/fixedLengthArr";
 
-const BASE = "/admin/users/dashboard";
+const BASE = "/admin/dashboard";
 
 type BaseRes<ResData> = {
   message: string;

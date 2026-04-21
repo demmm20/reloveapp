@@ -50,6 +50,7 @@ export const useGetOrdersOverTime = <
   return useQuery({
     queryKey: dashboardKey.getOrdersOverTime(),
     queryFn: dashboardService.getOrdersOverTime,
+    staleTime: 1000 * 60 * 10,
     ...config,
   });
 };

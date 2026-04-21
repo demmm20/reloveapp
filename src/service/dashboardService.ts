@@ -8,6 +8,7 @@ type BaseRes<ResData> = {
   data: ResData;
 };
 
+
 type Metric = {
   total: number;
   delta: number | null;

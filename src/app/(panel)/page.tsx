@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import { EcommerceMetrics } from "@/components/ecommerce/EcommerceMetrics";
 import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
+import { DashbaordMetricCard } from "@/features/dashboard/components/DashboardCard";
 import OrdersOverTimeChart from "@/features/dashboard/components/OrdersOverTimeChart";
-
 
 export const metadata: Metadata = {
   title:
-    "Relove Admin | Dashboard",
-  description: "This is Relove Admin Panel",
+    "Dashboard",
 };
 
-export default function Ecommerce() {
+export default function DashboardPage() {
 
   return (
     <div className="grid grid-cols-1 gap-4 md:gap-6 h-full">
       <div className="col-span-12">
-        <EcommerceMetrics />
+        <DashbaordMetricCard />
       </div>
 
 

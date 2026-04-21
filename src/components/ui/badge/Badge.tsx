@@ -1,7 +1,7 @@
 
 type BadgeVariant = "light" | "solid";
 type BadgeSize = "sm" | "md";
-type BadgeColor =
+export type BadgeColor =
   | "primary"
   | "success"
   | "error"

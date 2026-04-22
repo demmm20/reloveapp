@@ -285,19 +285,21 @@ export const SellerVerificationTable = ({
                 return (
                   <tr
                     key={item.userId}
-                    onClick={() => onSelectItem(item.userId)}
-                    className="cursor-pointer transition hover:bg-gray-50 dark:hover:bg-gray-900"
+                    className="transition hover:bg-gray-50 dark:hover:bg-gray-900"
                   >
                     {/* Name */}
                     <td className="whitespace-nowrap px-3 py-4 sm:px-5">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
+                      <button
+                        onClick={() => onSelectItem(item.userId)}
+                        className="text-left cursor-pointer focus:outline-none group"
+                      >
+                        <div className="text-sm font-semibold text-gray-800 dark:text-white/90 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                           {item.name}
-                        </span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 transition-colors">
                           {item.username}
-                        </span>
-                      </div>
+                        </div>
+                      </button>
                     </td>
 
                     {/* Identity */}

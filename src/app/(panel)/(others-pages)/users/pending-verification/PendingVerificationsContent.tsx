@@ -1,20 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import {
+  useSellerVerifications,
+  useApproveSeller,
+  useRejectSeller,
+} from "@/hooks/useSellerVerifications";
 import Breadcrumb from "@/components/ui/breadcrumb/Breadcrumb";
 import { SellerVerificationTable } from "@/components/user-management/SellerVerificationTable";
 import { SellerVerificationDetailPanel } from "@/components/user-management/SellerVerificationDetailPanel";
 import { SellerIdentityModal } from "@/components/user-management/SellerIdentityModal";
-import {
-  getSellerRegistrationList,
-  approveSellerRegistration,
-  rejectSellerRegistration,
-} from "@/service/sellerVerificationService";
-import {
-  SELLER_VERIFICATION_PAGE_SIZE,
-  getSellerVerificationListQueryKey,
-} from "@/constants/sellerVerification";
 import type { DateRangeValue } from "@/constants/sellerVerification";
 import type { SellerRegistration } from "@/types/sellerVerification";
 
@@ -22,68 +19,46 @@ export default function PendingVerificationsContent() {
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [dateRange, setDateRange] = useState<DateRangeValue>("all");
-  const [selectedItem, setSelectedItem] = useState<SellerRegistration | null>(null);
+  const [selectedItem, setSelectedItem] = useState<SellerRegistration | null>(
+    null,
+  );
   const [identityUserId, setIdentityUserId] = useState<string | null>(null);
 
-  const debounceRef = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Debounce search input before triggering fetch
-  useEffect(() => {
-    if (debounceRef.current) window.clearTimeout(debounceRef.current);
-    debounceRef.current = window.setTimeout(() => {
-      setDebouncedSearch(search.trim());
-      setPage(1);
-    }, 400);
-    return () => {
-      if (debounceRef.current) window.clearTimeout(debounceRef.current);
-    };
-  }, [search]);
+  const debouncedSearch = useDebouncedValue(search, 400);
+
+  const handleDateRangeChange = useCallback((val: DateRangeValue) => {
+    setDateRange(val);
+    setPage(1);
+  }, []);
 
   // Scroll to panel when an item is selected (mobile)
   useEffect(() => {
     if (selectedItem && panelRef.current) {
       setTimeout(() => {
-        panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        panelRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       }, 100);
     }
   }, [selectedItem]);
 
-  const queryKey = getSellerVerificationListQueryKey(debouncedSearch, dateRange, page);
+  // NEW: useSellerVerifications hook
+  const { data, isLoading, isError, isFetching } = useSellerVerifications(
+    search,
+    dateRange,
+    page,
+  );
 
-  const { data, isLoading, isError, isFetching } = useQuery({
-    queryKey,
-    queryFn: () =>
-      getSellerRegistrationList({
-        q: debouncedSearch || undefined,
-        dateRange,
-        page,
-        limit: SELLER_VERIFICATION_PAGE_SIZE,
-      }),
-    staleTime: 30_000,
-  });
+  // NEW: useApproveSeller hook
+  const approveMutation = useApproveSeller();
 
-  const approveMutation = useMutation({
-    mutationFn: (userId: string) => approveSellerRegistration(userId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getSellerVerificationListQueryKey() });
-      setSelectedItem(null);
-      setIdentityUserId(null);
-    },
-  });
-
-  const declineMutation = useMutation({
-    mutationFn: ({ userId, reason }: { userId: string; reason: string }) =>
-      rejectSellerRegistration(userId, reason),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getSellerVerificationListQueryKey() });
-      setSelectedItem(null);
-      setIdentityUserId(null);
-    },
-  });
+  // NEW: useRejectSeller hook
+  const declineMutation = useRejectSeller();
 
   const handleSelectItem = useCallback(
     (userId: string) => {
@@ -94,12 +69,20 @@ export default function PendingVerificationsContent() {
   );
 
   const handleApprove = useCallback(
-    (userId: string) => approveMutation.mutate(userId),
+    (userId: string) => {
+      approveMutation.mutate(userId);
+      setSelectedItem(null);
+      setIdentityUserId(null);
+    },
     [approveMutation],
   );
 
   const handleDecline = useCallback(
-    (userId: string, reason: string) => declineMutation.mutate({ userId, reason }),
+    (userId: string, reason: string) => {
+      declineMutation.mutate({ userId, reason });
+      setSelectedItem(null);
+      setIdentityUserId(null);
+    },
     [declineMutation],
   );
 
@@ -111,10 +94,8 @@ export default function PendingVerificationsContent() {
     setIdentityUserId(null);
   }, []);
 
-  const handleSearchChange = useCallback((val: string) => setSearch(val), []);
-
-  const handleDateRangeChange = useCallback((val: DateRangeValue) => {
-    setDateRange(val);
+  const handleSearchChange = useCallback((val: string) => {
+    setSearch(val);
     setPage(1);
   }, []);
 
@@ -150,7 +131,7 @@ export default function PendingVerificationsContent() {
             onSelectItem={handleSelectItem}
             onViewIdentity={handleViewIdentity}
             onApprove={handleApprove}
-            onDecline={handleViewIdentity}
+            onDecline={handleDecline}
           />
         </div>
 

@@ -15,7 +15,14 @@ import {
 
 // ─── Skeleton ────────────────────────────────────────────────────────────────
 
-const TABLE_SKELETON_COLS = ["name", "identity", "joinDate", "verifStatus", "submittedAt", "actions"];
+const TABLE_SKELETON_COLS = [
+  "name",
+  "identity",
+  "joinDate",
+  "verifStatus",
+  "submittedAt",
+  "actions",
+];
 
 const TableSkeleton = () => (
   <tbody>
@@ -122,7 +129,7 @@ type SellerVerificationTableProps = {
   onSelectItem: (userId: string) => void;
   onViewIdentity: (userId: string) => void;
   onApprove: (userId: string) => void;
-  onDecline: (userId: string) => void;
+  onDecline: (userId: string, reason: string) => void;
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -352,7 +359,7 @@ export const SellerVerificationTable = ({
                           Approve
                         </button>
                         <button
-                          onClick={() => onDecline(item.userId)}
+                          onClick={() => onDecline(item.userId, "")}
                           disabled={item.verifStatus !== "pending"}
                           className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
                             item.verifStatus === "pending"

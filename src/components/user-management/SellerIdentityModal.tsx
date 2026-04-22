@@ -3,12 +3,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
 import { Modal } from "@/components/ui/modal";
 import { InfoRow } from "@/components/user-management/InfoRow";
 import { getSellerRegistrationIdentity } from "@/service/sellerVerificationService";
-import { getSellerIdentityQueryKey } from "@/constants/sellerVerification";
 import { formatDateId } from "@/utils/format";
+import { useSellerIdentity } from "@/hooks/useSellerIdentity";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -148,12 +147,7 @@ export const SellerIdentityModal = ({
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { data, isLoading, isError } = useQuery({
-    queryKey: getSellerIdentityQueryKey(userId),
-    queryFn: () => getSellerRegistrationIdentity(userId!),
-    enabled: !!userId && isOpen,
-    staleTime: 60_000,
-  });
+  const { data, isLoading, isError } = useSellerIdentity(userId, isOpen);
   const isPending = data?.verifStatus === "pending";
 
   return (

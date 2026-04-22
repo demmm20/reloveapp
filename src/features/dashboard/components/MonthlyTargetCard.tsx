@@ -1,14 +1,14 @@
 "use client";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
-import { useGetMonthlyTarger } from "../hooks/useDashboard";
+import { useGetMonthlyTarget } from "../hooks/useDashboard";
 import { formatCurrency } from "@/features/dashboard/utils"
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 
 export default function MonthlyTargetCard() {
-  const { data, isPending, isError, error } = useGetMonthlyTarger({
+  const { data, isPending, isError, error } = useGetMonthlyTarget({
     select: (d) => d.data,
   });
 

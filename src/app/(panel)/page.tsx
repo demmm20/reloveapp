@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { DashbaordMetricCard } from "@/features/dashboard/components/DashboardCard";
 import OrdersOverTimeChart from "@/features/dashboard/components/OrdersOverTimeChart";
-import MonthlyTargetCard from "@/features/dashboard/components/MonthlyTargerCard";
+import MonthlyTargetCard from "@/features/dashboard/components/MonthlyTargetCard";
 
 export const metadata: Metadata = {
-  title: "Relove Admin | Dashboard",
+  title: "Dashboard",
   description: "This is Relove Admin Panel",
 };
 

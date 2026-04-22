@@ -55,7 +55,7 @@ export const useGetOrdersOverTime = <
   });
 };
 
-export const useGetMonthlyTarger = <
+export const useGetMonthlyTarget = <
   TData = ApiFnReturnType<typeof dashboardService.getMonthlyTarget>,
 >(
   config: UseGetMonthlyTargetOptions<TData> = {},

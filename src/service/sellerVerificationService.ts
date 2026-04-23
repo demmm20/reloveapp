@@ -250,6 +250,7 @@ export const getSellerRegistrationList = async (
       data: SellerRegistrationListResponse;
     }>("/admin/seller-registrations", {
       params: {
+        status: "pending",
         q: params.q || undefined,
         dateRange: params.dateRange,
         page: params.page,

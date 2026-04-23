@@ -1,11 +1,12 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useCategories, CategoryNode } from "@/hooks/useCategories";
+import { useCategories } from "@/hooks/useCategories";
+import type { CategoryNode } from "@/types/category";
 import CategoryTree from "@/components/catalog/categories/CategoryTree";
 import CategoryDetailPanel from "@/components/catalog/categories/CategoryDetailPanel";
 import AddCategoryForm from "@/components/catalog/categories/AddCategoryForm";
 
-export default function CategoriesPageClient() {
+export default function CategoriesContent() {
   const hook = useCategories();
 
   // allCategories = full list tanpa filter search, untuk dropdown Add Form
@@ -81,7 +82,7 @@ export default function CategoriesPageClient() {
       {/* ══════════════════════════════════════════════════════════
           LEFT PANEL — Category Tree (25%)
       ══════════════════════════════════════════════════════════ */}
-      <div className="flex w-full flex-shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] lg:w-64 lg:overflow-hidden">
+      <div className="flex w-full shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 lg:w-64 lg:overflow-hidden">
 
         {/* Header */}
         <div className="border-b border-gray-100 px-4 py-4 dark:border-gray-800">
@@ -146,7 +147,7 @@ export default function CategoriesPageClient() {
       {/* ══════════════════════════════════════════════════════════
           CENTER PANEL — Detail (45%)
       ══════════════════════════════════════════════════════════ */}
-      <div className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] lg:flex-1 lg:overflow-hidden">
+      <div className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 lg:flex-1 lg:overflow-hidden">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
@@ -187,7 +188,7 @@ export default function CategoriesPageClient() {
       {/* ══════════════════════════════════════════════════════════
           RIGHT PANEL — Add Category Form (30%)
       ══════════════════════════════════════════════════════════ */}
-      <div className="flex w-full flex-shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] lg:w-72 lg:overflow-hidden">
+      <div className="flex w-full shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3 lg:w-72 lg:overflow-hidden">
         {/* Header */}
         <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-800">
           <h2 className="text-base font-semibold text-gray-900 dark:text-white">

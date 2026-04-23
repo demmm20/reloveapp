@@ -15,3 +15,4 @@ export * from "./formatDate";
 export * from "./devConsole";
 export * from "./findTitleByPath";
 export * from "./toast";
+export * from "./dataPreset";  

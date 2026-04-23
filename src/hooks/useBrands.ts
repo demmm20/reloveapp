@@ -1,170 +1,76 @@
-"use client";
-import { useState, useEffect, useCallback } from "react";
-import { apiCall } from "@/lib/axios";
-import {
-  Brand,
-  BrandFilters,
-  BrandsResponse,
-  UseBrandsReturn,
-  UpdateBrandPayload,
-} from "@/types/Brand";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { brandService } from "@/service/brandService";
+import type { Brand, BrandsResponse, UpdateBrandPayload } from "@/types/brand";
 
 // ============================================================
-// API FUNCTIONS
+// QUERY KEYS
 // ============================================================
 
-async function fetchBrands(filters: BrandFilters): Promise<BrandsResponse> {
-  const params: Record<string, string | number | undefined> = {
-    page:  filters.page,
-    limit: filters.limit,
-  };
-  if (filters.search) params.q = filters.search;
-  if (filters.categoryId) params.categoryId = filters.categoryId;
+export const brandKeys = {
+  all: ["brands"] as const,
+  list: (params: { page: number; limit: number; q?: string; categoryId?: string }) =>
+    ["brands", "list", params] as const,
+};
 
-  const res = await apiCall.get("/brands/admin", { params });
-  return res.data.data as BrandsResponse;
-}
+// ============================================================
+// HOOKS
+// ============================================================
 
-async function toggleBrandActive(id: string, activate: boolean): Promise<void> {
-  if (activate) {
-    await apiCall.patch(`/brands/admin/${id}/restore`);
-  } else {
-    await apiCall.delete(`/brands/admin/${id}`);
-  }
-}
-
-async function updateBrandApi(id: string, payload: UpdateBrandPayload, logoFile?: File | null): Promise<void> {
-  const formData = new FormData();
-  if (payload.name) formData.append("name", payload.name);
-  if (payload.slug) formData.append("slug", payload.slug);
-  if (payload.website !== undefined) formData.append("website", payload.website);
-  if (payload.categoryIds) {
-    formData.append("supportedCategoryIds", JSON.stringify(payload.categoryIds));
-  }
-  if (logoFile) formData.append("logo", logoFile);
-
-  await apiCall.patch(`/brands/admin/${id}`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
+export function useBrands(params: {
+  page: number;
+  limit: number;
+  q?: string;
+  categoryId?: string;
+}) {
+  return useQuery({
+    queryKey: brandKeys.list(params),
+    queryFn: () => brandService.getAll(params),
+    staleTime: 30_000,
   });
 }
 
-// ============================================================
-// HOOK
-// ============================================================
-
-export function useBrands(initialFilters?: Partial<BrandFilters>): UseBrandsReturn {
-  const [filters, setFilters] = useState<BrandFilters>({
-    search: initialFilters?.search ?? "",
-    page: initialFilters?.page ?? 1,
-    limit: initialFilters?.limit ?? 10,
-    categoryId: initialFilters?.categoryId,  // ✅ dari parameter
+export function useCreateBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      payload,
+      logoFile,
+    }: {
+      payload: { name: string; slug: string; website?: string; categoryIds?: string[] };
+      logoFile?: File | null;
+    }) => brandService.create(payload, logoFile),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
   });
+}
 
-  const [debouncedSearch, setDebounced] = useState(filters.search ?? "");
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
+export function useUpdateBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+      logoFile,
+    }: {
+      id: string;
+      payload: UpdateBrandPayload;
+      logoFile?: File | null;
+    }) => brandService.update(id, payload, logoFile),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
+  });
+}
 
-  // Debounce search 300ms
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(filters.search ?? ""), 300);
-    return () => clearTimeout(t);
-  }, [filters.search]);
+export function useDeleteBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => brandService.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
+  });
+}
 
-  // Fetch
-  useEffect(() => {
-    let cancelled = false;
-
-    setIsLoading(true);
-    setError(null);
-
-    fetchBrands({ ...filters, search: debouncedSearch })
-      .then(({ items, total, totalPages }) => {
-        if (!cancelled) {
-          setBrands(items);
-          setTotal(total);
-          setTotalPages(totalPages);
-        }
-      })
-      .catch((err: unknown) => {
-        console.error("[useBrands] Fetch failed:", err);
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Gagal memuat brands");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedSearch, filters.page, filters.limit, filters.categoryId, refreshKey]); // ✅ tambah categoryId
-
-  const setSearch = useCallback((v: string) =>
-    setFilters((f) => ({ ...f, search: v, page: 1 })), []);
-
-  const setPage = useCallback((v: number) =>
-    setFilters((f) => ({ ...f, page: v })), []);
-
-  const toggleActive = useCallback(async (id: string, currentIsActive: boolean) => {
-    const activate = !currentIsActive;
-    if (activate) {
-      try {
-        await toggleBrandActive(id, true);
-        setRefreshKey((k) => k + 1);
-      } catch (err) {
-        throw err;
-      }
-    } else {
-      // Snapshot via functional updater — tidak perlu brands/total di deps
-      let snapshot: { brands: Brand[]; total: number } | null = null;
-
-      setBrands((prev) => {
-        snapshot = { brands: prev, total: 0 };
-        return prev.filter((b) => b._id !== id);
-      });
-      setTotal((prev) => {
-        if (snapshot) snapshot.total = prev;
-        return prev - 1;
-      });
-
-      try {
-        await toggleBrandActive(id, false);
-        setRefreshKey((k) => k + 1);
-      } catch (err) {
-        if (snapshot) {
-          setBrands((snapshot as { brands: Brand[]; total: number }).brands);
-          setTotal((snapshot as { brands: Brand[]; total: number }).total);
-        }
-        throw err;
-      }
-    }
-  }, []);
-
-  const updateBrand = useCallback(async (id: string, payload: UpdateBrandPayload, logoFile?: File | null) => {
-    await updateBrandApi(id, payload, logoFile);
-    setRefreshKey((k) => k + 1);
-  }, []);
-
-  const refresh = useCallback(() => {
-    setRefreshKey((k) => k + 1);
-  }, []);
-
-  return {
-    brands,
-    total,
-    totalPages,
-    isLoading,
-    error,
-    filters,
-    setSearch,
-    setPage,
-    toggleActive,
-    updateBrand,
-    refresh,
-  };
+export function useRestoreBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => brandService.restore(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
+  });
 }

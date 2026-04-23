@@ -1,15 +1,12 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import {
-  AdminProduct,
-  ProductStatus,
-  UseProductsReturn,
-  DateRangePreset,
-  PRESET_LABELS,
-} from "@/hooks/useProducts";
+import type { AdminProduct, ProductStatus, DateRangePreset, ProductUIFilters } from "@/types/product";
+import { PRESET_LABELS } from "@/utils";
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ============================================================
+// HELPERS
+// ============================================================
 
 function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
@@ -18,8 +15,6 @@ function formatRupiah(amount: number): string {
     minimumFractionDigits: 0,
   }).format(amount);
 }
-
-// ── Status Badge ─────────────────────────────────────────────────────────────
 
 function StatusBadge({ status }: { status: ProductStatus }) {
   if (status === "active") {
@@ -37,8 +32,6 @@ function StatusBadge({ status }: { status: ProductStatus }) {
     </span>
   );
 }
-
-// ── Date Range Picker Dropdown ────────────────────────────────────────────────
 
 interface DateRangePickerProps {
   value: DateRangePreset;
@@ -136,44 +129,56 @@ function DateRangePicker({ value, dateFrom, dateTo, onChange }: DateRangePickerP
   );
 }
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// ============================================================
+// PROPS INTERFACE
+// ============================================================
 
 interface ProductsTableProps {
-  hook: UseProductsReturn;
+  products: AdminProduct[];
+  total: number;
+  isPending: boolean;
+  isError: boolean;
+  errorMessage: string | null;
+  uiFilters: ProductUIFilters;
+  onSearchChange: (value: string) => void;
+  onStatusChange: (value: ProductStatus | "all") => void;
+  onDatePresetChange: (preset: DateRangePreset, from?: string, to?: string) => void;
+  onPageChange: (page: number) => void;
   selectedProduct: AdminProduct | null;
   onSelectProduct: (product: AdminProduct) => void;
   noBorder?: boolean;
 }
 
-// ── Main Component ────────────────────────────────────────────────────────────
+// ============================================================
+// MAIN COMPONENT
+// ============================================================
 
 export default function ProductsTable({
-  hook,
+  products,
+  total,
+  isPending,
+  isError,
+  errorMessage,
+  uiFilters,
+  onSearchChange,
+  onStatusChange,
+  onDatePresetChange,
+  onPageChange,
   selectedProduct,
   onSelectProduct,
   noBorder = false,
 }: ProductsTableProps) {
-  const {
-    products, total, isLoading, error,
-    filters, setSearch, setStatus, setDatePreset, setPage,
-  } = hook;
-
-  const totalPages = Math.ceil(total / filters.limit);
-  const startItem = total === 0 ? 0 : (filters.page - 1) * filters.limit + 1;
-  const endItem = Math.min(filters.page * filters.limit, total);
-
+  const totalPages = Math.ceil(total / uiFilters.limit);
+  const startItem = total === 0 ? 0 : (uiFilters.page - 1) * uiFilters.limit + 1;
+  const endItem = Math.min(uiFilters.page * uiFilters.limit, total);
   const panelOpen = selectedProduct !== null;
 
   return (
-    <div className={noBorder ? "" : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"}>
+    <div className={noBorder ? "" : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"}>
 
-      {/* ── Header & Filter Bar ── */}
+      {/* Header & Filter Bar */}
       <div className="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
-        <div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white/90">
-            Products List
-          </h3>
-        </div>
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white/90">Products List</h3>
 
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {/* Search */}
@@ -185,8 +190,8 @@ export default function ProductsTable({
             </span>
             <input
               type="text"
-              value={filters.search}
-              onChange={(e) => setSearch(e.target.value)}
+              value={uiFilters.search}
+              onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search..."
               className="h-10 w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
             />
@@ -194,8 +199,8 @@ export default function ProductsTable({
 
           <div className="relative w-full sm:w-auto">
             <select
-              value={filters.status}
-              onChange={(e) => setStatus(e.target.value as ProductStatus | "all")}
+              value={uiFilters.status}
+              onChange={(e) => onStatusChange(e.target.value as ProductStatus | "all")}
               className="h-10 w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-sm font-medium text-gray-700 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
             >
               <option value="all">All Status</option>
@@ -209,15 +214,13 @@ export default function ProductsTable({
             </span>
           </div>
 
-          {/* Date Range Picker */}
           <DateRangePicker
-            value={filters.datePreset}
-            dateFrom={filters.dateFrom}
-            dateTo={filters.dateTo}
-            onChange={setDatePreset}
+            value={uiFilters.datePreset}
+            dateFrom={uiFilters.dateFrom}
+            dateTo={uiFilters.dateTo}
+            onChange={onDatePresetChange}
           />
 
-          {/* Export — placeholder per RA-32 spec */}
           <button
             disabled
             title="Export (coming soon)"
@@ -231,7 +234,7 @@ export default function ProductsTable({
         </div>
       </div>
 
-      {/* ── Table ── */}
+      {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-left">
           <thead>
@@ -242,57 +245,46 @@ export default function ProductsTable({
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[180px] max-w-[280px] w-full">
                 Product Name
               </th>
-
               {!panelOpen && (
-                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[120px]">
-                  Seller
-                </th>
+                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[120px]">Seller</th>
               )}
               {!panelOpen && (
-                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">
-                  Category
-                </th>
+                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">Category</th>
               )}
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[110px]">
-                Status
-              </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[110px]">
-                Price
-              </th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[110px]">Status</th>
+              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[110px]">Price</th>
               {!panelOpen && (
-                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[70px]">
-                  Stock
-                </th>
+                <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[70px]">Stock</th>
               )}
               <th className="w-12"></th>
             </tr>
           </thead>
 
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800/50">
-            {isLoading && (
+            {isPending && (
               <tr>
                 <td colSpan={panelOpen ? 5 : 8} className="px-6 py-16 text-center text-sm text-gray-500">Memuat produk...</td>
               </tr>
             )}
-            {!isLoading && error && (
+            {!isPending && isError && (
               <tr>
-                <td colSpan={panelOpen ? 5 : 8} className="px-6 py-16 text-center text-sm text-red-500">{error}</td>
+                <td colSpan={panelOpen ? 5 : 8} className="px-6 py-16 text-center text-sm text-red-500">{errorMessage}</td>
               </tr>
             )}
-            {!isLoading && !error && products.length === 0 && (
+            {!isPending && !isError && products.length === 0 && (
               <tr>
                 <td colSpan={panelOpen ? 5 : 8} className="px-6 py-16 text-center text-sm text-gray-500">Tidak ada produk ditemukan.</td>
               </tr>
             )}
 
-            {!isLoading && !error && products.map((product) => {
+            {!isPending && !isError && products.map((product) => {
               const isSelected = selectedProduct?._id === product._id;
               return (
                 <tr
                   key={product._id}
                   onClick={() => onSelectProduct(product)}
                   className={`group cursor-pointer transition-colors ${
-                    isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                    isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/2"
                   }`}
                 >
                   <td className="px-3 py-4 sm:px-6" onClick={(e) => e.stopPropagation()}>
@@ -302,49 +294,25 @@ export default function ProductsTable({
                   <td className="px-4 py-4 min-w-[180px] max-w-[280px]">
                     <div className="flex items-center gap-4">
                       <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800">
-                        <Image
-                          src={product.image}
-                          alt={product.name}
-                          fill
-                          sizes="48px"
-                          className="object-contain p-1"
-                        />
+                        <Image src={product.image} alt={product.name} fill sizes="48px" className="object-contain p-1" />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col justify-center">
-                        <span className="line-clamp-2 break-words text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
+                        <span className="line-clamp-2 wrap-break-word text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
                           {product.name}
                         </span>
-                        <span className="mt-0.5 line-clamp-1 break-words text-sm text-gray-500">
-                          {product.brand}
-                        </span>
+                        <span className="mt-0.5 line-clamp-1 break-words text-sm text-gray-500">{product.brand}</span>
                       </div>
                     </div>
                   </td>
 
-                  {/* Seller — hidden when panel open */}
-                  {!panelOpen && (
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.seller}</td>
-                  )}
-
-                  {/* Category — hidden when panel open */}
-                  {!panelOpen && (
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.category}</td>
-                  )}
-
-                  {/* Status */}
+                  {!panelOpen && <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.seller}</td>}
+                  {!panelOpen && <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.category}</td>}
                   <td className="px-4 py-4"><StatusBadge status={product.status} /></td>
-
-                  {/* Price */}
                   <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-200">
                     {formatRupiah(product.price)}
                   </td>
+                  {!panelOpen && <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.stock}</td>}
 
-                  {/* Stock — hidden when panel open */}
-                  {!panelOpen && (
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.stock}</td>
-                  )}
-
-                  {/* Arrow */}
                   <td className="px-6 py-4 text-right">
                     <span className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-all ${
                       isSelected ? "bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-400" : "text-gray-400 group-hover:bg-gray-100 group-hover:text-gray-600 dark:group-hover:bg-gray-800"
@@ -361,65 +329,67 @@ export default function ProductsTable({
         </table>
       </div>
 
-      {/* ── Pagination ── */}
-      <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 px-6 py-4 sm:flex-row dark:border-gray-800">
-        <span className="text-sm text-gray-500">
-          Showing <span className="font-semibold text-gray-900 dark:text-white">{startItem}</span> to <span className="font-semibold text-gray-900 dark:text-white">{endItem}</span> of <span className="font-semibold text-gray-900 dark:text-white">{total}</span> results
-        </span>
+      {/* Pagination */}
+      {total > 0 && (
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 px-6 py-4 sm:flex-row dark:border-gray-800">
+          <span className="text-sm text-gray-500">
+            Showing <span className="font-semibold text-gray-900 dark:text-white">{startItem}</span> to{" "}
+            <span className="font-semibold text-gray-900 dark:text-white">{endItem}</span> of{" "}
+            <span className="font-semibold text-gray-900 dark:text-white">{total}</span> results
+          </span>
 
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setPage(filters.page - 1)}
-            disabled={filters.page === 1}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
-          >
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
-            </svg>
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => onPageChange(uiFilters.page - 1)}
+              disabled={uiFilters.page === 1}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+            >
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
+              </svg>
+            </button>
 
-          {(() => {
-            const pages: (number | "…")[] = [];
-            if (totalPages <= 7) {
-              for (let i = 1; i <= totalPages; i++) pages.push(i);
-            } else {
-              const cur = filters.page;
-              pages.push(1);
-              if (cur > 3) pages.push("…");
-              for (let i = Math.max(2, cur - 1); i <= Math.min(totalPages - 1, cur + 1); i++) pages.push(i);
-              if (cur < totalPages - 2) pages.push("…");
-              pages.push(totalPages);
-            }
-            return pages.map((p, i) =>
-              p === "…" ? (
-                <span key={`e-${i}`} className="flex min-h-[44px] min-w-[44px] items-center justify-center text-sm text-gray-400 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0">…</span>
-              ) : (
-                <button
-                  key={p}
-                  onClick={() => setPage(p as number)}
-                  className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-sm font-medium transition-colors sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 ${
-                    filters.page === p
-                      ? "bg-brand-500 text-white"
-                      : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-                  }`}
-                >
-                  {p}
-                </button>
-              )
-            );
-          })()}
+            {(() => {
+              const pages: (number | "…")[] = [];
+              if (totalPages <= 7) {
+                for (let i = 1; i <= totalPages; i++) pages.push(i);
+              } else {
+                const cur = uiFilters.page;
+                pages.push(1);
+                if (cur > 3) pages.push("…");
+                for (let i = Math.max(2, cur - 1); i <= Math.min(totalPages - 1, cur + 1); i++) pages.push(i);
+                if (cur < totalPages - 2) pages.push("…");
+                pages.push(totalPages);
+              }
+              return pages.map((p, i) =>
+                p === "…" ? (
+                  <span key={`e-${i}`} className="flex min-h-[44px] min-w-[44px] items-center justify-center text-sm text-gray-400 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0">…</span>
+                ) : (
+                  <button
+                    key={p}
+                    onClick={() => onPageChange(p as number)}
+                    className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-sm font-medium transition-colors sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 ${
+                      uiFilters.page === p ? "bg-brand-500 text-white" : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                )
+              );
+            })()}
 
-          <button
-            onClick={() => setPage(filters.page + 1)}
-            disabled={filters.page === totalPages || totalPages === 0}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
-          >
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" clipRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />
-            </svg>
-          </button>
+            <button
+              onClick={() => onPageChange(uiFilters.page + 1)}
+              disabled={uiFilters.page === totalPages || totalPages === 0}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+            >
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" clipRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -128,8 +128,8 @@ type SellerVerificationTableProps = {
   isFetching: boolean;
   onSelectItem: (userId: string) => void;
   onViewIdentity: (userId: string) => void;
-  onApprove: (userId: string) => void;
-  onDecline: (userId: string, reason: string) => void;
+  // Approve/Decline are intentionally not exposed on the table.
+  // Admins must open the identity modal first (KYC review gate) before deciding.
 };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -148,8 +148,6 @@ export const SellerVerificationTable = ({
   isFetching,
   onSelectItem,
   onViewIdentity,
-  onApprove,
-  onDecline,
 }: SellerVerificationTableProps) => {
   const handleExport = () => {
     // TODO RA-XX: implement export CSV
@@ -343,35 +341,25 @@ export const SellerVerificationTable = ({
                       {formatDateTimeId(item.submittedAt)}
                     </td>
 
-                    {/* Actions */}
+                    {/* Actions — single "Review" button. Approve/Decline live inside the
+                         identity modal, so admins must view the KTP + selfie + decrypted
+                         identity data before deciding. Prevents one-click rejections from
+                         the table and creates a clean audit trail. */}
                     <td
                       className="whitespace-nowrap px-3 py-4 sm:px-5"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => onApprove(item.userId)}
-                          disabled={item.verifStatus !== "pending"}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
-                            item.verifStatus === "pending"
-                              ? "border-success-300 text-success-600 hover:bg-success-50 dark:border-success-700 dark:text-success-400 dark:hover:bg-success-500/10"
-                              : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
-                          }`}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => onDecline(item.userId, "")}
-                          disabled={item.verifStatus !== "pending"}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
-                            item.verifStatus === "pending"
-                              ? "border-error-300 text-error-600 hover:bg-error-50 dark:border-error-700 dark:text-error-400 dark:hover:bg-error-500/10"
-                              : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
-                          }`}
-                        >
-                          Decline
-                        </button>
-                      </div>
+                      <button
+                        onClick={() => onViewIdentity(item.userId)}
+                        disabled={item.verifStatus !== "pending"}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                          item.verifStatus === "pending"
+                            ? "border-brand-300 text-brand-600 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-400 dark:hover:bg-brand-500/10"
+                            : "border-gray-300 text-gray-400 cursor-not-allowed dark:border-gray-700"
+                        }`}
+                      >
+                        Review
+                      </button>
                     </td>
                   </tr>
                 );

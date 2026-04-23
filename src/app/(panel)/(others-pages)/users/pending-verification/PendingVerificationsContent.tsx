@@ -130,8 +130,6 @@ export default function PendingVerificationsContent() {
             isFetching={isFetching}
             onSelectItem={handleSelectItem}
             onViewIdentity={handleViewIdentity}
-            onApprove={handleApprove}
-            onDecline={handleDecline}
           />
         </div>
 

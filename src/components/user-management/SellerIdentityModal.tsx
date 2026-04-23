@@ -365,39 +365,42 @@ export const SellerIdentityModal = ({
               <p className="mb-2 text-sm font-semibold text-gray-700 dark:text-white/80">
                 Identity Details
               </p>
-              <InfoRow
-                label="Name"
-                value={
-                  <span className="flex items-center gap-2">
-                    {data.name || "—"}
-                    {/* {data.nameMatchesAccount && (
-                      <span className="flex items-center gap-1 text-xs font-medium text-success-600 dark:text-success-400">
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <path
-                            d="M5 13L9 17L19 7"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                        Match with account
-                      </span>
-                    )} */}
-                  </span>
-                }
-              />
+
+              {/* Core */}
+              <InfoRow label="Nama" value={data.name || "—"} />
               <InfoRow label="NIK" value={data.nik || "—"} />
               <InfoRow
-                label="Date of Birth"
-                value={formatDateId(data.dateOfBirth) || "—"}
+                label="Tempat/Tgl Lahir"
+                value={data.placeAndDateOfBirth || "—"}
               />
-              <InfoRow label="Address" value={data.address || "—"} />
+              <InfoRow label="Jenis Kelamin" value={data.gender || "—"} />
+
+              {/* Address */}
+              <InfoRow label="Alamat" value={data.address || "—"} />
+              <InfoRow label="RT/RW" value={data.rtRw || "—"} />
+              <InfoRow label="Kel/Desa" value={data.kelurahan || "—"} />
+              <InfoRow label="Kecamatan" value={data.kecamatan || "—"} />
+              <InfoRow
+                label="Kabupaten/Kota"
+                value={data.kabupatenKota || "—"}
+              />
+              <InfoRow label="Provinsi" value={data.provinsi || "—"} />
+              <InfoRow label="Kode Pos" value={data.postalCode || "—"} />
+
+              {/* Demographics */}
+              <InfoRow label="Agama" value={data.religion || "—"} />
+              <InfoRow
+                label="Status Perkawinan"
+                value={data.maritalStatus || "—"}
+              />
+              <InfoRow label="Pekerjaan" value={data.occupation || "—"} />
+              <InfoRow
+                label="Kewarganegaraan"
+                value={data.nationality || "—"}
+              />
+              <InfoRow label="Berlaku Hingga" value={data.validUntil || "—"} />
+
+              {/* Contact (from account, not KTP) */}
               <InfoRow label="Email" value={data.email || "—"} />
               <InfoRow label="Phone Number" value={data.phone || "—"} />
             </div>

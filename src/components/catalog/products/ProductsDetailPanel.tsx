@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import type { AdminProduct, ProductStatus } from "@/types/product";
-import { parseLastUpdated } from "@/utils";
+import type { AdminProduct, ProductStatus } from "@/types/catalog";
+import { parseLastUpdated } from "@/types/catalog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

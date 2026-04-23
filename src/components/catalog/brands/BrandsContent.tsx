@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useBrands, useDeleteBrand, useRestoreBrand } from "@/hooks/useBrands";
-import { Brand } from "@/types/brand";
+import { Brand } from "@/types/catalog";
 import BrandsTable from "@/components/catalog/brands/BrandsTable";
 import AddBrandForm from "@/components/catalog/brands/AddBrandForm";
 import BrandDetailPanel from "@/components/catalog/brands/BrandDetailPanel";

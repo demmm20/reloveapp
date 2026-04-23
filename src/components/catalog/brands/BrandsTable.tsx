@@ -2,7 +2,7 @@
 import React from "react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { Brand } from "@/types/brand";
+import { Brand } from "@/types/catalog";
 import { formatDate } from "@/utils";
 
 // --- Category Badge with +N More Tooltip (TIDAK BERUBAH) ---

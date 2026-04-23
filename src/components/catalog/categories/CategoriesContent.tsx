@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
-import type { CategoryNode } from "@/types/category";
+import type { CategoryNode } from "@/types/catalog";
 import CategoryTree from "@/components/catalog/categories/CategoryTree";
 import CategoryDetailPanel from "@/components/catalog/categories/CategoryDetailPanel";
 import AddCategoryForm from "@/components/catalog/categories/AddCategoryForm";

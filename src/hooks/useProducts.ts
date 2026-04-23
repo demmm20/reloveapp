@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { productService } from "@/service/productService";
-import type { ProductFilters } from "@/types/product";
+import type { ProductFilters, ProductStatus } from "@/types/catalog";
 
 // Re-export types untuk backward compatibility
 export type {
@@ -8,9 +8,11 @@ export type {
   ProductStatus,
   DateRangePreset,
   ProductFilters,
-} from "@/types/product";
+  ProductUIFilters,
+} from "@/types/catalog";
 
-export { presetToRange, PRESET_LABELS, parseLastUpdated } from "@/utils";
+// DEBT-05: presetToRange, PRESET_LABELS, parseLastUpdated TIDAK di-re-export dari sini
+// Consumers import langsung dari @/types/catalog
 
 // ============================================================
 // QUERY KEYS
@@ -36,7 +38,7 @@ export function useProducts(filters: ProductFilters) {
 export function useUpdateVisibility() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: "active" | "archived" }) =>
+    mutationFn: ({ id, status }: { id: string; status: ProductStatus }) =>
       productService.updateVisibility(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.all }),
   });

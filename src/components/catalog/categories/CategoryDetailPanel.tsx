@@ -1,7 +1,7 @@
 "use client";
 import { useBrands } from "@/hooks/useBrands";
 import { useState, useEffect } from "react";
-import type { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/types/category";
+import type { CategoryNode, CategoryFlat, UseCategoriesReturn } from "@/types/catalog";
 
 // ============================================================================
 // HELPERS

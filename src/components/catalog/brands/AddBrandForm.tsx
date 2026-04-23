@@ -1,7 +1,7 @@
 "use client";
 import { useState, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
-import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/brand";
+import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/catalog";
 import {
   useFloating,
   useClick,

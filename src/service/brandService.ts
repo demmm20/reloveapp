@@ -1,39 +1,67 @@
 import { apiCall } from "@/lib/axios";
-import type { Brand, BrandsResponse, UpdateBrandPayload } from "@/types/brand";
+import type {
+  Brand,
+  BrandsResponse,
+  BrandFilters,
+  CreateBrandPayload,
+  UpdateBrandPayload,
+} from "@/types/catalog";
 
 export const brandService = {
-  getAll: async (params: {
-    page: number;
-    limit: number;
-    q?: string;
-    categoryId?: string;
-  }): Promise<BrandsResponse> => {
-    const res = await apiCall.get("/brands/admin", { params });
+  /**
+   * Get paginated list of brands with filters
+   */
+  getAll: async (filters: BrandFilters): Promise<BrandsResponse> => {
+    const params: Record<string, string | number | undefined> = {
+      page: filters.page,
+      limit: filters.limit,
+    };
+    // FIX BUG-01: was filters.search — field is now q, matches API ?q= param
+    if (filters.q) params.q = filters.q;
+    if (filters.categoryId) params.categoryId = filters.categoryId;
+
+    const res = await apiCall.get<{ message: string; data: BrandsResponse }>(
+      "/brands/admin",
+      { params }
+    );
     return res.data.data;
   },
 
-  create: async (payload: {
-    name: string;
-    slug: string;
-    website?: string;
-    categoryIds?: string[];
-  }, logoFile?: File | null): Promise<Brand> => {
+  /**
+   * Create a new brand with optional logo upload
+   * FIX BUG-02: logoFile extracted as separate arg — not part of domain payload
+   */
+  create: async (
+    payload: CreateBrandPayload,
+    logoFile?: File | null
+  ): Promise<Brand> => {
     const formData = new FormData();
     formData.append("name", payload.name);
     formData.append("slug", payload.slug);
-    if (payload.website?.trim()) formData.append("website", payload.website.trim());
+    if (payload.website) formData.append("website", payload.website);
     if (payload.categoryIds?.length) {
       formData.append("supportedCategoryIds", JSON.stringify(payload.categoryIds));
     }
-    if (logoFile) formData.append("logo", logoFile);
+    if (logoFile) {
+      formData.append("logo", logoFile);
+    }
 
-    const res = await apiCall.post("/brands/admin", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const res = await apiCall.post<{ message: string; data: Brand }>(
+      "/brands/admin",
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
     return res.data.data;
   },
 
-  update: async (id: string, payload: UpdateBrandPayload, logoFile?: File | null): Promise<Brand> => {
+  /**
+   * Update an existing brand
+   */
+  update: async (
+    id: string,
+    payload: UpdateBrandPayload,
+    logoFile?: File | null
+  ): Promise<Brand> => {
     const formData = new FormData();
     if (payload.name) formData.append("name", payload.name);
     if (payload.slug) formData.append("slug", payload.slug);
@@ -41,21 +69,40 @@ export const brandService = {
     if (payload.categoryIds) {
       formData.append("supportedCategoryIds", JSON.stringify(payload.categoryIds));
     }
-    if (logoFile) formData.append("logo", logoFile);
+    if (logoFile) {
+      formData.append("logo", logoFile);
+    }
 
-    const res = await apiCall.patch(`/brands/admin/${id}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const res = await apiCall.patch<{ message: string; data: Brand }>(
+      `/brands/admin/${id}`,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
     return res.data.data;
   },
 
-  delete: async (id: string): Promise<{ deletedCount: number; productsArchived: number }> => {
-    const res = await apiCall.delete(`/brands/admin/${id}`);
-    return res.data.data;
+  /**
+   * Soft delete a brand (disable)
+   */
+  delete: async (id: string): Promise<void> => {
+    await apiCall.delete(`/brands/admin/${id}`);
   },
 
-  restore: async (id: string): Promise<Brand> => {
-    const res = await apiCall.patch(`/brands/admin/${id}/restore`);
-    return res.data.data;
+  /**
+   * Restore a soft-deleted brand (enable)
+   */
+  restore: async (id: string): Promise<void> => {
+    await apiCall.patch(`/brands/admin/${id}/restore`);
+  },
+
+  /**
+   * Toggle brand active status
+   */
+  toggleActive: async (id: string, activate: boolean): Promise<void> => {
+    if (activate) {
+      await brandService.restore(id);
+    } else {
+      await brandService.delete(id);
+    }
   },
 };

@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // PRODUCT TYPES — Catalog Module
 // ============================================================
 
@@ -19,6 +19,17 @@ export interface AdminProduct {
 }
 
 export interface ProductFilters {
+  search: string;
+  status: ProductStatus | "all";
+  datePreset: DateRangePreset;
+  dateFrom: string;
+  dateTo: string;
+  page: number;
+  limit: number;
+}
+
+// DEBT-04: ProductUIFilters — full UI state termasuk date preset & custom range
+export interface ProductUIFilters {
   search: string;
   status: ProductStatus | "all";
   datePreset: DateRangePreset;

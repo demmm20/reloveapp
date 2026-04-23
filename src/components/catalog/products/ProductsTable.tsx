@@ -1,8 +1,8 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import type { AdminProduct, ProductStatus, DateRangePreset, ProductUIFilters } from "@/types/product";
-import { PRESET_LABELS } from "@/utils";
+import type { AdminProduct, ProductStatus, DateRangePreset, ProductUIFilters } from "@/types/catalog";
+import { PRESET_LABELS } from "@/types/catalog";
 
 // ============================================================
 // HELPERS

@@ -1,8 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useProducts, useUpdateVisibility } from "@/hooks/useProducts";
-import type { AdminProduct, ProductStatus, ProductFilters, ProductUIFilters } from "@/types/product";
-import { presetToRange } from "@/utils";
+import type { AdminProduct, ProductStatus, ProductFilters, ProductUIFilters } from "@/types/catalog";
+import { presetToRange } from "@/types/catalog";
 import ProductsTable from "@/components/catalog/products/ProductsTable";
 import ProductDetailPanel from "@/components/catalog/products/ProductsDetailPanel";
 
@@ -23,23 +23,21 @@ export default function ProductsContent() {
 
   const updateVisibility = useUpdateVisibility();
 
-  // Debounce search 300ms
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(uiFilters.search), 300);
     return () => clearTimeout(timer);
   }, [uiFilters.search]);
 
-  // Derive API filters dari UI filters
+  // FIX: apiFilters harus selalu include semua required fields dari ProductFilters
   const range = presetToRange(uiFilters.datePreset);
   const apiFilters: ProductFilters = {
+    search: debouncedSearch,
+    status: uiFilters.status,
+    datePreset: uiFilters.datePreset,
     page: uiFilters.page,
     limit: uiFilters.limit,
-    ...(debouncedSearch && { search: debouncedSearch }),
-    ...(uiFilters.status !== "all" && { status: uiFilters.status }),
-    ...(uiFilters.datePreset !== "custom" && range.from && { dateFrom: range.from }),
-    ...(uiFilters.datePreset !== "custom" && range.to && { dateTo: range.to }),
-    ...(uiFilters.datePreset === "custom" && uiFilters.dateFrom && { dateFrom: uiFilters.dateFrom }),
-    ...(uiFilters.datePreset === "custom" && uiFilters.dateTo && { dateTo: uiFilters.dateTo }),
+    dateFrom: uiFilters.datePreset === "custom" ? uiFilters.dateFrom : range.from,
+    dateTo: uiFilters.datePreset === "custom" ? uiFilters.dateTo : range.to,
   };
 
   const { data, isPending, isError, error } = useProducts(apiFilters);

@@ -31,7 +31,7 @@ export interface BrandsResponse {
 }
 
 export interface BrandFilters {
-  search: string;
+  q?: string;        // FIX BUG-01: was "search", API uses ?q= param
   page: number;
   limit: number;
   categoryId?: string;
@@ -42,7 +42,7 @@ export interface CreateBrandPayload {
   slug: string;
   website?: string;
   categoryIds?: string[];
-  logoFile?: File | null;
+  // FIX BUG-02: logoFile removed — passed separately to service as transport concern
 }
 
 export interface UpdateBrandPayload {

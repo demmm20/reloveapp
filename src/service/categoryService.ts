@@ -3,7 +3,7 @@ import type {
   CategoryNode,
   CreateCategoryPayload,
   UpdateCategoryPayload,
-} from "@/types/category";
+} from "@/types/catalog";
 
 export const categoryService = {
   getTree: async (): Promise<CategoryNode[]> => {

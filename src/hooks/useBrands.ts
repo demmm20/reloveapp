@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { brandService } from "@/service/brandService";
-import type { Brand, BrandsResponse, UpdateBrandPayload } from "@/types/brand";
+import type { Brand, BrandsResponse, UpdateBrandPayload } from "@/types/catalog";
 
 // ============================================================
 // QUERY KEYS
@@ -10,6 +10,7 @@ export const brandKeys = {
   all: ["brands"] as const,
   list: (params: { page: number; limit: number; q?: string; categoryId?: string }) =>
     ["brands", "list", params] as const,
+  detail: (id: string) => ["brands", "detail", id] as const, 
 };
 
 // ============================================================

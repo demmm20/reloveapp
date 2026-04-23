@@ -8,9 +8,13 @@ export type SellerSort =
   | "activity_desc"
   | "activity_asc";
 
-// Mirrors GET /admin/sellers items[] row
-// (see relove-be: SellerService.adminListSellers — items[])
-export interface Seller {
+/**
+ * SellerListItem: Data returned by /admin/sellers list endpoint.
+ * Contract: Does NOT include phone or cancelRate (see SellerDetail for those fields).
+ * This is the summary-level view for table display.
+ * Mirrors GET /admin/sellers items[] row (relove-be: SellerService.adminListSellers)
+ */
+export interface SellerListItem {
   _id: string;
   username: string | null;
   firstName: string | null;
@@ -26,12 +30,19 @@ export interface Seller {
   lastActivity: string | null;
 }
 
-// Mirrors GET /admin/users/sellers/:id
-// (see relove-be: SellerService.adminGetSellerDetail)
-export interface SellerDetail extends Seller {
+/**
+ * SellerDetail: Data returned by /admin/sellers/:userId detail endpoint.
+ * Contract: Extends SellerListItem with sensitive fields (phone, cancelRate).
+ * Use this type when fetching single seller details, not for list displays.
+ * Mirrors GET /admin/sellers/:id (relove-be: SellerService.adminGetSellerDetail)
+ */
+export interface SellerDetail extends SellerListItem {
   phone: string | null;
   cancelRate: number | null;
 }
+
+/** @deprecated Use SellerListItem instead. Kept for backward compatibility. */
+export type Seller = SellerListItem;
 
 export interface SellerKpi {
   totalSellers: number;
@@ -41,7 +52,7 @@ export interface SellerKpi {
 
 export interface SellerListResponse {
   kpis: SellerKpi;
-  items: Seller[];
+  items: SellerListItem[];
   total: number;
   page: number;
   pages: number;

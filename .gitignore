@@ -23,8 +23,6 @@
 # misc
 .DS_Store
 *.pem
-docs/*
-docs/
 
 # debug
 npm-debug.log*
@@ -34,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+.env*.local
 
 # vercel
 .vercel
@@ -43,6 +42,6 @@ yarn-error.log*
 
 next-env.d.ts
 
-docs/*
-.env*.local
-.github/prompts/*
+# local-only
+docs/
+.github/prompts/

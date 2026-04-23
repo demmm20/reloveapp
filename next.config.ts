@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**", // NEW: allow all hostnames for dev
+        hostname: "res.cloudinary.com",
         pathname: "/**",
       },
       {

@@ -1,20 +1,36 @@
-// src/types/seller.ts
-
 export type SellerVerificationStatus = "active" | "under_review" | "suspended";
 
+export type SellerSort =
+  | "newest"
+  | "oldest"
+  | "orders_desc"
+  | "orders_asc"
+  | "activity_desc"
+  | "activity_asc";
+
+// Mirrors GET /admin/sellers items[] row
+// (see relove-be: SellerService.adminListSellers — items[])
 export interface Seller {
   _id: string;
   username: string | null;
+  firstName: string | null;
+  lastName: string | null;
   email: string | null;
-  phone: string | null;
   avatarUrl: string | null;
-  cancelRate: number | null;
   sellerRegisteredAt: string | null;
   verificationStatus: SellerVerificationStatus;
   isSuspended: boolean;
   productCount: number;
+  totalOrdersReceived: number;
   totalOrdersCompleted: number;
   lastActivity: string | null;
+}
+
+// Mirrors GET /admin/users/sellers/:id
+// (see relove-be: SellerService.adminGetSellerDetail)
+export interface SellerDetail extends Seller {
+  phone: string | null;
+  cancelRate: number | null;
 }
 
 export interface SellerKpi {
@@ -33,7 +49,7 @@ export interface SellerListResponse {
 
 export interface SellerSearchParams {
   q?: string;
-  sort?: "newest" | "oldest";
+  sort?: SellerSort;
   page: number;
   limit: number;
 }

@@ -1,21 +1,14 @@
-// src/components/user-management/BuyerDetailPanel.tsx
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect, useState, type ReactNode } from "react";
+import { useMutation } from "@tanstack/react-query";
 import Image from "next/image";
 import { Modal } from "@/components/ui/modal";
 import { useModal } from "@/hooks/useModal";
-import {
-  getBuyerDetail,
-  sendBuyerPushNotification,
-} from "@/service/buyerService";
+import { useBuyerDetail } from "@/hooks/useBuyers";
+import { sendBuyerPushNotification } from "@/service/buyerService";
 import { formatDateId, formatRupiah } from "@/utils/format";
-import { devConsole } from "@/utils/devConsole";
-import type { BuyerDetail } from "@/types/buyer";
-import { useRouter } from "next/navigation";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+import type { BuyerAccountStatus, BuyerDetail } from "@/types/buyer";
 
 const getInitials = (detail: BuyerDetail): string => {
   const first = detail.firstName?.[0] ?? "";
@@ -24,7 +17,7 @@ const getInitials = (detail: BuyerDetail): string => {
 };
 
 const STATUS_CONFIG: Record<
-  BuyerDetail["accountStatus"],
+  BuyerAccountStatus,
   { label: string; className: string }
 > = {
   active: {
@@ -44,7 +37,8 @@ const STATUS_CONFIG: Record<
   },
 };
 
-// ─── Push Notif Modal ─────────────────────────────────────────────────────────
+const getStatusConfig = (status: string) =>
+  STATUS_CONFIG[status as BuyerAccountStatus] ?? STATUS_CONFIG.active;
 
 interface PushNotifModalProps {
   isOpen: boolean;
@@ -65,18 +59,22 @@ const PushNotifModal = ({
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [feedback, setFeedback] = useState<{
-    type: "success" | "warning" | "error";
+    type: "success" | "error";
     message: string;
   } | null>(null);
 
   const { mutate, isPending } = useMutation({
     mutationFn: () => sendBuyerPushNotification(buyerId, { title, body }),
     onSuccess: (res) => {
+      // "devicesNotified: 0" means the backend accepted the request but FCM
+      // had no active device tokens to deliver to — from the admin's point
+      // of view the notification was NOT received. Treat it as a failure so
+      // there's no ambiguity.
       if (res.devicesNotified === 0) {
         setFeedback({
-          type: "warning",
+          type: "error",
           message:
-            "Notifikasi terkirim, tapi buyer ini belum punya device terdaftar.",
+            "Notifikasi tidak terkirim — buyer ini belum punya device aktif yang terdaftar.",
         });
       } else {
         setFeedback({
@@ -105,8 +103,6 @@ const PushNotifModal = ({
   const FEEDBACK_CLASS = {
     success:
       "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400",
-    warning:
-      "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400",
     error:
       "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
   };
@@ -122,14 +118,13 @@ const PushNotifModal = ({
           Push Notification
         </h4>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-          Kirim notifikasi ke semua device aktif milik
+          Kirim notifikasi ke semua device aktif milik{" "}
           <span className="font-medium text-gray-700 dark:text-gray-300">
             {buyerName}
           </span>
           .
         </p>
 
-        {/* Feedback */}
         {feedback && (
           <div
             className={`mb-4 rounded-xl px-4 py-3 text-sm font-medium ${FEEDBACK_CLASS[feedback.type]}`}
@@ -139,42 +134,48 @@ const PushNotifModal = ({
         )}
 
         <div className="flex flex-col gap-4">
-          {/* Title */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Judul
+            <label
+              htmlFor="push-title"
+              className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
+              Judul{" "}
               <span className="text-xs font-normal text-gray-400">
                 (maks. {TITLE_MAX} karakter)
               </span>
             </label>
             <input
+              id="push-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value.slice(0, TITLE_MAX))}
               placeholder="Ada promo spesial buat kamu!"
               disabled={isPending}
-              className="h-10 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
+              className="h-10 w-full rounded-lg border border-gray-300 bg-transparent px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
             />
             <p className="mt-1 text-right text-xs text-gray-400">
               {title.length}/{TITLE_MAX}
             </p>
           </div>
 
-          {/* Body */}
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-              Pesan
+            <label
+              htmlFor="push-body"
+              className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
+              Pesan{" "}
               <span className="text-xs font-normal text-gray-400">
                 (maks. {BODY_MAX} karakter)
               </span>
             </label>
             <textarea
+              id="push-body"
               value={body}
               onChange={(e) => setBody(e.target.value.slice(0, BODY_MAX))}
               placeholder="Yuk cek produk terbaru di Relove sekarang."
               rows={4}
               disabled={isPending}
-              className="w-full resize-none rounded-lg border border-gray-300 bg-transparent px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
+              className="w-full resize-none rounded-lg border border-gray-300 bg-transparent px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-white/90 dark:placeholder:text-white/30"
             />
             <p className="mt-1 text-right text-xs text-gray-400">
               {body.length}/{BODY_MAX}
@@ -186,14 +187,14 @@ const PushNotifModal = ({
           <button
             onClick={handleClose}
             disabled={isPending}
-            className="flex h-10 w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
+            className="flex h-10 w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
           >
             Batal
           </button>
           <button
             onClick={() => mutate()}
             disabled={!isValid || isPending}
-            className="flex h-10 w-full items-center justify-center rounded-lg bg-brand-500 px-5 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-50 sm:w-auto"
+            className="flex h-10 w-full items-center justify-center rounded-lg bg-brand-500 px-5 text-sm font-medium text-white hover:bg-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {isPending ? "Mengirim..." : "Kirim Notifikasi"}
           </button>
@@ -202,8 +203,6 @@ const PushNotifModal = ({
     </Modal>
   );
 };
-
-// ─── Panel Skeleton ───────────────────────────────────────────────────────────
 
 const PanelSkeleton = () => (
   <div className="flex flex-col items-center gap-4 animate-pulse px-6 pt-8 pb-6">
@@ -221,8 +220,6 @@ const PanelSkeleton = () => (
   </div>
 );
 
-// ─── Info Row ─────────────────────────────────────────────────────────────────
-
 const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="flex items-start justify-between gap-4 py-3 border-b border-gray-100 dark:border-gray-800 last:border-0">
     <span className="text-sm text-gray-500 dark:text-gray-400 shrink-0">
@@ -234,8 +231,6 @@ const InfoRow = ({ label, value }: { label: string; value: ReactNode }) => (
   </div>
 );
 
-// ─── Main Panel ───────────────────────────────────────────────────────────────
-
 interface BuyerDetailPanelProps {
   buyerId: string;
   onClose: () => void;
@@ -245,13 +240,8 @@ export const BuyerDetailPanel = ({
   buyerId,
   onClose,
 }: BuyerDetailPanelProps) => {
-  const router = useRouter();
   const pushModal = useModal();
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["buyer-detail", buyerId],
-    queryFn: () => getBuyerDetail(buyerId),
-    staleTime: 60_000,
-  });
+  const { data, isLoading, isError } = useBuyerDetail(buyerId);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -265,11 +255,11 @@ export const BuyerDetailPanel = ({
     ? [data.firstName, data.lastName].filter(Boolean).join(" ") || data.username
     : "";
 
+  const statusConfig = data ? getStatusConfig(data.accountStatus) : null;
+
   return (
     <>
-      {/* Panel */}
       <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        {/* Panel Body */}
         <div className="overflow-y-auto">
           {isLoading ? (
             <PanelSkeleton />
@@ -282,12 +272,11 @@ export const BuyerDetailPanel = ({
             </div>
           ) : (
             <>
-              {/* Avatar + Name */}
               <div className="relative flex flex-col items-center gap-2 px-6 pt-8 pb-4">
                 <button
                   onClick={onClose}
                   aria-label="Close panel"
-                  className="absolute top-0 right-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:hover:bg-gray-800"
+                  className="absolute top-0 right-2 flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:hover:bg-gray-800"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path
@@ -320,7 +309,6 @@ export const BuyerDetailPanel = ({
                 </span>
               </div>
 
-              {/* Info Rows */}
               <div className="px-6 pb-2">
                 <InfoRow label="Name" value={displayName || "—"} />
                 <InfoRow label="Username" value={data.username} />
@@ -330,16 +318,18 @@ export const BuyerDetailPanel = ({
                   label="Join Date"
                   value={formatDateId(data.createdAt)}
                 />
-                <InfoRow
-                  label="Account Status"
-                  value={
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_CONFIG[data.accountStatus].className}`}
-                    >
-                      {STATUS_CONFIG[data.accountStatus].label}
-                    </span>
-                  }
-                />
+                {statusConfig && (
+                  <InfoRow
+                    label="Account Status"
+                    value={
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusConfig.className}`}
+                      >
+                        {statusConfig.label}
+                      </span>
+                    }
+                  />
+                )}
                 <InfoRow label="Total Orders" value={data.totalOrders} />
                 <InfoRow
                   label="Total Spent"
@@ -347,21 +337,18 @@ export const BuyerDetailPanel = ({
                 />
               </div>
 
-              {/* CTA Buttons */}
               <div className="flex gap-3 px-6 py-5">
                 <button
                   onClick={pushModal.openModal}
-                  disabled={isLoading || isError}
-                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
                 >
                   Push Notification
                 </button>
+                {/* TODO: navigate to buyer orders page when route is ready */}
                 <button
-                  onClick={() => {
-                    router.push(`/buyers/${data._id}/orders`);
-                  }}
-                  disabled={isLoading || isError}
-                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+                  disabled
+                  title="Coming soon"
+                  className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
                 >
                   Order History
                 </button>
@@ -371,7 +358,6 @@ export const BuyerDetailPanel = ({
         </div>
       </div>
 
-      {/* Push Notif Modal */}
       {data && (
         <PushNotifModal
           isOpen={pushModal.isOpen}

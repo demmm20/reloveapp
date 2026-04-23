@@ -1,16 +1,18 @@
 "use client";
 
-import type { Seller } from "@/types/seller";
+import type { Seller, SellerSort } from "@/types/seller";
 import {
   formatDateId,
   formatRelativeTime,
   getSellerDisplayName,
   getVerifStatusConfig,
 } from "@/utils/format";
-
 import { SELLER_PAGE_SIZE } from "@/constants/seller";
+import {
+  SortableHeader,
+  type SortDirection,
+} from "@/components/user-management/SortableHeader";
 
-// ─── Skeleton Component ───────────────────────────────────────────────────────
 const TableSkeleton = () => (
   <tbody>
     {Array.from({ length: SELLER_PAGE_SIZE }).map((_, i) => (
@@ -25,7 +27,6 @@ const TableSkeleton = () => (
   </tbody>
 );
 
-// ─── Pagination Component ─────────────────────────────────────────────────────
 interface PaginationProps {
   page: number;
   total: number;
@@ -54,7 +55,8 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+          aria-label="Previous page"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
         >
           <svg
             className="fill-current"
@@ -69,7 +71,7 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
           <button
             key={n}
             onClick={() => onPageChange(n)}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium ${
+            className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium focus:outline-none focus:ring-4 focus:ring-brand-500/10 ${
               page === n
                 ? "bg-brand-500 text-white"
                 : "text-gray-700 hover:bg-brand-500 hover:text-white dark:text-gray-400"
@@ -81,7 +83,8 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page === totalPages || totalPages === 0}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 disabled:opacity-50 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+          aria-label="Next page"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
         >
           <svg
             className="fill-current"
@@ -97,6 +100,44 @@ const Pagination = ({ page, total, onPageChange }: PaginationProps) => {
   );
 };
 
+const STATUS_DOT: Record<Seller["verificationStatus"], string> = {
+  active: "bg-success-500 dark:bg-success-400",
+  under_review: "bg-warning-500 dark:bg-warning-400",
+  suspended: "bg-error-500 dark:bg-error-400",
+};
+
+type SortableSellerColumn = "join" | "orders" | "activity";
+
+// Map the table column + desired direction to the BE sort key.
+const SORT_KEY: Record<
+  SortableSellerColumn,
+  { asc: SellerSort; desc: SellerSort }
+> = {
+  join: { asc: "oldest", desc: "newest" },
+  orders: { asc: "orders_asc", desc: "orders_desc" },
+  activity: { asc: "activity_asc", desc: "activity_desc" },
+};
+
+// Inverse: given the active sort, figure out which column (if any) it's
+// on and which direction it represents.
+const directionFor = (
+  column: SortableSellerColumn,
+  sort: SellerSort,
+): SortDirection => {
+  const keys = SORT_KEY[column];
+  if (sort === keys.asc) return "asc";
+  if (sort === keys.desc) return "desc";
+  return null;
+};
+
+const ariaSortFor = (
+  column: SortableSellerColumn,
+  sort: SellerSort,
+): "ascending" | "descending" | "none" => {
+  const dir = directionFor(column, sort);
+  return dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none";
+};
+
 type SellerTableProps = {
   sellers: Seller[];
   total: number;
@@ -104,9 +145,10 @@ type SellerTableProps = {
   onPageChange: (p: number) => void;
   search: string;
   onSearchChange: (val: string) => void;
+  sort: SellerSort;
+  onSortChange: (next: SellerSort) => void;
   isLoading: boolean;
   isError: boolean;
-  isFetching: boolean;
   onSelectSeller: (id: string) => void;
 };
 
@@ -117,18 +159,22 @@ export const SellerTable = ({
   onPageChange,
   search,
   onSearchChange,
+  sort,
+  onSortChange,
   isLoading,
   isError,
-  isFetching,
   onSelectSeller,
 }: SellerTableProps) => {
-  const handleExport = () => {
-    // TODO: implement export CSV
+  // Clicking a sortable header toggles between this column's desc → asc →
+  // desc. On first click of a fresh column, start with desc.
+  const toggle = (column: SortableSellerColumn) => {
+    const current = directionFor(column, sort);
+    const keys = SORT_KEY[column];
+    onSortChange(current === "desc" ? keys.asc : keys.desc);
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3">
-      {/* Header */}
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="flex flex-col justify-between gap-4 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center dark:border-gray-800">
         <div>
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
@@ -140,7 +186,7 @@ export const SellerTable = ({
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-72">
             <span className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400">
               <svg
                 className="fill-current"
@@ -155,40 +201,30 @@ export const SellerTable = ({
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search..."
-              className="h-10 w-full rounded-lg border border-gray-300 bg-transparent py-2 pr-4 pl-9 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+              placeholder="Search name, username, email..."
+              aria-label="Search sellers by name, username, or email"
+              className="h-10 w-full rounded-lg border border-gray-300 bg-transparent py-2 pr-4 pl-9 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
             />
           </div>
-
-          <button
-            onClick={handleExport}
-            disabled={isLoading || sellers.length === 0}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5"
-          >
-            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-              <path
-                d="M16.667 13.3333V15.4166C16.667 16.1069 16.1074 16.6666 15.417 16.6666H4.58295C3.89259 16.6666 3.33295 16.1069 3.33295 15.4166V13.3333M10.0013 13.3333L10.0013 3.33325M6.14547 9.47942L9.99951 13.331L13.8538 9.47942"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Export
-          </button>
         </div>
       </div>
 
-      {/* Table Content */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] text-left">
+        <table className="w-full min-w-[720px] text-left">
           <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
             <tr>
               <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 Name
               </th>
-              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
-                Join Date
+              <th
+                className="whitespace-nowrap px-3 py-3 text-left sm:px-5"
+                aria-sort={ariaSortFor("join", sort)}
+              >
+                <SortableHeader
+                  label="Join Date"
+                  direction={directionFor("join", sort)}
+                  onToggle={() => toggle("join")}
+                />
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 Verify Status
@@ -196,11 +232,33 @@ export const SellerTable = ({
               <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 Total Products
               </th>
-              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
-                Total Orders
+              <th
+                className="whitespace-nowrap px-3 py-3 text-left sm:px-5"
+                aria-sort={ariaSortFor("orders", sort)}
+              >
+                <SortableHeader
+                  label={
+                    <span className="flex flex-col leading-tight">
+                      <span>Orders Received</span>
+                      <span className="text-[10px] font-normal text-gray-400 dark:text-gray-500">
+                        (Completed)
+                      </span>
+                    </span>
+                  }
+                  ariaLabel="Orders Received"
+                  direction={directionFor("orders", sort)}
+                  onToggle={() => toggle("orders")}
+                />
               </th>
-              <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
-                Last Activity
+              <th
+                className="whitespace-nowrap px-3 py-3 text-left sm:px-5"
+                aria-sort={ariaSortFor("activity", sort)}
+              >
+                <SortableHeader
+                  label="Last Activity"
+                  direction={directionFor("activity", sort)}
+                  onToggle={() => toggle("activity")}
+                />
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 sm:px-5">
                 Actions
@@ -248,9 +306,11 @@ export const SellerTable = ({
                         <span className="text-sm font-semibold text-gray-800 dark:text-white/90">
                           {getSellerDisplayName(seller)}
                         </span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          {seller.username}
-                        </span>
+                        {seller.username && (
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
+                            @{seller.username}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
@@ -261,22 +321,21 @@ export const SellerTable = ({
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${statusConfig.className}`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            seller.verificationStatus === "active"
-                              ? "bg-success-500 dark:bg-success-400"
-                              : seller.verificationStatus === "under_review"
-                                ? "bg-warning-500 dark:bg-warning-400"
-                                : "bg-error-500 dark:bg-error-400"
-                          }`}
-                        ></span>
+                          className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[seller.verificationStatus]}`}
+                        />
                         {statusConfig.label}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
                       {seller.productCount}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
-                      {seller.totalOrdersCompleted}
+                    <td className="whitespace-nowrap px-3 py-4 sm:px-5">
+                      <span className="text-sm text-gray-600 dark:text-gray-400">
+                        {seller.totalOrdersReceived}
+                      </span>
+                      <span className="ml-2 text-xs text-gray-400 dark:text-gray-500">
+                        ({seller.totalOrdersCompleted} completed)
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-600 dark:text-gray-400 sm:px-5">
                       {formatRelativeTime(seller.lastActivity)}
@@ -287,7 +346,7 @@ export const SellerTable = ({
                           e.stopPropagation();
                           onSelectSeller(seller._id);
                         }}
-                        className="text-sm font-medium text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                        className="text-sm font-medium text-brand-500 hover:text-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:text-brand-400"
                       >
                         Detail
                       </button>
@@ -300,7 +359,6 @@ export const SellerTable = ({
         </table>
       </div>
 
-      {/* Pagination */}
       <Pagination page={page} total={total} onPageChange={onPageChange} />
     </div>
   );

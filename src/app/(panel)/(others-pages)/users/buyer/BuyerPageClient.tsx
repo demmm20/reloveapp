@@ -8,24 +8,30 @@ import {
 import { BuyerTable } from "@/components/user-management/BuyerTable";
 import { BuyerDetailPanel } from "@/components/user-management/BuyerDetailPanel";
 import { useBuyers } from "@/hooks/useBuyers";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { BUYER_PAGE_SIZE } from "@/constants/buyer";
+import type { BuyerSort } from "@/types/buyer";
 
 export default function BuyerPageClient() {
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<BuyerSort>("newest");
   const [page, setPage] = useState(1);
   const [selectedBuyerId, setSelectedBuyerId] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const debouncedSearch = useDebouncedValue(search, 400);
   const { data, isLoading, isError } = useBuyers(
-    debouncedSearch,
+    search,
+    sort,
     page,
     BUYER_PAGE_SIZE,
   );
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
+    setPage(1);
+  };
+
+  const handleSortChange = (next: BuyerSort) => {
+    setSort(next);
     setPage(1);
   };
 
@@ -52,6 +58,8 @@ export default function BuyerPageClient() {
             onPageChange={setPage}
             search={search}
             onSearchChange={handleSearchChange}
+            sort={sort}
+            onSortChange={handleSortChange}
             isLoading={isLoading}
             isError={isError}
             onSelectBuyer={setSelectedBuyerId}

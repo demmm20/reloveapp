@@ -71,7 +71,7 @@ apiCall.interceptors.response.use(
         sessionManager.setAccessToken(res.accessToken);
         return apiCall(originalRequest);
       } catch (refreshError) {
-        devConsole.error("Refresh token failed");
+        devConsole.error("[API] Refresh token failed", refreshError);
 
         if (typeof window !== "undefined") {
           window.location.replace("/signin");

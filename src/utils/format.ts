@@ -6,6 +6,13 @@ export const getBuyerDisplayName = (buyer: Buyer): string => {
   return full || buyer.username;
 };
 
+export const getSellerDisplayName = (
+  seller: Pick<Seller, "firstName" | "lastName" | "username" | "email" | "_id">,
+): string => {
+  const full = [seller.firstName, seller.lastName].filter(Boolean).join(" ");
+  return full || seller.username || seller.email || seller._id;
+};
+
 export const formatDateId = (iso: string | null | undefined): string => {
   if (!iso) return "—";
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -34,35 +41,33 @@ export const formatRupiah = (value: number): string =>
     maximumFractionDigits: 0,
   }).format(value);
 
-export const getSellerDisplayName = (seller: Seller): string => {
-  return seller.username ?? seller.email ?? seller._id;
+const VERIF_STATUS_CONFIG: Record<
+  SellerVerificationStatus,
+  { label: string; className: string }
+> = {
+  active: {
+    label: "Active",
+    className:
+      "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400",
+  },
+  under_review: {
+    label: "Under Review",
+    className:
+      "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400",
+  },
+  suspended: {
+    label: "Suspended",
+    className:
+      "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
+  },
 };
 
 export const getVerifStatusConfig = (
   status: SellerVerificationStatus,
-): { label: string; className: string } => {
-  const map: Record<
-    SellerVerificationStatus,
-    { label: string; className: string }
-  > = {
-    active: {
-      label: "Active",
-      className:
-        "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400",
-    },
-    under_review: {
-      label: "Under Review",
-      className:
-        "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400",
-    },
-    suspended: {
-      label: "Suspended",
-      className:
-        "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
-    },
-  };
-  return map[status] ?? map.active;
-};
+): { label: string; className: string } =>
+  VERIF_STATUS_CONFIG[status] ?? VERIF_STATUS_CONFIG.active;
+
+// BE returns cancelRate as a fraction (e.g. 0.25 = 25%).
 export const formatCancelRate = (rate: number | null | undefined): string => {
   if (rate == null) return "—";
   return `${(rate * 100).toFixed(0)}%`;

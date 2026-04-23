@@ -1,7 +1,5 @@
-// src/components/user-management/BuyerKpiCards.tsx
-
-
 import type { BuyerKpi } from "@/types/buyer";
+
 interface BuyerKpiCardsProps {
   kpis: BuyerKpi;
 }
@@ -11,7 +9,8 @@ interface KpiCardProps {
   value: string;
   subtitle: string;
   trend?: number | null;
-  trendInverse?: boolean; // true = turun itu bagus (ex: refund rate)
+  // true = a negative trend is "good" (e.g. refund rate going down).
+  trendInverse?: boolean;
 }
 
 const KpiCard = ({
@@ -22,8 +21,9 @@ const KpiCard = ({
   trendInverse,
 }: KpiCardProps) => {
   const showTrend = trend !== undefined && trend !== null;
-  const isNeutral = showTrend && trend === 0;
-  const isPositive = showTrend && !isNeutral && (trendInverse ? trend! < 0 : trend! > 0);
+  const t = trend ?? 0;
+  const isNeutral = showTrend && t === 0;
+  const isPositive = showTrend && !isNeutral && (trendInverse ? t < 0 : t > 0);
   const trendColor = !showTrend
     ? ""
     : isNeutral
@@ -31,9 +31,7 @@ const KpiCard = ({
       : isPositive
         ? "text-success-600 dark:text-success-500"
         : "text-error-600 dark:text-error-500";
-  const trendLabel = showTrend
-    ? `${trend! > 0 ? "+" : ""}${trend!.toFixed(1)}%`
-    : null;
+  const trendLabel = showTrend ? `${t > 0 ? "+" : ""}${t.toFixed(1)}%` : null;
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
@@ -42,7 +40,7 @@ const KpiCard = ({
         <h4 className="text-2xl font-bold text-gray-800 dark:text-white/90">
           {value}
         </h4>
-        {showTrend && (
+        {showTrend ? (
           <div className="flex flex-col items-end gap-0.5">
             <span className={`text-sm font-medium ${trendColor}`}>
               {trendLabel}
@@ -51,8 +49,7 @@ const KpiCard = ({
               Vs last month
             </span>
           </div>
-        )}
-        {!showTrend && (
+        ) : (
           <span className="text-xs text-gray-400 dark:text-gray-500">
             {subtitle}
           </span>
@@ -62,7 +59,6 @@ const KpiCard = ({
   );
 };
 
-// Skeleton saat loading
 export const BuyerKpiCardsSkeleton = () => (
   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 md:gap-6">
     {Array.from({ length: 4 }).map((_, i) => (

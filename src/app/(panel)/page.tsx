@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DashbaordMetricCard } from "@/features/dashboard/components/DashboardCard";
+import { DashboardStatsGrid } from "@/features/dashboard/components/DashboardStatsGrid";
 import OrdersOverTimeChart from "@/features/dashboard/components/OrdersOverTimeChart";
 import MonthlyTargetCard from "@/features/dashboard/components/MonthlyTargetCard";
 
@@ -13,7 +13,7 @@ export default function DashboardPage() {
   return (
     <div className="grid grid-cols-1 gap-4 md:gap-6 h-full">
       <div className="col-span-12">
-        <DashbaordMetricCard />
+        <DashboardStatsGrid />
       </div>
 
 

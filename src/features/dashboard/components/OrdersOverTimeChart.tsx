@@ -33,8 +33,8 @@ export default function OrdersOverTimeChart() {
   const LABELS = useMemo(() => ({
     monthly: MONTHS,
     quarterly: QUARTERLY,
-    annually: [String(data?.previousYear ?? ""), String(data?.currentYear ?? "")],
-  }), [data?.currentYear, data?.previousYear]);
+    annually: ["Total"],
+  }), []);
 
   const chartData = useMemo(() => {
     const current = data?.current ?? Array(12).fill(0);

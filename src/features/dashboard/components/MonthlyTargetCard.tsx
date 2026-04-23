@@ -1,53 +1,101 @@
 "use client";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
+import { useMemo } from "react";
 import { useGetMonthlyTarget } from "../hooks/useDashboard";
-import { formatCurrency } from "@/features/dashboard/utils"
+import { formatCurrency } from "@/features/dashboard/utils";
+import { useTheme } from "@/context/ThemeContext";
+import { useGetMe } from "@/features/auth/hooks/useGetMe";
+import { parseMeProfile } from "@/service/authService";
+
+// Must mirror @AdminRoles on GET /admin/dashboard/monthly-target.
+// Non-matching roles would otherwise receive a 403 and render a broken card.
+const MONTHLY_TARGET_ROLES = ["superadmin", "admin"] as const;
 
 const ReactApexChart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
+type ProgressStatus = {
+  badgeClass: string;
+  copy: string;
+};
+
+const getProgressStatus = (progress: number): ProgressStatus => {
+  if (progress >= 70) {
+    return {
+      badgeClass:
+        "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
+      copy: "Keep up your good work!",
+    };
+  }
+  if (progress >= 30) {
+    return {
+      badgeClass:
+        "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-warning-500",
+      copy: "Making progress — keep going.",
+    };
+  }
+  return {
+    badgeClass:
+      "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500",
+    copy: "Keep pushing to hit your target!",
+  };
+};
 
 export default function MonthlyTargetCard() {
+  const { theme } = useTheme();
+  const { data: meData } = useGetMe();
+  const profile = meData ? parseMeProfile(meData) : null;
+  const canView =
+    !!profile &&
+    (MONTHLY_TARGET_ROLES as readonly string[]).includes(profile.adminRole);
+
   const { data, isPending, isError, error } = useGetMonthlyTarget({
+    enabled: canView,
     select: (d) => d.data,
   });
 
   const progress = data?.progress ?? 0;
+  const status = getProgressStatus(progress);
 
-  const options: ApexOptions = {
-    colors: ["#465FFF"],
-    chart: {
-      fontFamily: "Outfit, sans-serif",
-      type: "radialBar",
-      height: 330,
-      sparkline: { enabled: true },
-    },
-    plotOptions: {
-      radialBar: {
-        startAngle: -85,
-        endAngle: 85,
-        hollow: { size: "80%" },
-        track: {
-          background: "#E4E7EC",
-          strokeWidth: "100%",
-          margin: 5,
-        },
-        dataLabels: {
-          name: { show: false },
-          value: {
-            fontSize: "36px",
-            fontWeight: "600",
-            offsetY: -40,
-            color: "#1D2939",
-            formatter: (val) => val + "%",
+  const options: ApexOptions = useMemo(
+    () => ({
+      colors: ["#465FFF"],
+      chart: {
+        fontFamily: "Outfit, sans-serif",
+        type: "radialBar",
+        height: 330,
+        sparkline: { enabled: true },
+      },
+      plotOptions: {
+        radialBar: {
+          startAngle: -85,
+          endAngle: 85,
+          hollow: { size: "80%" },
+          track: {
+            background: theme === "dark" ? "#1F2937" : "#E4E7EC",
+            strokeWidth: "100%",
+            margin: 5,
+          },
+          dataLabels: {
+            name: { show: false },
+            value: {
+              fontSize: "36px",
+              fontWeight: "600",
+              offsetY: -40,
+              color: theme === "dark" ? "#F9FAFB" : "#1D2939",
+              formatter: (val) => val + "%",
+            },
           },
         },
       },
-    },
-    fill: { type: "solid", colors: ["#465FFF"] },
-    stroke: { lineCap: "round" },
-    labels: ["Progress"],
-  };
+      fill: { type: "solid", colors: ["#465FFF"] },
+      stroke: { lineCap: "round" },
+      labels: ["Progress"],
+    }),
+    [theme],
+  );
+
+  if (!canView) return null;
 
   if (isPending) {
     return (
@@ -106,16 +154,16 @@ export default function MonthlyTargetCard() {
               height={330}
             />
           </div>
-          <span className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-[95%] rounded-full bg-success-50 px-3 py-1 text-xs font-medium text-success-600 dark:bg-success-500/15 dark:text-success-500">
+          <span
+            className={`absolute left-1/2 top-full -translate-x-1/2 -translate-y-[95%] rounded-full px-3 py-1 text-xs font-medium ${status.badgeClass}`}
+          >
             {progress}%
           </span>
         </div>
 
         <p className="mx-auto mt-10 w-full max-w-[380px] text-center text-sm text-gray-500 sm:text-base">
           You earn {formatCurrency(data?.todaysRevenue ?? 0)} today.{" "}
-          {(data?.progress ?? 0) >= 50
-            ? "Keep up your good work!"
-            : "Keep pushing to hit your target!"}
+          {status.copy}
         </p>
       </div>
 

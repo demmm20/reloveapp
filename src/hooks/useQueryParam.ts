@@ -23,6 +23,8 @@ type UseQueryParamOptions<T> = {
  * @param {Object} options - Options for the hook.
  * @param {T} options.defaultValue - The default value to use if the query parameter is not present.
  * @param {Object} [options.parser] - Optional parser for custom serialization/deserialization.
+ *   Must be a stable reference (module-level constant, or memoized with useRef/useMemo).
+ *   Passing an inline object will invalidate the internal useMemo on every render and cause extra re-renders.
  * @param {(val: string) => T} options.parser.parse - Function to parse the string value from the URL.
  * @param {(val: T) => string} [options.parser.serialize] - Function to serialize the value to a string for the URL.
  *

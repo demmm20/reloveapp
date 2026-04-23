@@ -1,11 +1,11 @@
 "use client";
 
+import React, { useMemo } from "react";
 import Select from "@/components/form/Select";
 import { GroupIcon } from "@/icons";
 import { DashboardMetricCard } from "@/features/dashboard/components/DashboardMetricCard";
 import { useGetDashboardStats } from "../hooks/useDashboard";
 import { getDeltaProps } from "./getDeltaProps";
-import { useMemo } from "react";
 import { StatRange } from "@/service/dashboardService";
 import { useQueryParam } from "@/hooks/useQueryParam";
 
@@ -39,7 +39,15 @@ export const DashboardStatsGrid = () => {
   });
 
   const cards = useMemo(() => {
-    const base = [
+    type Card = {
+      icon: React.ReactNode;
+      label: string;
+      value: number;
+      deltaProps: ReturnType<typeof getDeltaProps>;
+      topRight?: React.ReactNode;
+    };
+
+    const base: Card[] = [
       {
         icon: <GroupIcon className="text-gray-800 size-6 dark:text-white/90" />,
         label: "Total Users",

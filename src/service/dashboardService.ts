@@ -36,7 +36,7 @@ export type MonthlyTargetResponse = {
   monthlyTarget: number;
   actualRevenue: number;
   todaysRevenue: number;
-  progress: number; // percent, e.g. 3.86
+  progress: number; // percent 0–100, capped. actualRevenue / monthlyTarget * 100.
 };
 
 export const dashboardService = {

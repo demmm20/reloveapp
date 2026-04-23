@@ -23,7 +23,7 @@ export const DashboardMetricCard: React.FC<DashboardMetricCardProps> = ({
     topRight,
 }) => {
     return (
-        <div className="relative rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/3 md:p-6">
+        <div className="relative rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
             {icon && <div className="flex items-center justify-center w-12 h-12 bg-gray-100 rounded-xl dark:bg-gray-800">
                 {icon}
             </div>}
@@ -41,7 +41,7 @@ export const DashboardMetricCard: React.FC<DashboardMetricCardProps> = ({
                         </Badge>
                     )}
                     <div>
-                        <p className="text-gray-800 dark:text-white/90">{badgeDescription}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{badgeDescription}</p>
                     </div>
                 </div>
             </div>

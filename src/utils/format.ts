@@ -1,5 +1,6 @@
 import type { Buyer } from "@/types/buyer";
 import type { Seller, SellerVerificationStatus } from "@/types/seller";
+import type { SellerRegistrationStatus } from "@/types/sellerVerification";
 
 export const getBuyerDisplayName = (buyer: Buyer): string => {
   const full = [buyer.firstName, buyer.lastName].filter(Boolean).join(" ");
@@ -95,4 +96,42 @@ export const getVerifStatusConfig = (
 export const formatCancelRate = (rate: number | null | undefined): string => {
   if (rate == null) return "—";
   return `${(rate * 100).toFixed(0)}%`;
+};
+
+// NEW: format date + time untuk kolom "Submitted At"
+export const formatDateTimeId = (iso: string | null | undefined): string => {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+export const getRegistrationStatusConfig = (
+  status: SellerRegistrationStatus,
+): { label: string; className: string } => {
+  const map: Record<
+    SellerRegistrationStatus,
+    { label: string; className: string }
+  > = {
+    active: {
+      label: "Active",
+      className:
+        "bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400",
+    },
+    pending: {
+      label: "Pending",
+      className:
+        "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400",
+    },
+    rejected: {
+      label: "Rejected",
+      className:
+        "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
+    },
+  };
+  return map[status] ?? map.pending;
 };

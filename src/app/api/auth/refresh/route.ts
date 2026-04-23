@@ -21,9 +21,7 @@ export async function POST(req: NextRequest) {
       "Content-Type": "application/json",
       "ngrok-skip-browser-warning": "1",
       // Forward the refresh token cookie to the backend
-      ...(refreshToken
-        ? { Cookie: `${REFRESH_TOKEN_COOKIE}=${refreshToken}` }
-        : {}),
+      ...(refreshToken ? { Cookie: `refreshToken=${refreshToken}` } : {}),
       ...(req.headers.get("x-device-id")
         ? { "x-device-id": req.headers.get("x-device-id")! }
         : {}),
@@ -58,8 +56,8 @@ export async function POST(req: NextRequest) {
         name: REFRESH_TOKEN_COOKIE,
         value: cookieValue,
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         path: "/",
         ...(maxAge !== undefined ? { maxAge } : {}),
       });

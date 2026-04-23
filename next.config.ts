@@ -37,6 +37,18 @@ const nextConfig: NextConfig = {
         hostname: "cdn.relove.id",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "placehold.co",
+        pathname: "/**",
+      },
+      {
+        // GCS-hosted KTP & selfie photos (signed URLs, time-limited).
+        // Bucket restricted via query-string signature; host allow-list only.
+        protocol: "https",
+        hostname: "storage.googleapis.com",
+        pathname: "/relove-ktp-private/**",
+      },
     ],
   },
   turbopack: {

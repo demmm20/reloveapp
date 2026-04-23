@@ -87,6 +87,11 @@ apiCall.interceptors.response.use(
         }
 
         devConsole.error("[API] Refresh token failed", refreshError);
+
+        if (typeof window !== "undefined") {
+          window.location.replace("/signin");
+        }
+
         throw refreshError;
       }
     }

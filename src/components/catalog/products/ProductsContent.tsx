@@ -1,7 +1,13 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import { useProducts, useUpdateVisibility } from "@/hooks/useProducts";
-import type { AdminProduct, ProductStatus, ProductFilters, ProductUIFilters } from "@/types/catalog";
+import type {
+  AdminProduct,
+  ProductFilters,
+  ProductStatus,
+  ProductUIFilters,
+} from "@/types/catalog";
 import { presetToRange } from "@/types/catalog";
 import ProductsTable from "@/components/catalog/products/ProductsTable";
 import ProductDetailPanel from "@/components/catalog/products/ProductsDetailPanel";
@@ -20,15 +26,23 @@ export default function ProductsContent() {
   const [uiFilters, setUiFilters] = useState<ProductUIFilters>(DEFAULT_UI_FILTERS);
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const updateVisibility = useUpdateVisibility();
 
+  // Debounce search
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(uiFilters.search), 300);
     return () => clearTimeout(timer);
   }, [uiFilters.search]);
 
-  // FIX: apiFilters harus selalu include semua required fields dari ProductFilters
+  // Scroll panel into view saat product dipilih (konsisten dengan BuyerPageClient)
+  useEffect(() => {
+    if (selectedProduct && panelRef.current) {
+      panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [selectedProduct?._id]);
+
   const range = presetToRange(uiFilters.datePreset);
   const apiFilters: ProductFilters = {
     search: debouncedSearch,
@@ -53,11 +67,13 @@ export default function ProductsContent() {
     setSelectedProduct((prev) => (prev?._id === id ? { ...prev, status } : prev));
   };
 
-  const panelOpen = selectedProduct !== null;
-
   return (
-    <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03] h-full">
-      <div className={`min-w-0 flex-1 ${panelOpen ? "hidden md:block" : "block"}`}>
+    // Konsisten dengan BuyerPageClient & SellerPageClient:
+    // flex-col di mobile, flex-row xl ke atas, items-start agar panel tidak stretch
+    <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+
+      {/* Kolom utama: table mengisi sisa ruang */}
+      <div className="min-w-0 flex-1">
         <ProductsTable
           products={products}
           total={total}
@@ -65,20 +81,30 @@ export default function ProductsContent() {
           isError={isError}
           errorMessage={error?.message ?? null}
           uiFilters={uiFilters}
-          onSearchChange={(search) => setUiFilters((f) => ({ ...f, search, page: 1 }))}
-          onStatusChange={(status) => setUiFilters((f) => ({ ...f, status, page: 1 }))}
+          onSearchChange={(search) =>
+            setUiFilters((f) => ({ ...f, search, page: 1 }))
+          }
+          onStatusChange={(status) =>
+            setUiFilters((f) => ({ ...f, status, page: 1 }))
+          }
           onDatePresetChange={(preset, from, to) =>
-            setUiFilters((f) => ({ ...f, datePreset: preset, dateFrom: from ?? "", dateTo: to ?? "", page: 1 }))
+            setUiFilters((f) => ({
+              ...f,
+              datePreset: preset,
+              dateFrom: from ?? "",
+              dateTo: to ?? "",
+              page: 1,
+            }))
           }
           onPageChange={(page) => setUiFilters((f) => ({ ...f, page }))}
           selectedProduct={selectedProduct}
           onSelectProduct={handleSelectProduct}
-          noBorder
         />
       </div>
 
-      {panelOpen && (
-        <div className="w-full md:w-80 md:flex-shrink-0">
+      {/* Detail panel — konsisten: w-full mobile, w-[320px] xl, shrink-0 */}
+      {selectedProduct && (
+        <div ref={panelRef} className="w-full xl:w-[320px] xl:shrink-0">
           <ProductDetailPanel
             product={selectedProduct}
             onClose={() => setSelectedProduct(null)}

@@ -11,7 +11,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 // Re-export semua utility functions
-export * from "./formatDate";
+export * from "./format";
 export * from "./devConsole";
 export * from "./findTitleByPath";
 export * from "./toast";

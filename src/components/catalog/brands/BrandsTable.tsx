@@ -1,18 +1,17 @@
 "use client";
+
 import React from "react";
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Brand } from "@/types/catalog";
-import { formatDate } from "@/utils";
+import { formatDate } from "@/utils/format";
 
-// --- Category Badge with +N More Tooltip (TIDAK BERUBAH) ---
 interface CategoryBadgesProps {
   categories: Array<{ _id: string; name: string; slug: string }>;
   maxVisible?: number;
 }
 
 function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
-  // ... TIDAK BERUBAH, pertahankan kode existing ...
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
@@ -27,7 +26,8 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
     return () => document.removeEventListener("mousedown", handler);
   }, [tooltipOpen]);
 
-  if (!categories || categories.length === 0) return <span className="text-xs text-gray-400">—</span>;
+  if (!categories || categories.length === 0)
+    return <span className="text-xs text-gray-400">—</span>;
 
   const visible = categories.slice(0, maxVisible);
   const rest = categories.slice(maxVisible);
@@ -42,7 +42,6 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
           {cat.name}
         </span>
       ))}
-
       {rest.length > 0 && (
         <div ref={tooltipRef} className="relative">
           <button
@@ -53,7 +52,6 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
           >
             +{rest.length} lainnya
           </button>
-
           {tooltipOpen && (
             <div className="absolute bottom-full left-0 z-50 mb-2 w-max max-w-[220px] rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-900">
               <p className="mb-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
@@ -82,7 +80,6 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
   );
 }
 
-// --- Status Badge (TIDAK BERUBAH) ---
 function VerificationBadge({ isActive }: { isActive: boolean }) {
   return isActive ? (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
@@ -97,7 +94,6 @@ function VerificationBadge({ isActive }: { isActive: boolean }) {
   );
 }
 
-// --- Brand Logo (TIDAK BERUBAH) ---
 function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: number }) {
   const [imgError, setImgError] = useState(false);
 
@@ -128,10 +124,6 @@ function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: n
     </div>
   );
 }
-
-// ============================================================
-// UPDATED PROPS INTERFACE (NO MORE `hook` OBJECT)
-// ============================================================
 
 interface BrandsTableProps {
   brands: Brand[];
@@ -168,28 +160,22 @@ export default function BrandsTable({
   const endItem = Math.min(page * 10, total);
 
   return (
+    // Tidak ada min-w di sini — biarkan flex parent yang kontrol lebarnya
     <div
       className={
         noBorder
           ? ""
-          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
+          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
       }
     >
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
         <h3 className="text-xl font-bold text-gray-900 dark:text-white/90">Brands</h3>
-
         <div className="flex items-center gap-3">
-          {/* Search */}
-          <div className="relative min-w-[200px]">
+          <div className="relative w-full sm:w-[200px]">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M3.042 9.374C3.042 5.877 5.877 3.042 9.375 3.042c3.498 0 6.333 2.835 6.333 6.332 0 3.497-2.835 6.332-6.333 6.332-3.498 0-6.333-2.835-6.333-6.332zm6.333-7.832C5.049 1.542 1.542 5.048 1.542 9.374c0 4.325 3.507 7.832 7.833 7.832 1.892 0 3.628-.671 4.982-1.788l2.82 2.82a.75.75 0 001.06-1.06l-2.817-2.818A7.795 7.795 0 0017.208 9.374c0-4.326-3.507-7.832-7.833-7.832z"
-                  fill="currentColor"
-                />
+                <path fillRule="evenodd" clipRule="evenodd" d="M3.042 9.374C3.042 5.877 5.877 3.042 9.375 3.042c3.498 0 6.333 2.835 6.333 6.332 0 3.497-2.835 6.332-6.333 6.332-3.498 0-6.333-2.835-6.333-6.332zm6.333-7.832C5.049 1.542 1.542 5.048 1.542 9.374c0 4.325 3.507 7.832 7.833 7.832 1.892 0 3.628-.671 4.982-1.788l2.82 2.82a.75.75 0 001.06-1.06l-2.817-2.818A7.795 7.795 0 0017.208 9.374c0-4.326-3.507-7.832-7.833-7.832z" fill="currentColor" />
               </svg>
             </span>
             <input
@@ -200,59 +186,78 @@ export default function BrandsTable({
               className="h-10 w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
             />
           </div>
-
-          {/* Export placeholder */}
           <button
             disabled
             title="Export (coming soon)"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 cursor-not-allowed dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 cursor-not-allowed dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600"
           >
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
-              <path
-                d="M10 3v10m0 0l-3-3m3 3l3-3M4 17h12"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+              <path d="M10 3v10m0 0l-3-3m3 3l3-3M4 17h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Export
           </button>
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table — overflow-x-auto supaya bisa scroll horizontal saat kolom tidak muat */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left">
+        {/* min-w-[540px] — batas minimum sebelum tabel scroll horizontal,
+            lebih kecil dari sebelumnya (640px) supaya tabel bisa menyusut lebih jauh
+            saat detail panel muncul tanpa langsung trigger horizontal scroll */}
+        <table className="w-full min-w-[540px] text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-transparent">
-              <th className="w-12 px-6 py-4">
+              <th className="w-10 px-4 py-4">
                 <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
               </th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Logo</th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">Brand Name</th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[80px]">Total Products</th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[160px]">Category</th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">Verification</th>
-              <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[100px]">Created</th>
-              <th className="w-12" />
+              {/* Kolom Logo — fixed kecil */}
+              <th className="w-12 px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Logo
+              </th>
+              {/* Brand Name — mengisi sisa ruang */}
+              <th className="px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Brand Name
+              </th>
+              {/* Total Products — compact */}
+              <th className="w-24 px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Total Products
+              </th>
+              {/* Category — bisa menyusut */}
+              <th className="px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Category
+              </th>
+              {/* Verification — compact */}
+              <th className="w-28 px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Verification
+              </th>
+              {/* Created — compact, hidden saat sangat sempit */}
+              <th className="hidden w-28 px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 lg:table-cell">
+                Created
+              </th>
+              <th className="w-10" />
             </tr>
           </thead>
 
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800/50">
             {isPending && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">Memuat brands...</td>
+                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
+                  Memuat brands...
+                </td>
               </tr>
             )}
             {!isPending && isError && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-red-500">{errorMessage}</td>
+                <td colSpan={8} className="px-6 py-16 text-center text-sm text-red-500">
+                  {errorMessage}
+                </td>
               </tr>
             )}
             {!isPending && !isError && brands.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">Tidak ada brand ditemukan.</td>
+                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
+                  Tidak ada brand ditemukan.
+                </td>
               </tr>
             )}
 
@@ -263,27 +268,35 @@ export default function BrandsTable({
                   <tr
                     onClick={() => onRowClick?.(brand)}
                     className={`group cursor-pointer transition-colors ${
-                      isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                      isSelected
+                        ? "bg-brand-50/50 dark:bg-brand-500/5"
+                        : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
                     }`}
                   >
-                    <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
                     </td>
-                    <td className="px-4 py-4">
-                      <BrandLogo src={brand.logoUrl} alt={brand.name} size={40} />
+                    <td className="px-3 py-4">
+                      <BrandLogo src={brand.logoUrl} alt={brand.name} size={36} />
                     </td>
-                    <td className="px-4 py-4">
-                      <span className="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white/90">{brand.name}</span>
+                    <td className="px-3 py-4">
+                      <span className="text-sm font-semibold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
+                        {brand.name}
+                      </span>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{brand.totalProducts ?? 0}</td>
-                    <td className="px-4 py-4">
+                    <td className="px-3 py-4 text-sm text-gray-600 dark:text-gray-400">
+                      {brand.totalProducts ?? 0}
+                    </td>
+                    <td className="px-3 py-4">
                       <CategoryBadges categories={brand.categories} maxVisible={1} />
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="px-3 py-4">
                       <VerificationBadge isActive={brand.isActive} />
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">{formatDate(brand.createdAt)}</td>
-                    <td className="px-4 py-4 text-right">
+                    <td className="hidden px-3 py-4 text-sm text-gray-500 dark:text-gray-400 lg:table-cell">
+                      {formatDate(brand.createdAt)}
+                    </td>
+                    <td className="px-3 py-4 text-right">
                       <span
                         className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-all ${
                           isSelected
@@ -291,7 +304,13 @@ export default function BrandsTable({
                             : "text-gray-400 group-hover:bg-gray-100 group-hover:text-gray-600 dark:group-hover:bg-gray-800"
                         }`}
                       >
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`transition-transform duration-200 ${isSelected ? "rotate-180" : ""}`}>
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          className={`transition-transform duration-200 ${isSelected ? "rotate-180" : ""}`}
+                        >
                           <path d="M3.833 5.917L8 10.083l4.167-4.166" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       </span>
@@ -308,22 +327,21 @@ export default function BrandsTable({
       {total > 0 && (
         <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 px-6 py-4 sm:flex-row dark:border-gray-800">
           <span className="text-sm text-gray-500">
-            Showing <span className="font-semibold text-gray-900 dark:text-white">{startItem}</span> to{" "}
+            Showing{" "}
+            <span className="font-semibold text-gray-900 dark:text-white">{startItem}</span> to{" "}
             <span className="font-semibold text-gray-900 dark:text-white">{endItem}</span> of{" "}
             <span className="font-semibold text-gray-900 dark:text-white">{total}</span> brands
           </span>
-
           <div className="flex items-center gap-1">
             <button
               onClick={() => onPageChange(page - 1)}
               disabled={page === 1}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0 border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
+              className="flex h-8 w-8 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
             >
               <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
               </svg>
             </button>
-
             {(() => {
               const pages: (number | "…")[] = [];
               if (totalPages <= 7) {
@@ -344,7 +362,9 @@ export default function BrandsTable({
                     key={p}
                     onClick={() => onPageChange(p as number)}
                     className={`flex h-8 w-8 items-center justify-center rounded text-sm font-medium transition-colors ${
-                      page === p ? "bg-brand-500 text-white" : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                      page === p
+                        ? "bg-brand-500 text-white"
+                        : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
                     }`}
                   >
                     {p}
@@ -352,7 +372,6 @@ export default function BrandsTable({
                 )
               );
             })()}
-
             <button
               onClick={() => onPageChange(page + 1)}
               disabled={page === totalPages || totalPages === 0}

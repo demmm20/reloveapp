@@ -248,7 +248,7 @@ export const getSellerRegistrationList = async (
     const res = await apiCall.get<{
       message: string;
       data: SellerRegistrationListResponse;
-    }>("/seller/admin/registrations", {
+    }>("/admin/seller-registrations", {
       params: {
         q: params.q || undefined,
         dateRange: params.dateRange,
@@ -276,7 +276,7 @@ export const getSellerRegistrationIdentity = async (
     const res = await apiCall.get<{
       message: string;
       data: SellerRegistrationIdentity;
-    }>(`/seller/admin/registration/${userId}/identity-with-documents`);
+    }>(`/admin/seller-registrations/${userId}/identity-with-documents`);
     return res.data.data;
   } catch (e) {
     devConsole.error("[getSellerRegistrationIdentity error]", e);
@@ -294,7 +294,7 @@ export const approveSellerRegistration = async (
   // 🚧 MOCK — end ↑
 
   try {
-    await apiCall.post(`/seller/admin/registration/${userId}/approve`);
+    await apiCall.post(`/admin/seller-registrations/${userId}/approve`);
   } catch (e) {
     devConsole.error("[approveSellerRegistration error]", e);
     throw e;
@@ -314,7 +314,7 @@ export const rejectSellerRegistration = async (
   // 🚧 MOCK — end ↑
 
   try {
-    await apiCall.post(`/seller/admin/registration/${userId}/reject`, {
+    await apiCall.post(`/admin/seller-registrations/${userId}/reject`, {
       reason,
     });
   } catch (e) {

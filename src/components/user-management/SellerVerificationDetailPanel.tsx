@@ -6,7 +6,7 @@ import Image from "next/image";
 import {
   formatDateId,
   formatRupiah,
-  getRegistrationStatusConfig,
+  getVerifStatusConfig,
 } from "@/utils/format";
 import type { SellerRegistration } from "@/types/sellerVerification";
 import { InfoRow } from "@/components/user-management/InfoRow";
@@ -29,7 +29,7 @@ export const SellerVerificationDetailPanel = ({
   // onApprove,
   // onDecline,
 }: SellerVerificationDetailPanelProps) => {
-  const verifConfig = getRegistrationStatusConfig(item.verifStatus);
+  const verifConfig = getVerifStatusConfig(item.verifStatus);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {

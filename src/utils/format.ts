@@ -22,6 +22,18 @@ export const formatDateId = (iso: string | null | undefined): string => {
   });
 };
 
+export const formatDateTimeId = (iso: string | null | undefined): string => {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 export const formatRelativeTime = (iso: string | null | undefined): string => {
   if (!iso) return "—";
   const diff = Date.now() - new Date(iso).getTime();
@@ -41,10 +53,17 @@ export const formatRupiah = (value: number): string =>
     maximumFractionDigits: 0,
   }).format(value);
 
+type StatusConfigKey = SellerVerificationStatus | "pending" | "rejected";
+
 const VERIF_STATUS_CONFIG: Record<
-  SellerVerificationStatus,
+  StatusConfigKey,
   { label: string; className: string }
 > = {
+  pending: {
+    label: "Pending",
+    className:
+      "bg-warning-50 text-warning-700 dark:bg-warning-500/10 dark:text-warning-400",
+  },
   active: {
     label: "Active",
     className:
@@ -60,10 +79,15 @@ const VERIF_STATUS_CONFIG: Record<
     className:
       "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
   },
+  rejected: {
+    label: "Rejected",
+    className:
+      "bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400",
+  },
 };
 
 export const getVerifStatusConfig = (
-  status: SellerVerificationStatus,
+  status: SellerVerificationStatus | "pending" | "rejected",
 ): { label: string; className: string } =>
   VERIF_STATUS_CONFIG[status] ?? VERIF_STATUS_CONFIG.active;
 

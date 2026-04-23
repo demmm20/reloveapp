@@ -10,7 +10,7 @@ import {
 import {
   formatDateId,
   formatDateTimeId,
-  getRegistrationStatusConfig,
+  getVerifStatusConfig,
 } from "@/utils/format";
 
 // ─── Skeleton ────────────────────────────────────────────────────────────────
@@ -279,7 +279,7 @@ export const SellerVerificationTable = ({
           ) : (
             <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
               {items.map((item) => {
-                const statusConfig = getRegistrationStatusConfig(
+                const statusConfig = getVerifStatusConfig(
                   item.verifStatus,
                 );
                 return (

@@ -97,12 +97,9 @@ export const brandService = {
 
   /**
    * Toggle brand active status
+   * Pakai PATCH isActive — tidak menyentuh deletedAt sama sekali
    */
-  toggleActive: async (id: string, activate: boolean): Promise<void> => {
-    if (activate) {
-      await brandService.restore(id);
-    } else {
-      await brandService.delete(id);
-    }
+  toggleActive: async (id: string, isActive: boolean): Promise<void> => {
+    await apiCall.patch(`/brands/admin/${id}`, { isActive });
   },
 };

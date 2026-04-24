@@ -78,24 +78,15 @@ apiCall.interceptors.response.use(
         const res = await authService.refreshToken();
         sessionManager.setAccessToken(res.accessToken);
         return apiCall(originalRequest);
-      } catch (refreshError) {
-        logError("Refresh token failed");
+        } catch (refreshError) {
+          devConsole.error("[API] Refresh token failed", refreshError);
 
-        if (typeof window !== "undefined") {
-          localStorage.removeItem("token");
-          window.location.href = "/login";
+          if (typeof window !== "undefined") {
+            window.location.replace("/signin");
+          }
+
+          throw refreshError;
         }
-
-        devConsole.error("[API] Refresh token failed", refreshError);
-
-        if (typeof window !== "undefined") {
-          window.location.replace("/signin");
-        }
-
-        throw refreshError;
       }
     }
-
-    throw error;
-  },
 );

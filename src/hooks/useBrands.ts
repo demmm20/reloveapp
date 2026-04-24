@@ -75,3 +75,12 @@ export function useRestoreBrand() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
   });
 }
+
+export function useToggleActive() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      brandService.toggleActive(id, isActive),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
+  });
+}

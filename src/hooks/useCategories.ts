@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { categoryService } from "@/service/categoryService";
 
-// DEBT-01: utilities tidak lagi di-redefinisi di sini — import dari canonical location
 import {
   flattenTree,
   filterTreeBySearch,
@@ -32,8 +31,42 @@ import type {
   UseCategoriesReturn,
 } from "@/types/catalog";
 
-// Re-export utilities untuk backward compatibility consumers yang import dari hook
 export { generateSlug, buildPathPreview };
+
+// ============================================================
+// TREE HELPERS (untuk optimistic update)
+// ============================================================
+
+function updateNodeInTree(
+  tree: CategoryNode[],
+  id: string,
+  payload: UpdateCategoryPayload,
+): CategoryNode[] {
+  return tree.map((node) => {
+    if (node._id === id) {
+      return {
+        ...node,
+        ...(payload.name !== undefined && { name: payload.name }),
+        ...(payload.slug !== undefined && { slug: payload.slug }),
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    if (node.children.length > 0) {
+      return { ...node, children: updateNodeInTree(node.children, id, payload) };
+    }
+    return node;
+  });
+}
+
+function removeNodeFromTree(tree: CategoryNode[], id: string): CategoryNode[] {
+  return tree
+    .filter((node) => node._id !== id)
+    .map((node) =>
+      node.children.length > 0
+        ? { ...node, children: removeNodeFromTree(node.children, id) }
+        : node,
+    );
+}
 
 // ============================================================
 // QUERY KEYS
@@ -92,33 +125,62 @@ export function useCategories(): UseCategoriesReturn {
   const { mutateAsync: _updateCategory } = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: UpdateCategoryPayload }) =>
       categoryService.update(id, payload),
-    // DEBT-02: optimistic update belum di-implementasi
-    // TODO: tambah onMutate (snapshot + setQueryData tree), onError (rollback), onSettled (invalidate)
-    // Shape cache: categoryKeys.tree() → CategoryNode[] (nested tree, bukan flat)
-    // Untuk delete: recursive removeNode helper
-    // Untuk update: recursive updateNode helper — spread payload ke node yang match
-    onSuccess: invalidate,
+
+    onMutate: async ({ id, payload }) => {
+      await queryClient.cancelQueries({ queryKey: categoryKeys.tree() });
+      const previousTree = queryClient.getQueryData<CategoryNode[]>(categoryKeys.tree());
+
+      if (previousTree) {
+        queryClient.setQueryData<CategoryNode[]>(
+          categoryKeys.tree(),
+          updateNodeInTree(previousTree, id, payload),
+        );
+      }
+
+      return { previousTree };
+    },
+
+    onError: (_err, _vars, context) => {
+      if (context?.previousTree) {
+        queryClient.setQueryData(categoryKeys.tree(), context.previousTree);
+      }
+    },
+
+    onSettled: () => invalidate(),
   });
 
   const { mutateAsync: _deleteCategory } = useMutation({
     mutationFn: categoryService.delete,
-    // DEBT-02: optimistic update belum di-implementasi
-    // TODO: tambah onMutate (snapshot + setQueryData tree), onError (rollback), onSettled (invalidate)
-    // Shape cache: categoryKeys.tree() → CategoryNode[] (nested tree, bukan flat)
-    // Untuk delete: recursive removeNode helper
-    // Untuk update: recursive updateNode helper — spread payload ke node yang match
-    onSuccess: invalidate,
+
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: categoryKeys.tree() });
+      const previousTree = queryClient.getQueryData<CategoryNode[]>(categoryKeys.tree());
+
+      if (previousTree) {
+        queryClient.setQueryData<CategoryNode[]>(
+          categoryKeys.tree(),
+          removeNodeFromTree(previousTree, id),
+        );
+      }
+
+      return { previousTree };
+    },
+
+    onError: (_err, _vars, context) => {
+      if (context?.previousTree) {
+        queryClient.setQueryData(categoryKeys.tree(), context.previousTree);
+      }
+    },
+
+    onSettled: () => invalidate(),
   });
 
   const { mutateAsync: _moveCategory } = useMutation({
     mutationFn: ({ id, newParentId }: { id: string; newParentId: string | null }) =>
       categoryService.move(id, newParentId),
-    // DEBT-02: optimistic update belum di-implementasi
-    // TODO: tambah onMutate (snapshot + setQueryData tree), onError (rollback), onSettled (invalidate)
-    // Shape cache: categoryKeys.tree() → CategoryNode[] (nested tree, bukan flat)
-    // Untuk delete: recursive removeNode helper
-    // Untuk update: recursive updateNode helper — spread payload ke node yang match
-    onSuccess: invalidate,
+    // Optimistic update tidak feasible untuk move — butuh recompute ancestors,
+    // path, depth, dan childCount parent lama + baru. Server invalidation saja.
+    onSettled: () => invalidate(),
   });
 
   const allCategories = useMemo(() => flattenTree(treeData), [treeData]);

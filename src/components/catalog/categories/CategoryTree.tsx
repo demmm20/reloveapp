@@ -36,6 +36,10 @@ function LeafIcon() {
   );
 }
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const MAX_DEPTH = 10;
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface CategoryTreeProps {
@@ -69,89 +73,162 @@ function CategoryNodeRow({
   const hasChildren = node.children.length > 0 || node.childCount > 0;
   const isSelected  = selectedId === node._id;
 
-  // Saat search aktif, ancestor konteks (isSearchMatch=false) otomatis dibuka
-  // supaya user langsung melihat matched node di dalam hierarkinya.
   const [isOpen, setIsOpen] = useState(
     () => defaultExpandIds.has(node._id) || (isSearchActive && !node.isSearchMatch),
   );
 
   useEffect(() => {
-    if (defaultExpandIds.has(node._id)) {
-      setIsOpen(true);
-    }
+    if (defaultExpandIds.has(node._id)) setIsOpen(true);
   }, [defaultExpandIds, node._id]);
 
   useEffect(() => {
-  // Saat search aktif dan node ini adalah ancestor konteks (bukan hasil match),
-  // maka harus di-expand agar user bisa melihat hasil search di dalamnya
-  if (isSearchActive && !node.isSearchMatch) {
-    setIsOpen(true);
-  }
-}, [isSearchActive, node.isSearchMatch]);
+    // Saat search aktif dan node ini adalah ancestor konteks (bukan hasil match),
+    // maka harus di-expand agar user bisa melihat hasil search di dalamnya
+    if (isSearchActive && !node.isSearchMatch) setIsOpen(true);
+  }, [isSearchActive, node.isSearchMatch]);
 
   // Ancestor konteks (bukan hasil search langsung) — dimunculkan dengan
   // opacity lebih rendah supaya user tahu ini hanya "jalan" ke hasil search.
   const isContextOnly = isSearchActive && !node.isSearchMatch;
 
-  const handleClick = () => {
-    onSelect(node);
-    if (hasChildren) setIsOpen((o) => !o);
+  // ── Depth guard (FE-CT-3) ──────────────────────────────────────────────────
+  if (depth >= MAX_DEPTH) {
+    return (
+      <li role="treeitem" aria-selected={false}>
+        <div
+          className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-gray-400 dark:text-gray-600"
+          style={{ paddingLeft: `${8 + depth * 16}px` }}
+        >
+          <span className="w-3.5" />
+          <LeafIcon />
+          <span className="min-w-0 flex-1 truncate italic">⋯ (max depth)</span>
+        </div>
+      </li>
+    );
+  }
+
+  // ── Keyboard handler (FE-CT-2) ─────────────────────────────────────────────
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLLIElement>) => {
+    const treeRoot = e.currentTarget.closest('[role="tree"]');
+    if (!treeRoot) return;
+
+    // Filter hanya treeitem yang visible (tidak di dalam subtree yang collapsed)
+    const visibleItems = Array.from(
+      treeRoot.querySelectorAll<HTMLElement>('[role="treeitem"]')
+    ).filter((el) => el.offsetParent !== null);
+
+    const currentIndex = visibleItems.indexOf(e.currentTarget);
+
+    switch (e.key) {
+      case "ArrowRight":
+        e.preventDefault();
+        if (hasChildren && !isOpen) setIsOpen(true);
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        if (isOpen) {
+          setIsOpen(false);
+        } else {
+          // Pindah focus ke parent treeitem
+          const parentItem = e.currentTarget
+            .parentElement   // <ul role="group">
+            ?.closest<HTMLElement>('[role="treeitem"]');
+          parentItem?.focus();
+        }
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        visibleItems[currentIndex + 1]?.focus();
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        visibleItems[currentIndex - 1]?.focus();
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        onSelect(node);
+        break;
+    }
   };
 
+  // ── Shared color classes ───────────────────────────────────────────────────
+  const rowColorClass = isSelected
+    ? "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400"
+    : isContextOnly
+      ? "text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-400"
+      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5";
+
+  const chevronColorClass = isSelected
+    ? "text-brand-500"
+    : isContextOnly
+      ? "text-gray-300 dark:text-gray-600"
+      : "text-gray-400 group-hover:text-gray-600";
+
+  const badgeColorClass = isSelected
+    ? "bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300"
+    : isContextOnly
+      ? "bg-gray-50 text-gray-300 dark:bg-gray-800/50 dark:text-gray-600"
+      : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400";
+
   return (
-    <li>
-      <button
-        onClick={handleClick}
-        className={`group flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors ${
-          isSelected
-            ? "bg-brand-50 font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-400"
-            : isContextOnly
-              // Ancestor konteks: muted, tidak di-highlight seperti hasil match
-              ? "text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-400"
-              : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+    <li
+      role="treeitem"
+      aria-expanded={hasChildren ? isOpen : undefined}
+      aria-selected={isSelected}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1"
+    >
+      {/* ── Node row ── */}
+      <div
+        className={`group flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm transition-colors ${rowColorClass} ${
+          isSelected ? "font-medium" : ""
         }`}
         style={{ paddingLeft: `${8 + depth * 16}px` }}
       >
-        {/* Chevron / spacer */}
+        {/* Chevron button — toggle expand/collapse only, tidak trigger onSelect (FE-CT-1) */}
         {hasChildren ? (
-          <span className={`transition-colors ${
-            isSelected
-              ? "text-brand-500"
-              : isContextOnly
-                ? "text-gray-300 dark:text-gray-600"
-                : "text-gray-400 group-hover:text-gray-600"
-          }`}>
-            <ChevronIcon open={isOpen}/>
-          </span>
+          <button
+            type="button"
+            tabIndex={-1}       // fokus dikelola oleh <li> parent
+            aria-hidden="true"  // screen reader sudah dapat info dari aria-expanded di <li>
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsOpen((o) => !o);
+            }}
+            className={`shrink-0 transition-colors ${chevronColorClass}`}
+          >
+            <ChevronIcon open={isOpen} />
+          </button>
         ) : (
-          <span className="w-3.5"/>
+          <span className="w-3.5" />
         )}
 
-        {/* Folder / Leaf icon */}
-        {hasChildren ? <FolderIcon open={isOpen && isSelected}/> : <LeafIcon/>}
-
-        {/* Name */}
-        <span className={`min-w-0 flex-1 truncate ${isContextOnly ? "opacity-60" : ""}`}>
-          {node.name}
-        </span>
+        {/* Label button — click = onSelect only, tidak toggle expand (FE-CT-1) */}
+        <button
+          type="button"
+          tabIndex={-1}         // fokus dikelola oleh <li> parent
+          onClick={() => onSelect(node)}
+          className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+        >
+          {hasChildren ? <FolderIcon open={isOpen && isSelected} /> : <LeafIcon />}
+          <span className={`min-w-0 flex-1 truncate ${isContextOnly ? "opacity-60" : ""}`}>
+            {node.name}
+          </span>
+        </button>
 
         {/* childCount badge */}
         {node.childCount > 0 && (
-          <span className={`ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-none ${
-            isSelected
-              ? "bg-brand-100 text-brand-600 dark:bg-brand-500/20 dark:text-brand-300"
-              : isContextOnly
-                ? "bg-gray-50 text-gray-300 dark:bg-gray-800/50 dark:text-gray-600"
-                : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
-          }`}>
+          <span className={`ml-auto shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-none ${badgeColorClass}`}>
             {node.childCount}
           </span>
         )}
-      </button>
+      </div>
 
       {/* Children — recursive */}
       {hasChildren && isOpen && node.children.length > 0 && (
-        <ul className="mt-0.5 space-y-0.5">
+        <ul role="group" className="mt-0.5 space-y-0.5">
           {node.children.map((child) => (
             <CategoryNodeRow
               key={child._id}
@@ -192,7 +269,7 @@ export default function CategoryTree({
   }
 
   return (
-    <ul className="space-y-0.5">
+    <ul role="tree" aria-label="Kategori" className="space-y-0.5">
       {nodes.map((node) => (
         <CategoryNodeRow
           key={node._id}

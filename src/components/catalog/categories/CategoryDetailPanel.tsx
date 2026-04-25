@@ -5,6 +5,7 @@ import { useBrands } from "@/hooks/useBrands";
 import { InfoRow } from "@/components/user-management/InfoRow";
 import { formatDateId } from "@/utils/format";
 import type { CategoryFlat, CategoryNode, UseCategoriesReturn } from "@/types/catalog";
+import { getApiErrorMessage, getApiErrorStatus } from "@/utils/api-error";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -32,18 +33,10 @@ function DeleteDialog({ category, onConfirm, onCancel }: DeleteDialogProps) {
     try {
       await onConfirm();
     } catch (err: unknown) {
-      const axiosErr = err as {
-        response?: { status: number; data?: { message?: string } };
-      };
-      if (axiosErr?.response?.status === 409) {
-        setError(
-          axiosErr.response.data?.message ??
-            "Category has active products or subcategories",
-        );
+      if (getApiErrorStatus(err) === 409) {
+        setError(getApiErrorMessage(err, "Category has active products or subcategories"));
       } else {
-        setError(
-          err instanceof Error ? err.message : "Gagal menghapus kategori",
-        );
+        setError(getApiErrorMessage(err, "Gagal menghapus kategori"));
       }
     } finally {
       setIsDeleting(false);
@@ -156,11 +149,7 @@ function EditForm({ node, onSave, onCancel }: EditFormProps) {
     try {
       await onSave({ name: name.trim(), slug: slug.trim() });
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { message?: string } } };
-      setError(
-        axiosErr?.response?.data?.message ??
-          (err instanceof Error ? err.message : "Gagal menyimpan"),
-      );
+      setError(getApiErrorMessage(err, "Gagal menyimpan"));
     } finally {
       setIsSaving(false);
     }

@@ -10,8 +10,8 @@ import {
   useInteractions,
 } from "@floating-ui/react";
 import { useCreateBrand, useUpdateBrand } from "@/hooks/useBrands";
+import { getApiErrorMessage } from "@/utils/api-error";
 
-// --- Slug generator (TIDAK BERUBAH) ---
 function generateSlug(name: string): string {
   return name
     .toLowerCase()
@@ -22,7 +22,6 @@ function generateSlug(name: string): string {
     .replace(/^-|-$/g, "");
 }
 
-// --- Category Multi-Select (TIDAK BERUBAH) ---
 interface CategoryMultiSelectProps {
   selected: string[];
   onChange: (ids: string[]) => void;
@@ -31,7 +30,6 @@ interface CategoryMultiSelectProps {
 }
 
 function CategoryMultiSelect({ selected, onChange, categories, isLoading }: CategoryMultiSelectProps) {
-  // ... PERTAHANKAN KODE EXISTING, TIDAK BERUBAH ...
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -72,7 +70,7 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
             ? "Pilih Kategori"
             : selectedNames.slice(0, 2).join(", ") + (selected.length > 2 ? ` +${selected.length - 2}` : "")}
         </span>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`flex-shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}>
           <path d="M3.833 5.917L8 10.083l4.167-4.166" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -105,7 +103,7 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
                       onClick={() => toggle(cat._id)}
                       className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
                     >
-                      <span className={`flex h-4 w-4 flex-shrink-0 items-center justify-center rounded border transition-colors ${
+                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                         checked ? "border-brand-500 bg-brand-500" : "border-gray-300 dark:border-gray-600"
                       }`}>
                         {checked && (
@@ -138,27 +136,27 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
   );
 }
 
-// --- Logo Upload (TIDAK BERUBAH) ---
 interface LogoUploadProps {
   file: File | null;
   onChange: (f: File | null) => void;
 }
 
 function LogoUpload({ file, onChange }: LogoUploadProps) {
-  // ... PERTAHANKAN KODE EXISTING, TIDAK BERUBAH ...
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
 
   const handleFile = useCallback((f: File) => {
     const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
     if (!ALLOWED_MIMES.includes(f.type)) {
-      alert("Logo harus berformat JPEG, PNG, atau WebP");
+      setFileError("Logo harus berformat JPEG, PNG, atau WebP.");
       return;
     }
     if (f.size > 5 * 1024 * 1024) {
-      alert("Ukuran file maksimal 5MB.");
+      setFileError("Ukuran file maksimal 5MB.");
       return;
     }
+    setFileError(null);
     onChange(f);
   }, [onChange]);
 
@@ -178,6 +176,7 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
   const handleClear = () => {
     onChange(null);
     setPreview(null);
+    setFileError(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -192,7 +191,7 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
             <p className="truncate text-sm font-medium text-gray-800 dark:text-white/80">{file?.name}</p>
             <p className="text-xs text-gray-400">{file ? (file.size / 1024).toFixed(1) + " KB" : ""}</p>
           </div>
-          <button type="button" onClick={handleClear} className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">
+          <button type="button" onClick={handleClear} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
@@ -216,14 +215,21 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
           </div>
         </div>
       )}
-      <input ref={inputRef} type="file" accept="image/jpeg, image/png, image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg, image/png, image/webp"
+        className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+      />
+      {fileError && (
+        <p role="alert" className="mt-1.5 text-xs text-error-600 dark:text-error-400">
+          {fileError}
+        </p>
+      )}
     </div>
   );
 }
-
-// ============================================================
-// UPDATED: Pakai useCreateBrand dan useUpdateBrand
-// ============================================================
 
 interface AddBrandFormProps {
   onSuccess?: () => void;
@@ -319,13 +325,13 @@ export default function AddBrandForm({
       setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
       setSlugManual(false);
       onSuccess?.();
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      setSubmitError(error?.response?.data?.message || (err instanceof Error ? err.message : "Gagal menyimpan brand"));
-    } finally {
+      } catch (err: unknown) {
+      setSubmitError(getApiErrorMessage(err, "Gagal menyimpan brand"));
+      }finally {
       setSubmitting(false);
     }
   };
+
   return (
     <div className="flex flex-col gap-5">
       <h3 className="text-lg font-bold text-gray-900 dark:text-white/90">
@@ -376,7 +382,7 @@ export default function AddBrandForm({
       </FormField>
 
       {submitError && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
+        <p role="alert" className="rounded-lg bg-error-50 px-4 py-3 text-sm text-error-600 dark:bg-error-500/10 dark:text-error-400">
           {submitError}
         </p>
       )}

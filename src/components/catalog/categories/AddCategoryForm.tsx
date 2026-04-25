@@ -6,6 +6,7 @@ import type {
   CreateCategoryPayload,
 } from "@/types/catalog";
 import { generateSlug, buildPathPreview } from "@/types/catalog";
+import { getApiErrorMessage, getApiErrorStatus } from "@/utils/api-error";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -84,16 +85,13 @@ export default function AddCategoryForm({
       setSlugEdited(false);
       setParentId(defaultParent?._id ?? "");
       setSuccess(true);
-    } catch (err: unknown) {
-      const axiosErr = err as { response?: { status: number; data?: { message?: string } } };
-      if (axiosErr?.response?.status === 409) {
-        // Tampilkan pesan dari BE, fallback ke pesan default
-        const msg = axiosErr.response.data?.message;
-        setError(msg ?? "Data sudah digunakan, coba nilai lain");
-      } else {
-        setError(err instanceof Error ? err.message : "Gagal membuat kategori");
-      }
-    } finally {
+      } catch (err: unknown) {
+        if (getApiErrorStatus(err) === 409) {
+          setError(getApiErrorMessage(err, "Data sudah digunakan, coba nilai lain"));
+        } else {
+          setError(getApiErrorMessage(err, "Gagal membuat kategori"));
+        }
+      } finally {
       setIsSubmitting(false);
     }
   };

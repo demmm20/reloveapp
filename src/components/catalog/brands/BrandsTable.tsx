@@ -165,7 +165,7 @@ export default function BrandsTable({
       className={
         noBorder
           ? ""
-          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
+          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
       }
     >
       {/* Header */}
@@ -207,9 +207,6 @@ export default function BrandsTable({
         <table className="w-full min-w-[540px] text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-transparent">
-              <th className="w-10 px-4 py-4">
-                <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
-              </th>
               {/* Kolom Logo — fixed kecil */}
               <th className="w-12 px-3 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Logo
@@ -241,21 +238,21 @@ export default function BrandsTable({
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800/50">
             {isPending && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
+                <td colSpan={7} className="px-6 py-16 text-center text-sm text-gray-500">
                   Memuat brands...
                 </td>
               </tr>
             )}
             {!isPending && isError && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-red-500">
+                <td colSpan={7} className="px-6 py-16 text-center text-sm text-red-500">
                   {errorMessage}
                 </td>
               </tr>
             )}
             {!isPending && !isError && brands.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-6 py-16 text-center text-sm text-gray-500">
+                <td colSpan={7} className="px-6 py-16 text-center text-sm text-gray-500">
                   Tidak ada brand ditemukan.
                 </td>
               </tr>
@@ -270,12 +267,9 @@ export default function BrandsTable({
                     className={`group cursor-pointer transition-colors ${
                       isSelected
                         ? "bg-brand-50/50 dark:bg-brand-500/5"
-                        : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
+                        : "hover:bg-gray-50 dark:hover:bg-white/2"
                     }`}
                   >
-                    <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
-                      <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
-                    </td>
                     <td className="px-3 py-4">
                       <BrandLogo src={brand.logoUrl} alt={brand.name} size={36} />
                     </td>

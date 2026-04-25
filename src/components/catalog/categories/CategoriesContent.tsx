@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import type { CategoryNode } from "@/types/catalog";
 import CategoryTree from "@/components/catalog/categories/CategoryTree";
@@ -15,24 +15,14 @@ export default function CategoriesContent() {
   const [addChildTarget, setAddChildTarget] = useState<CategoryNode | null>(null);
 
   // Sync selectedNode setelah refresh (nama/slug/childCount mungkin berubah)
-  useEffect(() => {
-    if (!selectedNode) return;
+
+  const displayedNode = useMemo((): CategoryNode | null => {
+    if (!selectedNode) return null;
     const updated = allCategories.find((c) => c._id === selectedNode._id);
-    if (!updated) return;
-    if (
-      updated.name !== selectedNode.name ||
-      updated.slug !== selectedNode.slug ||
-      updated.childCount !== selectedNode.childCount ||
-      updated.isActive !== selectedNode.isActive ||
-      updated.parentId !== selectedNode.parentId ||
-      updated.depth !== selectedNode.depth ||
-      updated.path !== selectedNode.path ||
-      JSON.stringify(updated.ancestors) !== JSON.stringify(selectedNode.ancestors)
-    ) {
-      setSelectedNode((prev) => (prev ? { ...prev, ...updated } : null));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allCategories]);
+    if (!updated) return selectedNode;
+    // Merge flat data ke selectedNode — pertahankan children + isSearchMatch dari tree
+    return { ...selectedNode, ...updated, children: selectedNode.children };
+  }, [selectedNode, allCategories]);
 
   const defaultExpandIds = useMemo(() => {
     if (!selectedNode) return new Set<string>();
@@ -168,9 +158,9 @@ export default function CategoriesContent() {
           <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
             Category
           </h3>
-          {selectedNode && (
+          {displayedNode && (
             <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-gray-400">
-              {selectedNode.ancestors.map((a, i) => (
+              {displayedNode.ancestors.map((a, i) => (
                 <span key={a._id} className="flex items-center gap-1">
                   {i > 0 && <span>›</span>}
                   <button
@@ -181,11 +171,11 @@ export default function CategoriesContent() {
                   </button>
                 </span>
               ))}
-              {selectedNode.ancestors.length > 0 && (
+              {displayedNode.ancestors.length > 0 && (
                 <span className="text-brand-400">›</span>
               )}
               <span className="font-semibold text-brand-600 dark:text-brand-400">
-                {selectedNode.name}
+                {displayedNode.name}
               </span>
             </p>
           )}
@@ -193,8 +183,8 @@ export default function CategoriesContent() {
 
         {/* Detail panel content */}
         <CategoryDetailPanel
-          key={selectedNode?._id ?? "empty"}
-          node={selectedNode}
+          key={displayedNode?._id ?? "empty"}
+          node={displayedNode}
           categories={categories}
           hook={hook}
           onDeleted={handleDeleted}

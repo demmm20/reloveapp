@@ -77,7 +77,7 @@ export function useCategories(): UseCategoriesReturn {
       const raw = await categoryService.getTree();
       return addSearchMatch(raw);
     },
-    staleTime: 0,
+    staleTime: 3 * 60 * 1000,
   });
 
   const invalidate = () => {
@@ -92,17 +92,32 @@ export function useCategories(): UseCategoriesReturn {
   const { mutateAsync: _updateCategory } = useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: UpdateCategoryPayload }) =>
       categoryService.update(id, payload),
+    // DEBT-02: optimistic update belum di-implementasi
+    // TODO: tambah onMutate (snapshot + setQueryData tree), onError (rollback), onSettled (invalidate)
+    // Shape cache: categoryKeys.tree() → CategoryNode[] (nested tree, bukan flat)
+    // Untuk delete: recursive removeNode helper
+    // Untuk update: recursive updateNode helper — spread payload ke node yang match
     onSuccess: invalidate,
   });
 
   const { mutateAsync: _deleteCategory } = useMutation({
     mutationFn: categoryService.delete,
+    // DEBT-02: optimistic update belum di-implementasi
+    // TODO: tambah onMutate (snapshot + setQueryData tree), onError (rollback), onSettled (invalidate)
+    // Shape cache: categoryKeys.tree() → CategoryNode[] (nested tree, bukan flat)
+    // Untuk delete: recursive removeNode helper
+    // Untuk update: recursive updateNode helper — spread payload ke node yang match
     onSuccess: invalidate,
   });
 
   const { mutateAsync: _moveCategory } = useMutation({
     mutationFn: ({ id, newParentId }: { id: string; newParentId: string | null }) =>
       categoryService.move(id, newParentId),
+    // DEBT-02: optimistic update belum di-implementasi
+    // TODO: tambah onMutate (snapshot + setQueryData tree), onError (rollback), onSettled (invalidate)
+    // Shape cache: categoryKeys.tree() → CategoryNode[] (nested tree, bukan flat)
+    // Untuk delete: recursive removeNode helper
+    // Untuk update: recursive updateNode helper — spread payload ke node yang match
     onSuccess: invalidate,
   });
 

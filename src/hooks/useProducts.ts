@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { productService } from "@/service/productService";
-import type { ProductFilters, ProductStatus } from "@/types/catalog";
+import type { ProductFilters, ProductStatus, ProductsResponse } from "@/types/catalog";
 
 // Re-export types untuk backward compatibility
 export type {
@@ -40,6 +40,38 @@ export function useUpdateVisibility() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: ProductStatus }) =>
       productService.updateVisibility(id, status),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: productKeys.all }),
+
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey: productKeys.all });
+
+      const previousQueries = queryClient.getQueriesData<ProductsResponse>({
+        queryKey: productKeys.all,
+      });
+
+      queryClient.setQueriesData<ProductsResponse>(
+        { queryKey: productKeys.all },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            data: old.data.map((product) =>
+              product._id === id ? { ...product, status } : product,
+            ),
+          };
+        },
+      );
+
+      return { previousQueries };
+    },
+
+    onError: (_err, _vars, context) => {
+      context?.previousQueries.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data);
+      });
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: productKeys.all });
+    },
   });
 }

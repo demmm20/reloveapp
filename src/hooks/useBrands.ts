@@ -81,6 +81,42 @@ export function useToggleActive() {
   return useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       brandService.toggleActive(id, isActive),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: brandKeys.all }),
+
+    onMutate: async ({ id, isActive }) => {
+      // Cancel outgoing refetches supaya tidak overwrite optimistic update
+      await queryClient.cancelQueries({ queryKey: brandKeys.all });
+
+      // Snapshot semua list queries yang ada di cache
+      const previousQueries = queryClient.getQueriesData<BrandsResponse>({
+        queryKey: brandKeys.all,
+      });
+
+      // Update semua list queries sekaligus
+      queryClient.setQueriesData<BrandsResponse>(
+        { queryKey: brandKeys.all },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            items: old.items.map((brand) =>
+              brand._id === id ? { ...brand, isActive } : brand,
+            ),
+          };
+        },
+      );
+
+      return { previousQueries };
+    },
+
+    onError: (_err, _vars, context) => {
+      // Rollback semua queries ke snapshot sebelumnya
+      context?.previousQueries.forEach(([queryKey, data]) => {
+        queryClient.setQueryData(queryKey, data);
+      });
+    },
+
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: brandKeys.all });
+    },
   });
 }

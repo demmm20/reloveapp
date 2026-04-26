@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -83,9 +83,6 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
     <div className="relative">
       <button
         type="button"
-        // floating-ui returns a callback ref from refs.setReference; this is the
-        // documented usage and is safe.
-        // eslint-disable-next-line react-hooks/refs
         ref={refs.setReference}
         {...getReferenceProps()}
         className="flex h-10 w-full items-center justify-between rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 transition-colors focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
@@ -115,6 +112,7 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
 
       {isOpen && (
         <div
+          // floating-ui's setFloating is a callback ref; documented usage.
           // eslint-disable-next-line react-hooks/refs
           ref={refs.setFloating}
           style={floatingStyles}
@@ -203,21 +201,17 @@ interface LogoUploadProps {
 function LogoUpload({ file, onChange, errorMessage }: LogoUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Build the preview URL from `file` and clean it up when `file` changes.
-  // Effect-based cleanup is necessary here because URL.createObjectURL leaks if
-  // we don't revokeObjectURL on unmount/replace; this is the canonical pattern.
-  const [preview, setPreview] = useState<string | null>(null);
+  // Derive the preview URL from `file`. We still need an effect for cleanup
+  // because URL.createObjectURL leaks until revokeObjectURL is called — but
+  // the URL itself is computed via useMemo so we don't store derived state.
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file],
+  );
   useEffect(() => {
-    if (!file) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -230,7 +224,6 @@ function LogoUpload({ file, onChange, errorMessage }: LogoUploadProps) {
 
   const handleClear = () => {
     onChange(null);
-    setPreview(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -363,7 +356,6 @@ export default function AddBrandForm({
 
   // RHF's `watch()` returns a fresh value each render. Compiler can't memoize
   // it; runtime correctness is unaffected.
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const nameValue = watch("name");
 
   // Auto-derive slug from name until the user manually edits the slug field.

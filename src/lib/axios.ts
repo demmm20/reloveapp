@@ -2,7 +2,7 @@ import { authService } from "@/service/authService";
 import { sessionManager } from "@/service/sessionManager";
 import { buildDeviceHeaders } from "@/utils/buildDeviceHeaders";
 import { devConsole } from "@/utils/devConsole";
-import axios from "axios";
+import axios, { InternalAxiosRequestConfig } from "axios";
 
 export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL_BE;
 
@@ -10,7 +10,8 @@ if (!BASE_URL) {
   throw new Error("Base Url Required!");
 }
 
-//create instance
+type RetriableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
 export const apiCall = axios.create({
   baseURL: BASE_URL,
   withCredentials: true,
@@ -23,7 +24,6 @@ export const apiCall = axios.create({
   },
 });
 
-//interceptor request
 apiCall.interceptors.request.use(
   (config) => {
     devConsole.log("[API REQUEST]", {
@@ -42,7 +42,6 @@ apiCall.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-//interceptor response
 apiCall.interceptors.response.use(
   (response) => {
     devConsole.log("[API RESPONSE]", {
@@ -54,8 +53,7 @@ apiCall.interceptors.response.use(
     return response;
   },
   async (error) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const originalRequest = error.config as any;
+    const originalRequest = error.config as RetriableRequestConfig | undefined;
 
     devConsole.error("[API ERROR]", {
       url: error.config?.url,
@@ -63,7 +61,11 @@ apiCall.interceptors.response.use(
       data: error.response?.data,
     });
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry
+    ) {
       originalRequest._retry = true;
 
       try {

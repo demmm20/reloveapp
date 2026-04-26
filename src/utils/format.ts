@@ -111,3 +111,17 @@ export const getRegistrationStatusConfig = (
   };
   return map[status] ?? map.pending;
 };
+
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
+export function parseLastUpdated(value: string | number): Date {
+  if (typeof value === "number") return new Date(value);
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? new Date() : d;
+}

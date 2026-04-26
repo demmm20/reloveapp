@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+.nyc_output/
 
 # next.js
 /.next/
@@ -19,9 +20,11 @@
 
 # production
 /build
+dist/
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -29,18 +32,32 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+logs/
+*.log
 
 # env files (can opt-in for committing if needed)
-.env*
-.env*.local
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-
+.eslintcache
 next-env.d.ts
+
+# editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
 # local-only
 docs/

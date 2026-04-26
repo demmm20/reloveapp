@@ -52,22 +52,7 @@ export interface UpdateBrandPayload {
   categoryIds?: string[];
 }
 
-export interface UseBrandsReturn {
-  brands: Brand[];
-  total: number;
-  totalPages: number;
-  isLoading: boolean;
-  error: string | null;
-  filters: BrandFilters;
-  setSearch: (v: string) => void;
-  setPage: (v: number) => void;
-  toggleActive: (id: string, currentIsActive: boolean) => Promise<void>;
-  updateBrand: (id: string, payload: UpdateBrandPayload, logoFile?: File | null) => Promise<void>;
-  refresh: () => void;
-}
-
 // ── Add Brand Form ────────────────────────────────────────────────────────────
-
 export interface AddBrandFormData {
   name: string;
   slug: string;

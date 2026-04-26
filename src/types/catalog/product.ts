@@ -48,29 +48,9 @@ export interface UpdateVisibilityPayload {
   status: ProductStatus;
 }
 
-export interface UseProductsReturn {
-  products: AdminProduct[];
-  total: number;
-  isLoading: boolean;
-  error: string | null;
-  filters: ProductFilters;
-  setSearch: (v: string) => void;
-  setStatus: (v: ProductStatus | "all") => void;
-  setDatePreset: (preset: DateRangePreset, from?: string, to?: string) => void;
-  setPage: (v: number) => void;
-  updateVisibility: (id: string, status: ProductStatus) => Promise<void>;
-  refresh: () => void;
-}
-
 // ============================================================
 // HELPERS
 // ============================================================
-
-export function parseLastUpdated(value: string | number): Date {
-  if (typeof value === "number") return new Date(value);
-  const d = new Date(value);
-  return isNaN(d.getTime()) ? new Date() : d;
-}
 
 function daysAgo(n: number): string {
   const d = new Date();

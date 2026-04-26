@@ -22,24 +22,6 @@ export interface CategoryNode {
   updatedAt: string;
 }
 
-export interface UseCategoriesReturn {
-  /** Flat list yang sudah di-filter search (untuk dropdown, dll) */
-  categories: CategoryFlat[];
-  /** Flat list LENGKAP tanpa filter — untuk dropdown Add Form supaya semua parent tersedia */
-  allCategories: CategoryFlat[];
-  /** Tree hasil filter + ancestor context */
-  tree: CategoryNode[];
-  isLoading: boolean;
-  error: string | null;
-  search: string;
-  setSearch: (v: string) => void;
-  refresh: () => void;
-  createCategory: (payload: CreateCategoryPayload) => Promise<CategoryNode>;
-  updateCategory: (id: string, payload: UpdateCategoryPayload) => Promise<CategoryNode>;
-  deleteCategory: (id: string) => Promise<void>;
-  moveCategory: (id: string, newParentId: string | null) => Promise<void>;
-}
-
 /** Flat version untuk dropdown & allCategories */
 export interface CategoryFlat {
   _id: string;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { devConsole } from "@/utils/devConsole";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -9,7 +10,7 @@ interface ErrorProps {
 
 export default function CategoriesError({ error, reset }: ErrorProps) {
   useEffect(() => {
-    console.error("[Categories Error]", error);
+    devConsole.error("[Categories Error]", error);
   }, [error]);
 
   return (

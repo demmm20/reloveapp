@@ -30,6 +30,7 @@ import type {
   UpdateCategoryPayload,
   UseCategoriesReturn,
 } from "@/types/catalog";
+import { getApiErrorMessage } from "@/utils/api-error";
 
 export { generateSlug, buildPathPreview };
 
@@ -207,7 +208,7 @@ export function useCategories(): UseCategoriesReturn {
     allCategories,
     tree: filteredTree,
     isLoading,
-    error: error ? (error instanceof Error ? error.message : "Gagal memuat kategori") : null,
+    error: error ? getApiErrorMessage(error, "Gagal memuat kategori") : null,
     search,
     setSearch,
     refresh,

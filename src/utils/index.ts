@@ -14,5 +14,4 @@ export function cn(...inputs: ClassValue[]) {
 export * from "./format";
 export * from "./devConsole";
 export * from "./findTitleByPath";
-export * from "./toast";
-export * from "./dataPreset";  
+export * from "./toast"; 

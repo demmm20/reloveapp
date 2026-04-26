@@ -3,15 +3,19 @@
 // ============================================================
 
 export type ProductStatus = "active" | "archived";
-export type DateRangePreset = "7d" | "30d" | "90d" | "custom";
+export type DateRangePreset = "all" | "7d" | "30d" | "90d" | "custom";
 
 export interface AdminProduct {
   _id: string;
   name: string;
-  image: string;
-  brand: string;
-  seller: string;
-  category: string;
+  /** Nullable when the BE aggregation can't resolve a thumbnail. */
+  image: string | null;
+  /** Nullable when brand has been deleted or is not yet assigned. */
+  brand: string | null;
+  /** Nullable when seller profile is missing. */
+  seller: string | null;
+  /** Nullable when category has been deleted. */
+  category: string | null;
   status: ProductStatus;
   price: number;
   stock: number;

@@ -45,7 +45,7 @@ function DateRangePicker({ value, dateFrom, dateTo, onChange }: DateRangePickerP
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const presets: DateRangePreset[] = ["7d", "30d", "90d", "custom"];
+  const presets: DateRangePreset[] = ["all", "7d", "30d", "90d", "custom"];
 
   return (
     <div ref={ref} className="relative w-full sm:w-auto">
@@ -311,13 +311,23 @@ export default function ProductsTable({
                         <span className="line-clamp-2 wrap-break-word text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">
                           {product.name}
                         </span>
-                        <span className="mt-0.5 line-clamp-1 wrap-break-word text-sm text-gray-500">{product.brand}</span>
+                        <span className="mt-0.5 line-clamp-1 wrap-break-word text-sm text-gray-500">
+                          {product.brand ?? "—"}
+                        </span>
                       </div>
                     </div>
                   </td>
 
-                  {!panelOpen && <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.seller}</td>}
-                  {!panelOpen && <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">{product.category}</td>}
+                  {!panelOpen && (
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
+                      {product.seller ?? "—"}
+                    </td>
+                  )}
+                  {!panelOpen && (
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
+                      {product.category ?? "—"}
+                    </td>
+                  )}
                   <td className="px-4 py-4"><StatusBadge status={product.status} /></td>
                   <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-200">
                     {formatRupiah(product.price)}
@@ -351,11 +361,13 @@ export default function ProductsTable({
 
           <div className="flex items-center gap-1">
             <button
+              type="button"
+              aria-label="Previous page"
               onClick={() => onPageChange(uiFilters.page - 1)}
               disabled={uiFilters.page === 1}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
             >
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fillRule="evenodd" clipRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" />
               </svg>
             </button>
@@ -390,11 +402,13 @@ export default function ProductsTable({
             })()}
 
             <button
+              type="button"
+              aria-label="Next page"
               onClick={() => onPageChange(uiFilters.page + 1)}
               disabled={uiFilters.page === totalPages || totalPages === 0}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
             >
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fillRule="evenodd" clipRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" />
               </svg>
             </button>

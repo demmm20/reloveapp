@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useBrands } from "@/hooks/useBrands";
 import { InfoRow } from "@/components/user-management/InfoRow";
 import { formatDateId } from "@/utils/format";
-import type { CategoryFlat, CategoryNode, UseCategoriesReturn } from "@/types/catalog";
+import type { CategoryNode, UseCategoriesReturn } from "@/types/catalog";
 import { getApiErrorMessage, getApiErrorStatus } from "@/utils/api-error";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -209,20 +209,19 @@ function EditForm({ node, onSave, onCancel }: EditFormProps) {
 
 interface CategoryDetailPanelProps {
   node: CategoryNode | null;
-  categories: CategoryFlat[];
   hook: Pick<UseCategoriesReturn, "updateCategory" | "deleteCategory" | "createCategory">;
   onDeleted: () => void;
   onAddChild: (parentNode: CategoryNode) => void;
-  onSelectById: (id: string) => void;
 }
 
+// The parent (`CategoriesContent`) renders this with `key={displayedNode?._id}`
+// so selecting a different node remounts the component and `isEditing` /
+// `showDeleteDialog` reset naturally — no effect needed.
 export default function CategoryDetailPanel({
   node,
-  categories,
   hook,
   onDeleted,
   onAddChild,
-  onSelectById,
 }: CategoryDetailPanelProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -236,11 +235,6 @@ export default function CategoryDetailPanel({
     { enabled: !!node?._id },
   );
   const brands = brandsData?.items ?? [];
-
-  useEffect(() => {
-    setIsEditing(false);
-    setShowDeleteDialog(false);
-  }, [node]);
 
   // Empty state — konsisten dengan Buyers/Sellers empty state
   if (!node) {

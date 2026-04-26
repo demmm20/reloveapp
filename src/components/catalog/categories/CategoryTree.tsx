@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { CategoryNode } from "@/types/catalog";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
@@ -73,27 +73,20 @@ function CategoryNodeRow({
   const hasChildren = node.children.length > 0 || node.childCount > 0;
   const isSelected  = selectedId === node._id;
 
-  const [isOpen, setIsOpen] = useState(
-    () => defaultExpandIds.has(node._id) || (isSearchActive && !node.isSearchMatch),
-  );
-  const userToggledRef = useRef(false);
+  // `userOverride` is the user's manual toggle. When `null` we fall back to the
+  // computed "auto" state (open if this node is an ancestor of the selection,
+  // or if search is active and this node is the path to a match). Storing it
+  // as a tri-state instead of a plain boolean lets us avoid setState-in-effect:
+  // the auto-state is recomputed every render from props.
+  const [userOverride, setUserOverride] = useState<boolean | null>(null);
+
+  const autoOpen =
+    defaultExpandIds.has(node._id) || (isSearchActive && !node.isSearchMatch);
+  const isOpen = userOverride ?? autoOpen;
 
   const handleToggleOpen = useCallback((next: boolean) => {
-    userToggledRef.current = true;
-    setIsOpen(next);
+    setUserOverride(next);
   }, []);
-
-  useEffect(() => {
-    if (userToggledRef.current) return;
-    if (defaultExpandIds.has(node._id)) setIsOpen(true);
-  }, [defaultExpandIds, node._id]);
-
-  useEffect(() => {
-    if (userToggledRef.current) return;
-    // Saat search aktif dan node ini adalah ancestor konteks (bukan hasil match),
-    // maka harus di-expand agar user bisa melihat hasil search di dalamnya
-    if (isSearchActive && !node.isSearchMatch) setIsOpen(true);
-  }, [isSearchActive, node.isSearchMatch]);
 
   // Ancestor konteks (bukan hasil search langsung) — dimunculkan dengan
   // opacity lebih rendah supaya user tahu ini hanya "jalan" ke hasil search.

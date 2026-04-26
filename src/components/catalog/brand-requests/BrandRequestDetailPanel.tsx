@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,14 +61,12 @@ export default function BrandRequestDetailPanel({
   onResolved,
 }: BrandRequestDetailPanelProps): React.ReactElement {
   // Re-fetch the populated detail so product / requester data is fresh.
+  // The parent uses `key={request._id}` so this component remounts per-request,
+  // which is also why `mode` doesn't need an effect to reset.
   const { data: fullRequest } = useBrandRequestDetail(request._id);
   const current = fullRequest ?? request;
 
   const [mode, setMode] = useState<Mode>("view");
-
-  useEffect(() => {
-    setMode("view");
-  }, [request._id]);
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">

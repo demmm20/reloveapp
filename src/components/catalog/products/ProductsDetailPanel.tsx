@@ -68,13 +68,13 @@ export default function ProductDetailPanel({
 
       <div className="flex flex-col items-center gap-1 px-6 pb-3 pt-4 text-center">
         <h4 className="text-base font-semibold text-gray-800 dark:text-white/90 line-clamp-2">{product.name}</h4>
-        <span className="text-sm text-gray-500 dark:text-gray-400">{product.brand}</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{product.brand ?? "—"}</span>
       </div>
 
       <div className="px-6 pb-2">
         <InfoRow label="ID" value={<span className="font-mono text-xs text-gray-500 dark:text-gray-400">{product._id}</span>} />
-        <InfoRow label="Category" value={product.category} />
-        <InfoRow label="Seller" value={product.seller} />
+        <InfoRow label="Category" value={product.category ?? "—"} />
+        <InfoRow label="Seller" value={product.seller ?? "—"} />
         <InfoRow label="Price" value={<span className="font-semibold">{formatRupiah(product.price)}</span>} />
         <InfoRow label="Stock" value={product.stock} />
         <InfoRow

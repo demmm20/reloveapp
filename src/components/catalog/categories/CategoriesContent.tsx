@@ -9,7 +9,7 @@ import AddCategoryForm from "@/components/catalog/categories/AddCategoryForm";
 
 export default function CategoriesContent(): React.ReactElement {
   const hook = useCategories();
-  const { tree, categories, allCategories, isLoading, error, search, setSearch } = hook;
+  const { tree, allCategories, isLoading, error, search, setSearch } = hook;
 
   const [searchInput, setSearchInput] = useState(search);
   const [selectedNode, setSelectedNode] = useState<CategoryNode | null>(null);
@@ -193,11 +193,9 @@ export default function CategoriesContent(): React.ReactElement {
         <CategoryDetailPanel
           key={displayedNode?._id ?? "empty"}
           node={displayedNode}
-          categories={categories}
           hook={hook}
           onDeleted={handleDeleted}
           onAddChild={handleAddChild}
-          onSelectById={handleSelectById}
         />
       </div>
 

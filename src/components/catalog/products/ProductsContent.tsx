@@ -15,11 +15,13 @@ import ProductDetailPanel from "@/components/catalog/products/ProductsDetailPane
 const DEFAULT_UI_FILTERS: ProductUIFilters = {
   search: "",
   status: "all",
-  datePreset: "7d",
+  // Default: show every product. Admins land here expecting the full catalog,
+  // not the last week. Users can narrow with the date picker.
+  datePreset: "all",
   dateFrom: "",
   dateTo: "",
   page: 1,
-  limit: 7,
+  limit: 20,
 };
 
 export default function ProductsContent() {

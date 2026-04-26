@@ -25,16 +25,6 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "image.femaledaily.com", pathname: "/**" },
       {
         protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "media.relove.co.id",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
         hostname: "cdn.relove.id",
         pathname: "/**",
       },

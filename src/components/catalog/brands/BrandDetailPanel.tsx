@@ -12,15 +12,13 @@ interface BrandDetailPanelProps {
   brand: Brand;
   onToggleActive: (id: string, currentIsActive: boolean) => Promise<void>;
   onClose: () => void;
-  onRefresh: () => void;
 }
 
 export default function BrandDetailPanel({
   brand,
   onToggleActive,
   onClose,
-  onRefresh,
-}: BrandDetailPanelProps) {
+}: BrandDetailPanelProps): React.ReactElement {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -68,7 +66,6 @@ export default function BrandDetailPanel({
             onSuccess={() => {
               setIsEditing(false);
               onClose();
-              onRefresh();
             }}
             onCancel={() => setIsEditing(false)}
           />
@@ -208,21 +205,11 @@ export default function BrandDetailPanel({
         </div>
       )}
 
-      {/* Footer CTAs — 3 tombol sesuai Figma: View Products | Edit Brand | Disable/Enable */}
-      {/* Row 1: View + Edit (secondary actions) */}
       <div className="flex gap-3 px-6 pb-3 pt-4">
         <button
-          onClick={() => {
-            /* TODO: navigate to filtered products by brand */
-            console.info(`View products for brand: ${brand._id}`);
-          }}
-          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
-        >
-          View Products
-        </button>
-        <button
+          type="button"
           onClick={() => setIsEditing(true)}
-          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
+          className="flex h-10 w-full items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
         >
           Edit Brand
         </button>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -20,7 +20,7 @@ export default function ProductDetailPanel({
   product,
   onClose,
   onUpdateVisibility,
-}: ProductDetailPanelProps) {
+}: ProductDetailPanelProps): React.ReactElement | null {
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,12 +93,6 @@ export default function ProductDetailPanel({
       )}
 
       <div className="flex gap-3 px-6 py-5">
-        <button
-          onClick={() => console.warn("TODO: View Product page")}
-          className="flex h-10 flex-1 items-center justify-center rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-white/5"
-        >
-          View Product
-        </button>
         <button
           onClick={handleToggleVisibility}
           disabled={isUpdating}

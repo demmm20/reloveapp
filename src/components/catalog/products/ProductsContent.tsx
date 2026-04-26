@@ -8,7 +8,7 @@ import type {
   ProductStatus,
   ProductUIFilters,
 } from "@/types/catalog";
-import { presetToRange } from "@/types/catalog";
+import { presetToRange } from "@/utils/date-preset";
 import ProductsTable from "@/components/catalog/products/ProductsTable";
 import ProductDetailPanel from "@/components/catalog/products/ProductsDetailPanel";
 
@@ -41,7 +41,7 @@ export default function ProductsContent() {
     if (selectedProduct && panelRef.current) {
       panelRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [selectedProduct?._id]);
+  }, [selectedProduct]);
 
   const range = presetToRange(uiFilters.datePreset);
   const apiFilters: ProductFilters = {
@@ -55,7 +55,7 @@ export default function ProductsContent() {
   };
 
   const { data, isPending, isError, error } = useProducts(apiFilters);
-  const products = data?.data ?? [];
+  const products = data?.items ?? [];
   const total = data?.total ?? 0;
 
   const handleSelectProduct = (product: AdminProduct) => {

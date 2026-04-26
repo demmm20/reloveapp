@@ -7,31 +7,14 @@ import {
   flattenTree,
   filterTreeBySearch,
   addSearchMatch,
-  generateSlug,
-  buildPathPreview,
-} from "@/types/catalog";
-
-// ============================================================
-// TYPES
-// ============================================================
-
-export type {
-  CategoryNode,
-  CategoryFlat,
-  CreateCategoryPayload,
-  UpdateCategoryPayload,
-  UseCategoriesReturn,
-} from "@/types/catalog";
+} from "@/utils/category-tree";
 
 import type {
   CategoryNode,
-  CategoryFlat,
   CreateCategoryPayload,
   UpdateCategoryPayload,
   UseCategoriesReturn,
 } from "@/types/catalog";
-
-export { generateSlug, buildPathPreview };
 
 // ============================================================
 // TREE HELPERS (untuk optimistic update)

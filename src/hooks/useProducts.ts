@@ -54,7 +54,7 @@ export function useUpdateVisibility() {
           if (!old) return old;
           return {
             ...old,
-            data: old.data.map((product) =>
+            items: old.items.map((product) =>
               product._id === id ? { ...product, status } : product,
             ),
           };

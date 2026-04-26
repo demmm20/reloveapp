@@ -1,18 +1,24 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import type { CategoryNode } from "@/types/catalog";
 import CategoryTree from "@/components/catalog/categories/CategoryTree";
 import CategoryDetailPanel from "@/components/catalog/categories/CategoryDetailPanel";
 import AddCategoryForm from "@/components/catalog/categories/AddCategoryForm";
 
-export default function CategoriesContent() {
+export default function CategoriesContent(): React.ReactElement {
   const hook = useCategories();
   const { tree, categories, allCategories, isLoading, error, search, setSearch } = hook;
 
+  const [searchInput, setSearchInput] = useState(search);
   const [selectedNode, setSelectedNode] = useState<CategoryNode | null>(null);
   const [addChildTarget, setAddChildTarget] = useState<CategoryNode | null>(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput), 300);
+    return () => clearTimeout(t);
+  }, [searchInput, setSearch]);
 
   // Sync selectedNode setelah refresh (nama/slug/childCount mungkin berubah)
 
@@ -84,14 +90,16 @@ export default function CategoriesContent() {
             </span>
             <input
               type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search..."
+              aria-label="Cari kategori"
               className="h-9 w-full rounded-lg border border-gray-300 bg-transparent py-2 pl-8 pr-8 text-sm placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
             />
-            {search && (
+            {searchInput && (
               <button
-                onClick={() => setSearch("")}
+                type="button"
+                onClick={() => setSearchInput("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
                 aria-label="Clear search"
               >
@@ -144,7 +152,7 @@ export default function CategoriesContent() {
               selectedId={selectedNode?._id ?? null}
               onSelect={handleSelectNode}
               defaultExpandIds={defaultExpandIds}
-              isSearchActive={search.trim().length > 0}
+              isSearchActive={search.trim().length > 0 || searchInput.trim().length > 0}
             />
           )}
         </div>

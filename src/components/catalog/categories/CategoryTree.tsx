@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CategoryNode } from "@/types/catalog";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
@@ -76,12 +76,20 @@ function CategoryNodeRow({
   const [isOpen, setIsOpen] = useState(
     () => defaultExpandIds.has(node._id) || (isSearchActive && !node.isSearchMatch),
   );
+  const userToggledRef = useRef(false);
+
+  const handleToggleOpen = useCallback((next: boolean) => {
+    userToggledRef.current = true;
+    setIsOpen(next);
+  }, []);
 
   useEffect(() => {
+    if (userToggledRef.current) return;
     if (defaultExpandIds.has(node._id)) setIsOpen(true);
   }, [defaultExpandIds, node._id]);
 
   useEffect(() => {
+    if (userToggledRef.current) return;
     // Saat search aktif dan node ini adalah ancestor konteks (bukan hasil match),
     // maka harus di-expand agar user bisa melihat hasil search di dalamnya
     if (isSearchActive && !node.isSearchMatch) setIsOpen(true);
@@ -122,12 +130,12 @@ function CategoryNodeRow({
     switch (e.key) {
       case "ArrowRight":
         e.preventDefault();
-        if (hasChildren && !isOpen) setIsOpen(true);
+        if (hasChildren && !isOpen) handleToggleOpen(true);
         break;
       case "ArrowLeft":
         e.preventDefault();
         if (isOpen) {
-          setIsOpen(false);
+          handleToggleOpen(false);
         } else {
           // Pindah focus ke parent treeitem
           const parentItem = e.currentTarget
@@ -195,7 +203,7 @@ function CategoryNodeRow({
             aria-hidden="true"  // screen reader sudah dapat info dari aria-expanded di <li>
             onClick={(e) => {
               e.stopPropagation();
-              setIsOpen((o) => !o);
+              handleToggleOpen(!isOpen);
             }}
             className={`shrink-0 transition-colors ${chevronColorClass}`}
           >

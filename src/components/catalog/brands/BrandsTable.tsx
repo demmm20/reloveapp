@@ -37,7 +37,7 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
       {visible.map((cat) => (
         <span
           key={cat._id}
-          className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
+          className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-500/10 dark:text-brand-400"
         >
           {cat.name}
         </span>
@@ -45,10 +45,11 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
       {rest.length > 0 && (
         <div ref={tooltipRef} className="relative">
           <button
-            onMouseEnter={() => setTooltipOpen(true)}
-            onMouseLeave={() => setTooltipOpen(false)}
+            type="button"
             onClick={() => setTooltipOpen((o) => !o)}
-            className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+            aria-expanded={tooltipOpen}
+            aria-label={`${rest.length} kategori lainnya`}
+            className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 hover:bg-gray-200 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             +{rest.length} lainnya
           </button>
@@ -61,7 +62,7 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
                 {categories.slice(0, 20).map((cat) => (
                   <span
                     key={cat._id}
-                    className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
+                    className="inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700 dark:bg-brand-500/10 dark:text-brand-400"
                   >
                     {cat.name}
                   </span>
@@ -82,8 +83,8 @@ function CategoryBadges({ categories, maxVisible = 1 }: CategoryBadgesProps) {
 
 function VerificationBadge({ isActive }: { isActive: boolean }) {
   return isActive ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
-      <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-success-50 px-2.5 py-1 text-xs font-medium text-success-700 dark:bg-success-500/10 dark:text-success-400">
+      <span className="h-1.5 w-1.5 rounded-full bg-success-500" />
       Active
     </span>
   ) : (
@@ -129,6 +130,7 @@ interface BrandsTableProps {
   brands: Brand[];
   total: number;
   totalPages: number;
+  pageSize: number;
   isPending: boolean;
   isError: boolean;
   errorMessage: string | null;
@@ -145,6 +147,7 @@ export default function BrandsTable({
   brands,
   total,
   totalPages,
+  pageSize,
   isPending,
   isError,
   errorMessage,
@@ -155,17 +158,16 @@ export default function BrandsTable({
   noBorder = false,
   selectedId,
   onRowClick,
-}: BrandsTableProps) {
-  const startItem = total === 0 ? 0 : (page - 1) * 10 + 1;
-  const endItem = Math.min(page * 10, total);
+}: BrandsTableProps): React.ReactElement {
+  const startItem = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const endItem = Math.min(page * pageSize, total);
 
   return (
-    // Tidak ada min-w di sini — biarkan flex parent yang kontrol lebarnya
     <div
       className={
         noBorder
           ? ""
-          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"
+          : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
       }
     >
       {/* Header */}
@@ -187,9 +189,11 @@ export default function BrandsTable({
             />
           </div>
           <button
+            type="button"
             disabled
+            aria-disabled="true"
             title="Export (coming soon)"
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 cursor-not-allowed dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600"
           >
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
               <path d="M10 3v10m0 0l-3-3m3 3l3-3M4 17h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -245,7 +249,7 @@ export default function BrandsTable({
             )}
             {!isPending && isError && (
               <tr>
-                <td colSpan={7} className="px-6 py-16 text-center text-sm text-red-500">
+                <td colSpan={7} className="px-6 py-16 text-center text-sm text-error-500">
                   {errorMessage}
                 </td>
               </tr>
@@ -267,7 +271,7 @@ export default function BrandsTable({
                     className={`group cursor-pointer transition-colors ${
                       isSelected
                         ? "bg-brand-50/50 dark:bg-brand-500/5"
-                        : "hover:bg-gray-50 dark:hover:bg-white/2"
+                        : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
                     }`}
                   >
                     <td className="px-3 py-4">

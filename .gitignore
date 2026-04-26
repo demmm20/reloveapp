@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+.nyc_output/
 
 # next.js
 /.next/
@@ -19,9 +20,11 @@
 
 # production
 /build
+dist/
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -29,60 +32,25 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+logs/
+*.log
 
 # env files (can opt-in for committing if needed)
-.env*
-.env*.local
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts# ========================
-# Dependencies
-# ========================
-node_modules/
-.pnp
-.pnp.js
+.eslintcache
+next-env.d.ts
 
-# ========================
-# Build outputs
-# ========================
-dist/
-build/
-.next/
-out/
-
-# ========================
-# Environment variables
-# ========================
-.env
-.env.*
-!.env.example
-
-# ========================
-# Logs
-# ========================
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# ========================
-# Testing
-# ========================
-coverage/
-.nyc_output/
-
-# ========================
-# OS & Editor
-# ========================
-.DS_Store
-Thumbs.db
+# editors
 .vscode/
 .idea/
 *.suo
@@ -90,31 +58,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
-
-# ========================
-# NestJS specific
-# ========================
-*.js.map
-*.d.ts
-
-# ========================
-# Next.js specific
-# ========================
-.next/
-next-env.d.ts
-
-# ========================
-# Misc
-# ========================
-*.tsbuildinfo
-.eslintcache
-next-env.d.ts
-
-docs/
-
-docs/
-
-next-env.d.ts
 
 # local-only
 docs/

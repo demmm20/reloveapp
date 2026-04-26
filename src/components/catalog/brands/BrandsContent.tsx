@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useBrands, useDeleteBrand, useRestoreBrand } from "@/hooks/useBrands";
+import { useBrands, useToggleActive } from "@/hooks/useBrands";
 import type { Brand } from "@/types/catalog";
 import BrandsTable from "@/components/catalog/brands/BrandsTable";
 import AddBrandForm from "@/components/catalog/brands/AddBrandForm";
 import BrandDetailPanel from "@/components/catalog/brands/BrandDetailPanel";
 import { useFlatCategories } from "@/hooks/useCategories";
 
-export default function BrandsContent() {
+const PAGE_SIZE = 10;
+
+export default function BrandsContent(): React.ReactElement {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -16,14 +18,11 @@ export default function BrandsContent() {
   const [showAddMobile, setShowAddMobile] = useState(false);
   const tableWrapRef = useRef<HTMLDivElement>(null);
 
-  const limit = 10;
-
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Scroll ke tabel hanya jika sudah keluar viewport — tidak memotong tampilan
   useEffect(() => {
     if (selectedBrand && tableWrapRef.current) {
       const rect = tableWrapRef.current.getBoundingClientRect();
@@ -31,29 +30,24 @@ export default function BrandsContent() {
         tableWrapRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
-  }, [selectedBrand?._id]);
+  }, [selectedBrand]);
 
   const { data, isPending, isError, error } = useBrands({
     page,
-    limit,
+    limit: PAGE_SIZE,
     q: debouncedSearch || undefined,
   });
 
-  const deleteBrand = useDeleteBrand();
-  const restoreBrand = useRestoreBrand();
+  const toggleActive = useToggleActive();
   const { data: categories = [], isLoading: isLoadingCategories } =
     useFlatCategories();
 
   const brands = data?.items ?? [];
   const total = data?.total ?? 0;
-  const totalPages = data?.totalPages ?? 0;
+  const totalPages = total > 0 ? Math.ceil(total / PAGE_SIZE) : 0;
 
   const handleToggleActive = async (id: string, currentIsActive: boolean) => {
-    if (currentIsActive) {
-      await deleteBrand.mutateAsync(id);
-    } else {
-      await restoreBrand.mutateAsync(id);
-    }
+    await toggleActive.mutateAsync({ id, isActive: !currentIsActive });
     setSelectedBrand(null);
   };
 
@@ -75,6 +69,7 @@ export default function BrandsContent() {
           brands={brands}
           total={total}
           totalPages={totalPages}
+          pageSize={PAGE_SIZE}
           isPending={isPending}
           isError={isError}
           errorMessage={error?.message ?? null}
@@ -104,7 +99,6 @@ export default function BrandsContent() {
             brand={selectedBrand}
             onToggleActive={handleToggleActive}
             onClose={() => setSelectedBrand(null)}
-            onRefresh={() => { /* React Query auto-refetch */ }}
           />
         </div>
       )}
@@ -121,7 +115,6 @@ export default function BrandsContent() {
           </div>
           <div className="p-5">
             <AddBrandForm
-              onSuccess={() => { /* React Query auto-refetch */ }}
               categories={categories}
               isLoadingCategories={isLoadingCategories}
             />

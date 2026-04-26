@@ -17,16 +17,20 @@ export const brandKeys = {
 // HOOKS
 // ============================================================
 
-export function useBrands(params: {
-  page: number;
-  limit: number;
-  q?: string;
-  categoryId?: string;
-}) {
+export function useBrands(
+  params: {
+    page: number;
+    limit: number;
+    q?: string;
+    categoryId?: string;
+  },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: brandKeys.list(params),
     queryFn: () => brandService.getAll(params),
     staleTime: 30_000,
+    enabled: options?.enabled ?? true,
   });
 }
 

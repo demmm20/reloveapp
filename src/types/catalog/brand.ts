@@ -22,12 +22,12 @@ export interface Brand {
   updatedAt: string;
 }
 
+/** Standard cross-repo pagination shape: `{ items, total, page, pageSize }`. */
 export interface BrandsResponse {
   items: Brand[];
-  page: number;
-  limit: number;
   total: number;
-  totalPages: number;
+  page: number;
+  pageSize: number;
 }
 
 export interface BrandFilters {
@@ -52,29 +52,7 @@ export interface UpdateBrandPayload {
   categoryIds?: string[];
 }
 
-export interface UseBrandsReturn {
-  brands: Brand[];
-  total: number;
-  totalPages: number;
-  isLoading: boolean;
-  error: string | null;
-  filters: BrandFilters;
-  setSearch: (v: string) => void;
-  setPage: (v: number) => void;
-  toggleActive: (id: string, currentIsActive: boolean) => Promise<void>;
-  updateBrand: (id: string, payload: UpdateBrandPayload, logoFile?: File | null) => Promise<void>;
-  refresh: () => void;
-}
-
 // ── Add Brand Form ────────────────────────────────────────────────────────────
-
-export interface AddBrandFormData {
-  name: string;
-  slug: string;
-  website: string;
-  categoryIds: string[];
-  logoFile: File | null;
-}
 
 export interface CategoryOption {
   _id: string;

@@ -227,17 +227,20 @@ export default function CategoryDetailPanel({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
-  const { data: brandsData, isPending: brandsLoading } = useBrands({
-    page: 1,
-    limit: 10,
-    categoryId: node?._id,
-  });
+  const { data: brandsData, isPending: brandsLoading } = useBrands(
+    {
+      page: 1,
+      limit: 10,
+      categoryId: node?._id,
+    },
+    { enabled: !!node?._id },
+  );
   const brands = brandsData?.items ?? [];
 
   useEffect(() => {
     setIsEditing(false);
     setShowDeleteDialog(false);
-  }, [node?._id]);
+  }, [node]);
 
   // Empty state — konsisten dengan Buyers/Sellers empty state
   if (!node) {
@@ -461,7 +464,13 @@ export default function CategoryDetailPanel({
                       )}
                     </td>
                     <td className="px-4 py-2.5">
-                      <button className="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        title="View brand (coming soon)"
+                        className="text-xs font-medium text-gray-400 disabled:cursor-not-allowed dark:text-gray-600"
+                      >
                         View
                       </button>
                     </td>

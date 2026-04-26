@@ -1,7 +1,9 @@
 "use client";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AddBrandFormData, UpdateBrandPayload, CategoryOption } from "@/types/catalog";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   useFloating,
   useClick,
@@ -9,18 +11,42 @@ import {
   useRole,
   useInteractions,
 } from "@floating-ui/react";
+import type { CategoryOption, UpdateBrandPayload } from "@/types/catalog";
 import { useCreateBrand, useUpdateBrand } from "@/hooks/useBrands";
-import { getApiErrorMessage } from "@/utils/api-error";
+import { generateSlug } from "@/utils/slug";
+import { getApiErrorMessage, getApiErrorStatus } from "@/utils/api-error";
 
-function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
+const ALLOWED_LOGO_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+
+const brandSchema = z.object({
+  name: z.string().trim().min(1, "Nama brand wajib diisi.").max(100, "Nama brand terlalu panjang."),
+  slug: z
+    .string()
     .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+    .min(1, "Slug wajib diisi.")
+    .max(120, "Slug terlalu panjang.")
+    .regex(/^[a-z0-9-]+$/, "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung."),
+  website: z
+    .string()
+    .trim()
+    .max(200, "URL terlalu panjang.")
+    .url("URL website tidak valid.")
+    .or(z.literal(""))
+    .optional(),
+  categoryIds: z.array(z.string().min(1)),
+  logoFile: z
+    .instanceof(File)
+    .nullable()
+    .refine((f) => !f || ALLOWED_LOGO_MIMES.includes(f.type as (typeof ALLOWED_LOGO_MIMES)[number]), {
+      message: "Logo harus berformat JPEG, PNG, atau WebP.",
+    })
+    .refine((f) => !f || f.size <= MAX_LOGO_BYTES, {
+      message: "Ukuran file maksimal 5MB.",
+    }),
+});
+
+type BrandFormValues = z.infer<typeof brandSchema>;
 
 interface CategoryMultiSelectProps {
   selected: string[];
@@ -45,17 +71,13 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
 
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
 
-  const filtered = categories.filter((c: CategoryOption) =>
-    c.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
 
   const toggle = (id: string) => {
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
   };
 
-  const selectedNames = categories
-    .filter((c: CategoryOption) => selected.includes(c._id))
-    .map((c: CategoryOption) => c.name);
+  const selectedNames = categories.filter((c) => selected.includes(c._id)).map((c) => c.name);
 
   return (
     <div className="relative">
@@ -68,15 +90,33 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
         <span className="truncate">
           {selected.length === 0
             ? "Pilih Kategori"
-            : selectedNames.slice(0, 2).join(", ") + (selected.length > 2 ? ` +${selected.length - 2}` : "")}
+            : selectedNames.slice(0, 2).join(", ") +
+              (selected.length > 2 ? ` +${selected.length - 2}` : "")}
         </span>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}>
-          <path d="M3.833 5.917L8 10.083l4.167-4.166" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+        >
+          <path
+            d="M3.833 5.917L8 10.083l4.167-4.166"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
 
       {isOpen && (
-        <div ref={refs.setFloating} style={floatingStyles} {...getFloatingProps()} className="z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+        <div
+          ref={refs.setFloating}
+          style={floatingStyles}
+          {...getFloatingProps()}
+          className="z-50 mt-1 w-full rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900"
+        >
           {isLoading && <div className="p-4 text-center text-sm text-gray-400">Memuat kategori...</div>}
           {!isLoading && (
             <div className="border-b border-gray-100 p-2 dark:border-gray-800">
@@ -85,6 +125,7 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari kategori..."
+                aria-label="Cari kategori"
                 className="h-8 w-full rounded-md border border-gray-200 px-3 text-sm focus:border-brand-300 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               />
             </div>
@@ -92,9 +133,11 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
           {!isLoading && (
             <div className="max-h-48 overflow-y-auto p-1.5">
               {filtered.length === 0 ? (
-                <p className="py-3 text-center text-xs text-gray-400">{search ? "Tidak ditemukan" : "Tidak ada kategori"}</p>
+                <p className="py-3 text-center text-xs text-gray-400">
+                  {search ? "Tidak ditemukan" : "Tidak ada kategori"}
+                </p>
               ) : (
-                filtered.map((cat: CategoryOption) => {
+                filtered.map((cat) => {
                   const checked = selected.includes(cat._id);
                   return (
                     <button
@@ -103,12 +146,20 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
                       onClick={() => toggle(cat._id)}
                       className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5"
                     >
-                      <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                        checked ? "border-brand-500 bg-brand-500" : "border-gray-300 dark:border-gray-600"
-                      }`}>
+                      <span
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                          checked ? "border-brand-500 bg-brand-500" : "border-gray-300 dark:border-gray-600"
+                        }`}
+                      >
                         {checked && (
                           <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                            <path d="M2 6l3 3 5-5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            <path
+                              d="M2 6l3 3 5-5"
+                              stroke="white"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
                           </svg>
                         )}
                       </span>
@@ -123,8 +174,11 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
             <div className="border-t border-gray-100 p-2 dark:border-gray-800">
               <button
                 type="button"
-                onClick={() => { onChange([]); setIsOpen(false); }}
-                className="w-full rounded-md py-1.5 text-xs text-gray-500 hover:text-red-500 dark:text-gray-400"
+                onClick={() => {
+                  onChange([]);
+                  setIsOpen(false);
+                }}
+                className="w-full rounded-md py-1.5 text-xs text-gray-500 hover:text-error-500 dark:text-gray-400"
               >
                 Hapus semua
               </button>
@@ -139,44 +193,35 @@ function CategoryMultiSelect({ selected, onChange, categories, isLoading }: Cate
 interface LogoUploadProps {
   file: File | null;
   onChange: (f: File | null) => void;
+  errorMessage?: string;
 }
 
-function LogoUpload({ file, onChange }: LogoUploadProps) {
+function LogoUpload({ file, onChange, errorMessage }: LogoUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
-
-  const handleFile = useCallback((f: File) => {
-    const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!ALLOWED_MIMES.includes(f.type)) {
-      setFileError("Logo harus berformat JPEG, PNG, atau WebP.");
-      return;
-    }
-    if (f.size > 5 * 1024 * 1024) {
-      setFileError("Ukuran file maksimal 5MB.");
-      return;
-    }
-    setFileError(null);
-    onChange(f);
-  }, [onChange]);
 
   useEffect(() => {
-    if (!file) { setPreview(null); return; }
+    if (!file) {
+      setPreview(null);
+      return;
+    }
     const url = URL.createObjectURL(file);
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    const f = e.dataTransfer.files[0];
-    if (f) handleFile(f);
-  }, [handleFile]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files[0];
+      if (f) onChange(f);
+    },
+    [onChange],
+  );
 
   const handleClear = () => {
     onChange(null);
     setPreview(null);
-    setFileError(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -191,8 +236,22 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
             <p className="truncate text-sm font-medium text-gray-800 dark:text-white/80">{file?.name}</p>
             <p className="text-xs text-gray-400">{file ? (file.size / 1024).toFixed(1) + " KB" : ""}</p>
           </div>
-          <button type="button" onClick={handleClear} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label="Hapus logo"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
@@ -205,8 +264,20 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
           className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 py-6 text-center transition-colors hover:border-brand-300 hover:bg-brand-50/20 dark:border-gray-700 dark:bg-gray-800/30 dark:hover:border-brand-600"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-gray-400">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            <polyline points="17 8 12 3 7 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <polyline
+              points="17 8 12 3 7 8"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
           <div>
@@ -220,11 +291,14 @@ function LogoUpload({ file, onChange }: LogoUploadProps) {
         type="file"
         accept="image/jpeg, image/png, image/webp"
         className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onChange(f);
+        }}
       />
-      {fileError && (
+      {errorMessage && (
         <p role="alert" className="mt-1.5 text-xs text-error-600 dark:text-error-400">
-          {fileError}
+          {errorMessage}
         </p>
       )}
     </div>
@@ -254,145 +328,174 @@ export default function AddBrandForm({
   isEditing,
   categories = [],
   isLoadingCategories = false,
-}: AddBrandFormProps) {
+}: AddBrandFormProps): React.ReactElement {
   const createBrand = useCreateBrand();
   const updateBrand = useUpdateBrand();
 
-  const [form, setForm] = useState<AddBrandFormData>({
-    name: initialData?.name || "",
-    slug: initialData?.slug || "",
-    website: initialData?.website || "",
-    categoryIds: initialData?.categoryIds || [],
-    logoFile: null,
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, dirtyFields },
+    setError,
+    setValue,
+    watch,
+    reset,
+  } = useForm<BrandFormValues>({
+    resolver: zodResolver(brandSchema),
+    defaultValues: {
+      name: initialData?.name ?? "",
+      slug: initialData?.slug ?? "",
+      website: initialData?.website ?? "",
+      categoryIds: initialData?.categoryIds ?? [],
+      logoFile: null,
+    },
   });
 
-  const [slugManual, setSlugManual] = useState(false);
-  const [isSubmitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const nameValue = watch("name");
+
+  useEffect(() => {
+    if (!dirtyFields.slug) {
+      setValue("slug", generateSlug(nameValue ?? ""), { shouldValidate: false });
+    }
+  }, [nameValue, dirtyFields.slug, setValue]);
 
   useEffect(() => {
     if (!initialData) return;
-    setForm((f) => ({ ...f, categoryIds: initialData.categoryIds ?? [] }));
-  }, [initialData?._id]);
+    reset({
+      name: initialData.name ?? "",
+      slug: initialData.slug ?? "",
+      website: initialData.website ?? "",
+      categoryIds: initialData.categoryIds ?? [],
+      logoFile: null,
+    });
+  }, [initialData, reset]);
 
-  const handleNameChange = (v: string) => {
-    setForm((f) => ({
-      ...f,
-      name: v,
-      slug: slugManual ? f.slug : generateSlug(v),
-    }));
-  };
-
-  const handleSlugChange = (v: string) => {
-    setSlugManual(true);
-    setForm((f) => ({ ...f, slug: v }));
-  };
-
-  const handleSubmit = async () => {
-    if (!form.name.trim()) {
-      setSubmitError("Nama brand wajib diisi.");
-      return;
-    }
-    if (!form.slug.trim()) {
-      setSubmitError("Slug wajib diisi.");
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitError(null);
-
+  const onSubmit = async (values: BrandFormValues) => {
     try {
       if (isEditing && initialData) {
         const payload: UpdateBrandPayload = {
-          name: form.name,
-          slug: form.slug,
-          website: form.website || undefined,
-          categoryIds: form.categoryIds,
+          name: values.name,
+          slug: values.slug,
+          website: values.website?.trim() ? values.website.trim() : undefined,
+          categoryIds: values.categoryIds,
         };
-        await updateBrand.mutateAsync({ id: initialData._id, payload, logoFile: form.logoFile });
+        await updateBrand.mutateAsync({
+          id: initialData._id,
+          payload,
+          logoFile: values.logoFile,
+        });
       } else {
         await createBrand.mutateAsync({
           payload: {
-            name: form.name,
-            slug: form.slug,
-            website: form.website?.trim() || undefined,
-            categoryIds: form.categoryIds,
+            name: values.name,
+            slug: values.slug,
+            website: values.website?.trim() ? values.website.trim() : undefined,
+            categoryIds: values.categoryIds,
           },
-          logoFile: form.logoFile,
+          logoFile: values.logoFile,
         });
       }
 
-      setForm({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
-      setSlugManual(false);
+      reset({ name: "", slug: "", website: "", categoryIds: [], logoFile: null });
       onSuccess?.();
-      } catch (err: unknown) {
-      setSubmitError(getApiErrorMessage(err, "Gagal menyimpan brand"));
-      }finally {
-      setSubmitting(false);
+    } catch (err: unknown) {
+      const status = getApiErrorStatus(err);
+      const message = getApiErrorMessage(err, "Gagal menyimpan brand");
+
+      if (status === 409) {
+        const target = /slug/i.test(message) ? "slug" : "name";
+        setError(target, { type: "server", message });
+      } else {
+        setError("root", { type: "server", message });
+      }
     }
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <h3 className="text-lg font-bold text-gray-900 dark:text-white/90">
         {isEditing ? "Edit Brand" : "Add New Brand"}
       </h3>
 
-      <FormField label="Brand Name" required>
+      <FormField label="Brand Name" required errorMessage={errors.name?.message}>
         <input
           type="text"
-          value={form.name}
-          onChange={(e) => handleNameChange(e.target.value)}
+          {...register("name")}
           placeholder="ex. Celana"
+          aria-invalid={!!errors.name}
           className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
         />
       </FormField>
 
-      <FormField label="Slug" hint="Slug digunakan sebagai URL kategori">
+      <FormField
+        label="Slug"
+        required
+        hint="Slug digunakan sebagai URL kategori"
+        errorMessage={errors.slug?.message}
+      >
         <input
           type="text"
-          value={form.slug}
-          onChange={(e) => handleSlugChange(e.target.value)}
+          {...register("slug")}
           placeholder="fashion-wanita/blouse"
+          aria-invalid={!!errors.slug}
           className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 font-mono text-sm text-gray-800 placeholder:font-sans placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
         />
       </FormField>
 
-      <FormField label="Official Website">
+      <FormField label="Official Website" errorMessage={errors.website?.message}>
         <input
           type="url"
-          value={form.website}
-          onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))}
+          {...register("website")}
           placeholder="URL"
+          aria-invalid={!!errors.website}
           className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-500"
         />
       </FormField>
 
-      <FormField label="Kategori">
-        <CategoryMultiSelect
-          selected={form.categoryIds}
-          onChange={(ids) => setForm((f) => ({ ...f, categoryIds: ids }))}
-          categories={categories}
-          isLoading={isLoadingCategories}
+      <FormField label="Kategori" errorMessage={errors.categoryIds?.message}>
+        <Controller
+          name="categoryIds"
+          control={control}
+          render={({ field }) => (
+            <CategoryMultiSelect
+              selected={field.value}
+              onChange={field.onChange}
+              categories={categories}
+              isLoading={isLoadingCategories}
+            />
+          )}
         />
       </FormField>
 
       <FormField label="Logo Brand">
-        <LogoUpload file={form.logoFile} onChange={(file) => setForm((f) => ({ ...f, logoFile: file }))} />
+        <Controller
+          name="logoFile"
+          control={control}
+          render={({ field, fieldState }) => (
+            <LogoUpload
+              file={field.value}
+              onChange={field.onChange}
+              errorMessage={fieldState.error?.message}
+            />
+          )}
+        />
       </FormField>
 
-      {submitError && (
-        <p role="alert" className="rounded-lg bg-error-50 px-4 py-3 text-sm text-error-600 dark:bg-error-500/10 dark:text-error-400">
-          {submitError}
+      {errors.root?.message && (
+        <p
+          role="alert"
+          className="rounded-lg bg-error-50 px-4 py-3 text-sm text-error-600 dark:bg-error-500/10 dark:text-error-400"
+        >
+          {errors.root.message}
         </p>
       )}
 
       <div className="flex gap-3">
         <button
-          type="button"
-          onClick={handleSubmit}
+          type="submit"
           disabled={isSubmitting}
-          className="flex flex-1 items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand-500 dark:hover:bg-brand-600"
+          className="flex flex-1 items-center justify-center rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-brand-500 dark:hover:bg-brand-600"
         >
           {isSubmitting ? (
             <span className="flex items-center gap-1.5">
@@ -402,32 +505,54 @@ export default function AddBrandForm({
               </svg>
               Menyimpan...
             </span>
-          ) : isEditing ? "Update Brand" : "Create Brand"}
+          ) : isEditing ? (
+            "Update Brand"
+          ) : (
+            "Create Brand"
+          )}
         </button>
 
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
+            className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-gray-800"
           >
             Cancel
           </button>
         )}
       </div>
-    </div>
+    </form>
   );
 }
 
-function FormField({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
+interface FormFieldProps {
+  label: string;
+  hint?: string;
+  required?: boolean;
+  errorMessage?: string;
+  children: React.ReactNode;
+}
+
+function FormField({ label, hint, required, errorMessage, children }: FormFieldProps): React.ReactElement {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
         {label}
-        {required && <span className="ml-0.5 text-red-500">*</span>}
+        {required && (
+          <span className="ml-0.5 text-error-500" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
       {children}
-      {hint && <p className="text-xs text-gray-400">{hint}</p>}
+      {errorMessage ? (
+        <p role="alert" className="text-xs text-error-600 dark:text-error-400">
+          {errorMessage}
+        </p>
+      ) : hint ? (
+        <p className="text-xs text-gray-400">{hint}</p>
+      ) : null}
     </div>
   );
 }

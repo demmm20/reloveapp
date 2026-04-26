@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import type { AdminProduct, ProductStatus, DateRangePreset, ProductUIFilters } from "@/types/catalog";
 import { formatRupiah } from "@/utils/format";
-import { PRESET_LABELS } from "@/types/catalog";
+import { PRESET_LABELS } from "@/utils/date-preset";
 
 // ============================================================
 // HELPERS
@@ -12,8 +12,8 @@ import { PRESET_LABELS } from "@/types/catalog";
 function StatusBadge({ status }: { status: ProductStatus }) {
   if (status === "active") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700 dark:bg-green-500/10 dark:text-green-400">
-        <span className="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-success-50 px-3 py-1 text-xs font-medium text-success-700 dark:bg-success-500/10 dark:text-success-400">
+        <span className="h-1.5 w-1.5 rounded-full bg-success-500"></span>
         Active
       </span>
     );
@@ -163,7 +163,7 @@ export default function ProductsTable({
   const panelOpen = selectedProduct !== null;
 
   return (
-    <div className={noBorder ? "" : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/3"}>
+    <div className={noBorder ? "" : "overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"}>
 
       {/* Header & Filter Bar */}
       <div className="flex flex-col gap-4 border-b border-gray-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
@@ -211,9 +211,11 @@ export default function ProductsTable({
           />
 
           <button
+            type="button"
             disabled
+            aria-disabled="true"
             title="Export (coming soon)"
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 cursor-not-allowed dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600 sm:w-auto"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600 sm:w-auto"
           >
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
               <path d="M10 3v10m0 0l-3-3m3 3l3-3M4 17h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -229,7 +231,12 @@ export default function ProductsTable({
           <thead>
             <tr className="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-transparent">
               <th className="w-12 px-3 py-4 sm:px-6">
-                <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                <input
+                  type="checkbox"
+                  readOnly
+                  aria-label="Pilih semua produk"
+                  className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                />
               </th>
               <th className="px-4 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 min-w-[180px] max-w-[280px] w-full">
                 Product Name
@@ -257,7 +264,7 @@ export default function ProductsTable({
             )}
             {!isPending && isError && (
               <tr>
-                <td colSpan={panelOpen ? 5 : 8} className="px-6 py-16 text-center text-sm text-red-500">{errorMessage}</td>
+                <td colSpan={panelOpen ? 5 : 8} className="px-6 py-16 text-center text-sm text-error-500">{errorMessage}</td>
               </tr>
             )}
             {!isPending && !isError && products.length === 0 && (
@@ -272,20 +279,17 @@ export default function ProductsTable({
                 <tr
                   key={product._id}
                   onClick={() => onSelectProduct(product)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelectProduct(product);
-                    }
-                  }}
-                  role="button"
-                  tabIndex={0}
                   className={`group cursor-pointer transition-colors ${
-                    isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/2"
+                    isSelected ? "bg-brand-50/50 dark:bg-brand-500/5" : "hover:bg-gray-50 dark:hover:bg-white/[0.02]"
                   }`}
                 >
                   <td className="px-3 py-4 sm:px-6" onClick={(e) => e.stopPropagation()}>
-                    <input type="checkbox" readOnly className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500" />
+                    <input
+                      type="checkbox"
+                      readOnly
+                      aria-label={`Pilih ${product.name}`}
+                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                    />
                   </td>
 
                   <td className="px-4 py-4 min-w-[180px] max-w-[280px]">

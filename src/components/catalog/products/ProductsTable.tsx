@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/catalog/shared/SafeImage";
 import type { AdminProduct, ProductStatus, DateRangePreset, ProductUIFilters } from "@/types/catalog";
 import { formatRupiah } from "@/utils/format";
 import { PRESET_LABELS } from "@/utils/date-preset";
@@ -295,7 +295,17 @@ export default function ProductsTable({
                   <td className="px-4 py-4 min-w-[180px] max-w-[280px]">
                     <div className="flex items-center gap-4">
                       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800">
-                        <Image src={product.image} alt={product.name} fill sizes="48px" className="object-contain p-1" />
+                        <SafeImage
+                          src={product.image}
+                          alt={product.name}
+                          sizes="48px"
+                          className="object-contain p-1"
+                          fallback={
+                            <div className="flex h-full w-full items-center justify-center bg-gray-100 text-[10px] font-semibold text-gray-400 dark:bg-gray-800 dark:text-gray-500">
+                              {product.name.slice(0, 2).toUpperCase()}
+                            </div>
+                          }
+                        />
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col justify-center">
                         <span className="line-clamp-2 wrap-break-word text-sm font-bold text-gray-900 group-hover:text-brand-600 dark:text-white/90">

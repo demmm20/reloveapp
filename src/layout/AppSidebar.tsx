@@ -65,6 +65,7 @@ export const menu: NavItem[] = [
       { name: "Products", path: "/catalog/products" },
       { name: "Categories", path: "/catalog/categories" },
       { name: "Brands", path: "/catalog/brands" },
+      { name: "Brand Requests", path: "/catalog/brand-requests" },
     ],
   },
   {

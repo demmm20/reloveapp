@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/catalog/shared/SafeImage";
 import type { Brand } from "@/types/catalog";
 import { InfoRow } from "@/components/user-management/InfoRow";
 import { formatDateId } from "@/utils/format";
@@ -99,12 +99,16 @@ export default function BrandDetailPanel({
         {/* Logo atau initials — pola BuyerDetailPanel avatar */}
         {brand.logoUrl ? (
           <div className="relative h-20 w-20 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700">
-            <Image
+            <SafeImage
               src={brand.logoUrl}
               alt={brand.name}
-              fill
               sizes="80px"
               className="object-contain p-2"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center bg-brand-100 text-2xl font-bold text-brand-600 dark:bg-brand-500/20 dark:text-brand-400">
+                  {brand.name.slice(0, 2).toUpperCase()}
+                </div>
+              }
             />
           </div>
         ) : (

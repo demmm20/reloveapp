@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Brand } from "@/types/catalog";
 import { formatDate } from "@/utils/format";
+import { resolveImage } from "@/utils/safe-image";
 
 interface CategoryBadgesProps {
   categories: Array<{ _id: string; name: string; slug: string }>;
@@ -97,8 +98,9 @@ function VerificationBadge({ isActive }: { isActive: boolean }) {
 
 function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: number }) {
   const [imgError, setImgError] = useState(false);
+  const resolved = resolveImage(src);
 
-  if (!src || imgError) {
+  if (!resolved || imgError) {
     return (
       <div
         style={{ width: size, height: size }}
@@ -114,14 +116,28 @@ function BrandLogo({ src, alt, size = 40 }: { src: string; alt: string; size?: n
       style={{ width: size, height: size }}
       className="relative shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white dark:border-gray-800"
     >
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes={`${size}px`}
-        className="object-contain p-1"
-        onError={() => setImgError(true)}
-      />
+      {resolved.optimize ? (
+        <Image
+          src={resolved.src}
+          alt={alt}
+          fill
+          sizes={`${size}px`}
+          className="object-contain p-1"
+          onError={() => setImgError(true)}
+        />
+      ) : (
+        // External brand-website host that isn't on the allow-list — render as a
+        // plain <img> so we don't proxy/optimize it through next/image.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={resolved.src}
+          alt={alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-contain p-1"
+          onError={() => setImgError(true)}
+        />
+      )}
     </div>
   );
 }

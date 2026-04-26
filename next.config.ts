@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "picsum.photos", pathname: "/**" },
       { protocol: "https", hostname: "static.zara.net", pathname: "/**" },
       { protocol: "https", hostname: "image.femaledaily.com", pathname: "/**" },
+      { protocol: "https", hostname: "encrypted-tbn0.gstatic.com", pathname: "/**" },
+      { protocol: "https", hostname: "encrypted-tbn1.gstatic.com", pathname: "/**" },
+      { protocol: "https", hostname: "encrypted-tbn2.gstatic.com", pathname: "/**" },
+      { protocol: "https", hostname: "encrypted-tbn3.gstatic.com", pathname: "/**" },
       {
         protocol: "https",
         hostname: "cdn.relove.id",

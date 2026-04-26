@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/catalog/shared/SafeImage";
 import type { AdminProduct, ProductStatus } from "@/types/catalog";
 import { InfoRow } from "@/components/user-management/InfoRow";
 import { formatDate, formatRupiah, parseLastUpdated } from "@/utils/format";
@@ -43,13 +43,17 @@ export default function ProductDetailPanel({
   return (
     <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="relative flex items-center justify-center bg-gray-50 dark:bg-gray-800/40 h-48 overflow-hidden">
-        <Image
+        <SafeImage
           src={product.image}
           alt={product.name}
-          fill
           sizes="320px"
           className="object-contain p-4"
           priority
+          fallback={
+            <div className="flex h-full w-full items-center justify-center text-sm text-gray-400">
+              No image
+            </div>
+          }
         />
         <button
           onClick={onClose}
